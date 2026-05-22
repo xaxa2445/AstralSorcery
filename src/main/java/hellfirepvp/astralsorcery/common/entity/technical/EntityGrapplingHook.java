@@ -18,6 +18,7 @@ import hellfirepvp.astralsorcery.client.util.RenderingVectorUtils;
 import hellfirepvp.astralsorcery.common.event.helper.EventHelperDamageCancelling;
 import hellfirepvp.astralsorcery.common.lib.ColorsAS;
 import hellfirepvp.astralsorcery.common.lib.EntityTypesAS;
+import hellfirepvp.astralsorcery.common.registry.RegistryEntities;
 import hellfirepvp.astralsorcery.common.util.data.Vector3;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
@@ -79,7 +80,7 @@ public class EntityGrapplingHook extends ThrowableItemProjectile implements IEnt
     }
 
     public EntityGrapplingHook(LivingEntity thrower, Level world) {
-        super(EntityTypesAS.GRAPPLING_HOOK.get(), thrower, world);
+        super(RegistryEntities.GRAPPLING_HOOK.get(), thrower, world);
         // Usar la dirección de mirada del lanzador
         Vec3 look = thrower.getLookAngle();
         this.shoot(look.x, look.y, look.z, 1.5F, 0F);

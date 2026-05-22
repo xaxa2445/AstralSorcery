@@ -19,10 +19,11 @@ import hellfirepvp.astralsorcery.common.constellation.IWeakConstellation;
 import hellfirepvp.astralsorcery.common.constellation.world.DayTimeHelper;
 import hellfirepvp.astralsorcery.common.data.config.base.ConfigEntry;
 import hellfirepvp.astralsorcery.common.lib.BlocksAS;
-import hellfirepvp.astralsorcery.common.lib.ConstellationsAS;
+
 import hellfirepvp.astralsorcery.common.lib.TileEntityTypesAS;
 import hellfirepvp.astralsorcery.common.network.PacketChannel;
 import hellfirepvp.astralsorcery.common.network.play.server.PktPlayEffect;
+import hellfirepvp.astralsorcery.common.registry.RegistryConstellations;
 import hellfirepvp.astralsorcery.common.tile.base.TileAreaOfInfluence;
 import hellfirepvp.astralsorcery.common.tile.base.network.TileReceiverBase;
 import hellfirepvp.astralsorcery.common.tile.network.StarlightReceiverTreeBeacon;
@@ -154,7 +155,7 @@ public class TileTreeBeacon extends TileReceiverBase<StarlightReceiverTreeBeacon
 
     public void receiveStarlight(double amount, IWeakConstellation type) {
         float mul = 1F;
-        if (type.equals(ConstellationsAS.aevitas)) {
+        if (type.equals(RegistryConstellations.AEVITAS.get())) {
             mul = 1.4F;
         }
         this.starlight += Math.sqrt(amount) * mul;
@@ -179,7 +180,7 @@ public class TileTreeBeacon extends TileReceiverBase<StarlightReceiverTreeBeacon
         Level world = this.getLevel();
         BlockState state = world.getBlockState(pos);
         if (!state.isAir()) {
-            if (level.setBlock(pos, BlocksAS.TREE_BEACON_COMPONENT.defaultBlockState(), 3)) {
+            if (level.setBlock(pos, BlocksAS.TREE_BEACON_COMPONENT.get().defaultBlockState(), 3)) {
                 TileTreeBeaconComponent tfs = MiscUtils.getTileAt(world, pos, TileTreeBeaconComponent.class, true);
                 if (tfs == null) {
                     this.getLevel().setBlock(pos, state, 3);
@@ -281,7 +282,7 @@ public class TileTreeBeacon extends TileReceiverBase<StarlightReceiverTreeBeacon
                         .findFirst())
                 .map(TypeTreeBeaconColor::getTreeBeaconColor)
                 .orElse(CalendarUtils.isAprilFirst() ? Color.getHSBColor(rand.nextFloat(), 1F, 1F) :
-                        ConstellationsAS.aevitas.getConstellationColor());
+                        RegistryConstellations.AEVITAS.get().getConstellationColor());
     }
 
     @Nonnull

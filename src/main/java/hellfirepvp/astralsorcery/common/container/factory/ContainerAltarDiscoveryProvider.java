@@ -33,7 +33,7 @@ public class ContainerAltarDiscoveryProvider extends CustomContainerProvider<Con
     private final TileAltar ta;
 
     public ContainerAltarDiscoveryProvider(TileAltar ta) {
-        super(ContainerTypesAS.ALTAR_DISCOVERY);
+        super(ContainerTypesAS.ALTAR_DISCOVERY());
         this.ta = ta;
     }
 

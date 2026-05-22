@@ -8,6 +8,8 @@
 
 package hellfirepvp.astralsorcery.common.item.gem;
 
+import net.minecraft.world.item.Item;
+
 /**
  * This class is part of the Astral Sorcery Mod
  * The complete source code for this mod can be found on github.
@@ -17,7 +19,7 @@ package hellfirepvp.astralsorcery.common.item.gem;
  */
 public class ItemPerkGemSky extends ItemPerkGem {
 
-    public ItemPerkGemSky() {
-        super(GemType.SKY);
+    public ItemPerkGemSky(Item.Properties properties) {
+        super(GemType.SKY, properties);
     }
 }

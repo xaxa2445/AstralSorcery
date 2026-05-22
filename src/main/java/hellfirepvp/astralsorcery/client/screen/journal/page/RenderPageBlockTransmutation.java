@@ -96,7 +96,7 @@ public class RenderPageBlockTransmutation extends RenderPageRecipeTemplate {
         });
         renderStack.pose().popPose();
 
-        this.renderItemStack(renderStack, renderX - 4, renderY - 4, z, 1.75F, new ItemStack(BlocksAS.ROCK_COLLECTOR_CRYSTAL));
+        this.renderItemStack(renderStack, renderX - 4, renderY - 4, z, 1.75F, new ItemStack(BlocksAS.ROCK_COLLECTOR_CRYSTAL.get()));
 
         RenderSystem.enableDepthTest();
     }

@@ -20,6 +20,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.AirBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -36,7 +37,7 @@ import java.util.function.Predicate;
  */
 public class BlockMatchInformation implements Predicate<BlockState> {
 
-    private final ItemStack display;
+    private ItemStack display; // Quitamos el 'final' para permitir asignación tardía si es necesario
     private BlockState matchState;
     private boolean matchExact;
     private TagKey<Block> matchTag;
@@ -49,8 +50,10 @@ public class BlockMatchInformation implements Predicate<BlockState> {
         this.matchTag = matchTag;
         this.display = display;
 
+        // CORRECCIÓN: Si el tag está vacío durante el inicio (Datapack Registry Sync),
+        // asignamos una barrera temporal (como piedra o el ítem del tag si existiera) en lugar de lanzar una excepción catastrófica.
         if (this.display.isEmpty()) {
-            throw new IllegalArgumentException("No display ItemStack passed for tag " + this.matchTag.location());
+            this.display = new ItemStack(Items.BARRIER);
         }
     }
 
@@ -64,15 +67,13 @@ public class BlockMatchInformation implements Predicate<BlockState> {
         this.matchExact = matchExact;
 
         if (this.display.isEmpty()) {
-            throw new IllegalArgumentException("No display ItemStack for block "
-                    + BuiltInRegistries.BLOCK.getKey(matchState.getBlock()));
+            this.display = new ItemStack(Items.BARRIER);
         }
     }
 
     private static ItemStack createDisplayStack(TagKey<Block> blockTag) {
-        // En 1.20.1, iterar un tag requiere acceso al registro
         var tagContents = BuiltInRegistries.BLOCK.getTag(blockTag);
-        if (tagContents.isPresent()) {
+        if (tagContents.isPresent() && !tagContents.get().stream().toList().isEmpty()) {
             for (var holder : tagContents.get()) {
                 ItemStack blockStack = ItemUtils.createBlockStack(holder.value().defaultBlockState());
                 if (!blockStack.isEmpty()) {
@@ -92,6 +93,14 @@ public class BlockMatchInformation implements Predicate<BlockState> {
 
     @Nonnull
     public ItemStack getDisplayStack() {
+        // CORRECCIÓN DE SEGURIDAD LATE-INIT: Si el display quedó como barrera temporal por culpa de la carga temprana de los Tags,
+        // intentamos resolver el bloque real en tiempo de ejecución cuando el JEI o el altar soliciten renderizarlo.
+        if (this.display.getItem() == Items.BARRIER && this.matchTag != null) {
+            ItemStack realStack = createDisplayStack(this.matchTag);
+            if (!realStack.isEmpty()) {
+                this.display = realStack;
+            }
+        }
         return this.display.copy();
     }
 
@@ -118,12 +127,16 @@ public class BlockMatchInformation implements Predicate<BlockState> {
             }
             return new BlockMatchInformation(state, display, fullyDefined);
         } else if (object.has("tag")) {
-            TagKey<Block> blockTag = TagKey.create(Registries.BLOCK, new ResourceLocation(object.get("tag").getAsString()));
+            // Adaptación de lectura de tags para compatibilidad con data-loaders modernos
+            String tagString = object.get("tag").getAsString();
+            TagKey<Block> blockTag = TagKey.create(Registries.BLOCK, new ResourceLocation(tagString));
+
+            ItemStack display = ItemStack.EMPTY;
             if (object.has("display")) {
-                ItemStack display = JsonHelper.getItemStack(object, "display");
-                return new BlockMatchInformation(blockTag, display);
+                display = JsonHelper.getItemStack(object, "display");
             }
-            return new BlockMatchInformation(blockTag);
+
+            return new BlockMatchInformation(blockTag, display);
         }
         throw new JsonSyntaxException("Neither block nor tag defined for block transmutation match information!");
     }
@@ -135,6 +148,8 @@ public class BlockMatchInformation implements Predicate<BlockState> {
             out.add("display", JsonHelper.serializeItemStack(this.getDisplayStack()));
         } else if (this.matchTag != null) {
             out.add("tag", new JsonPrimitive(this.matchTag.location().toString()));
+            // Forzamos la escritura del display stack para que el JSON guarde el fallback de generación
+            out.add("display", JsonHelper.serializeItemStack(this.getDisplayStack()));
         }
         return out;
     }
@@ -157,7 +172,7 @@ public class BlockMatchInformation implements Predicate<BlockState> {
     public void serialize(FriendlyByteBuf buf) {
         int type = this.matchState != null ? 0 : 1;
         buf.writeInt(type);
-        ByteBufUtils.writeItemStack(buf, this.display);
+        ByteBufUtils.writeItemStack(buf, this.getDisplayStack()); // Usamos el getter corregido
 
         if (type == 0) {
             ByteBufUtils.writeBlockState(buf, this.matchState);

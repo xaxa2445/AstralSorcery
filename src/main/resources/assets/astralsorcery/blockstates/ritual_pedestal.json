@@ -1,7 +1,7 @@
 {
   "variants": {
     "": {
-      "model": "astralsorcery:block/multilayer/ritual_pedestal"
+      "model": "astralsorcery:block/ritual_pedestal"
     }
   }
 }

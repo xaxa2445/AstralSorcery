@@ -50,14 +50,14 @@ public class FormGemCrystalClusterRecipe extends LiquidStarlightRecipe {
 
     @Override
     public List<Ingredient> getInputForRender() {
-        return Arrays.asList(Ingredient.of(new ItemStack(ItemsAS.ILLUMINATION_POWDER)),
+        return Arrays.asList(Ingredient.of(new ItemStack(ItemsAS.ILLUMINATION_POWDER.get())),
                 new CrystalIngredient(false, false));
     }
 
     @Override
     @OnlyIn(Dist.CLIENT)
     public List<Ingredient> getOutputForRender() {
-        return Collections.singletonList(Ingredient.of(new ItemStack(BlocksAS.GEM_CRYSTAL_CLUSTER)));
+        return Collections.singletonList(Ingredient.of(new ItemStack(BlocksAS.GEM_CRYSTAL_CLUSTER.get())));
     }
 
     @Override
@@ -86,10 +86,10 @@ public class FormGemCrystalClusterRecipe extends LiquidStarlightRecipe {
     public void doServerCraftTick(ItemEntity trigger, Level world, BlockPos at) {
         Random r = new Random(Mth.getSeed(at));
         if (getAndIncrementCraftingTick(trigger) > 50 + r.nextInt(20)) {
-            if (consumeItemEntityInBlock(world, at, ItemsAS.ILLUMINATION_POWDER) != null &&
+            if (consumeItemEntityInBlock(world, at, ItemsAS.ILLUMINATION_POWDER.get()) != null &&
                     consumeItemEntityInBlock(world, at, 1, stack -> stack.getItem() instanceof ItemCrystalBase) != null) {
 
-                world.setBlockAndUpdate(at, BlocksAS.GEM_CRYSTAL_CLUSTER.defaultBlockState());
+                world.setBlockAndUpdate(at, BlocksAS.GEM_CRYSTAL_CLUSTER.get().defaultBlockState());
             }
         }
     }

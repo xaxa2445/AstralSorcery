@@ -15,8 +15,11 @@ import hellfirepvp.astralsorcery.common.constellation.IConstellation;
 import hellfirepvp.astralsorcery.common.constellation.IConstellationSpecialShowup;
 import hellfirepvp.astralsorcery.common.constellation.IWeakConstellation;
 import hellfirepvp.astralsorcery.common.lib.RegistriesAS;
+import hellfirepvp.astralsorcery.common.registry.RegistryConstellations;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
+import net.minecraftforge.registries.IForgeRegistry;
+import net.minecraftforge.registries.RegistryManager;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -90,7 +93,8 @@ public class DistributionHandler {
         }
         int phaseCount = MoonPhase.values().length;
 
-        for (IConstellation cst : RegistriesAS.REGISTRY_CONSTELLATIONS) {
+        IForgeRegistry<IConstellation> registry = RegistryManager.ACTIVE.getRegistry(RegistryConstellations.KEY_CONSTELLATIONS);
+        for (IConstellation cst : registry.getValues()) {
             if (cst instanceof IWeakConstellation) {
                 MoonPhase offsetPhase = this.ctx.getConstellationHandler().getOffset(cst);
                 // If it didn't get a mapping by the constellation handler it won't show up either.

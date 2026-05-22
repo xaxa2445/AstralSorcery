@@ -30,20 +30,15 @@ import java.util.Map;
 @Mixin(EnchantmentHelper.class)
 public class MixinEnchantmentHelper {
 
-    @Inject(method = "getEnchantmentLevel", at = @At("RETURN"), cancellable = true)
-    private static void getEnhancedEnchantmentLevel(Enchantment enchID, ItemStack stack, CallbackInfoReturnable<Integer> cir) {
-        cir.setReturnValue(DynamicEnchantmentHelper.getNewEnchantmentLevel(cir.getReturnValue(), enchID, stack, null));
-    }
+    @Inject(method = "getItemEnchantmentLevel", at = @At("RETURN"), cancellable = true)
+    private static void onGetItemEnchantmentLevel(Enchantment enchantment, ItemStack stack, CallbackInfoReturnable<Integer> cir) {
+        // Obtenemos el nivel que calculó el juego base
+        int originalLevel = cir.getReturnValue();
 
-    @Inject(method = "getEnchantments(Lnet/minecraft/world/item/ItemStack;)Ljava/util/Map;", at = @At("RETURN"), cancellable = true)
-    private static void applyDeserializedEnhancedEnchantments(ItemStack stack, CallbackInfoReturnable<Map<Enchantment, Integer>> cir) {
-        // Obtenemos el mapa que Minecraft deserializó del NBT
-        Map<Enchantment, Integer> enchants = cir.getReturnValue();
+        // Aplicamos tu lógica dinámica de Astral
+        int newLevel = DynamicEnchantmentHelper.getNewEnchantmentLevel(originalLevel, enchantment, stack, null);
 
-        // El helper de Astral añade los niveles dinámicos (Prisma, Perks, etc.) al mapa
-        DynamicEnchantmentHelper.addNewLevels(enchants, stack);
-
-        // Devolvemos el mapa ya modificado
-        cir.setReturnValue(enchants);
+        // Devolvemos el nivel modificado
+        cir.setReturnValue(newLevel);
     }
 }

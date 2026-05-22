@@ -10,6 +10,7 @@ package hellfirepvp.astralsorcery.common.item.crystal;
 
 import hellfirepvp.astralsorcery.common.CommonProxy;
 import hellfirepvp.astralsorcery.common.lib.ItemsAS;
+import net.minecraft.world.item.Item;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -20,17 +21,17 @@ import hellfirepvp.astralsorcery.common.lib.ItemsAS;
  */
 public class ItemRockCrystal extends ItemCrystalBase {
 
-    public ItemRockCrystal() {
-        super(new Properties());
+    public ItemRockCrystal(Item.Properties properties) {
+        super(properties);
     }
 
     @Override
     public ItemAttunedCrystalBase getTunedItemVariant() {
-        return ItemsAS.ATTUNED_ROCK_CRYSTAL;
+        return ItemsAS.ATTUNED_ROCK_CRYSTAL.get();
     }
 
     @Override
     public ItemCrystalBase getInertDuplicateItem() {
-        return ItemsAS.ROCK_CRYSTAL;
+        return ItemsAS.ROCK_CRYSTAL.get();
     }
 }

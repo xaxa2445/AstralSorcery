@@ -9,15 +9,15 @@
 package hellfirepvp.astralsorcery.common.crystal;
 
 import hellfirepvp.astralsorcery.common.crystal.source.Ritual;
+import hellfirepvp.astralsorcery.common.registry.RegistryCrystalProperties;
 import hellfirepvp.astralsorcery.common.starlight.transmission.base.crystal.IndependentCrystalSource;
 import hellfirepvp.astralsorcery.common.tile.TileRitualPedestal;
 import hellfirepvp.astralsorcery.common.tile.network.StarlightReceiverRitualPedestal;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.util.Mth;
 
-import static hellfirepvp.astralsorcery.common.lib.CrystalPropertiesAS.Properties.PROPERTY_SIZE;
-import static hellfirepvp.astralsorcery.common.lib.CrystalPropertiesAS.Sources.*;
-import static hellfirepvp.astralsorcery.common.lib.CrystalPropertiesAS.Usages.*;
+import static hellfirepvp.astralsorcery.common.registry.RegistryCrystalProperties.*;
+import static hellfirepvp.astralsorcery.common.registry.RegistryCrystalPropertyUsages.*;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -41,17 +41,17 @@ public class CrystalCalculations {
 
     // Range: 1.0 - 2.73
     public static double getRitualEffectRangeFactor(StarlightReceiverRitualPedestal pedestal, CrystalAttributes attributes) {
-        return getRitualEffectRangeFactor(SOURCE_RITUAL_PEDESTAL.createInstance(pedestal), attributes);
+        return getRitualEffectRangeFactor(RegistryCrystalProperties.SOURCE_RITUAL_PEDESTAL.createInstance(pedestal), attributes);
     }
 
     public static double getRitualEffectRangeFactor(TileRitualPedestal pedestal, CrystalAttributes attributes) {
-        return getRitualEffectRangeFactor(SOURCE_TILE_RITUAL_PEDESTAL.createInstance(pedestal), attributes);
+        return getRitualEffectRangeFactor(RegistryCrystalProperties.SOURCE_TILE_RITUAL_PEDESTAL.createInstance(pedestal), attributes);
     }
 
     private static double getRitualEffectRangeFactor(Ritual pedestalSrc, CrystalAttributes attributes) {
         CalculationContext ctx = CalculationContext.Builder.newBuilder()
                 .fromSource(pedestalSrc)
-                .addUsage(USE_RITUAL_RANGE)
+                .addUsage(USE_RITUAL_RANGE.get())
                 .build();
         return calculate(1.0F, attributes, ctx);
     }
@@ -61,7 +61,7 @@ public class CrystalCalculations {
                                                       CrystalAttributes attributes) {
         CalculationContext ctx = CalculationContext.Builder.newBuilder()
                 .fromSource(SOURCE_RITUAL_PEDESTAL.createInstance(pedestal))
-                .addUsage(USE_RITUAL_EFFECT)
+                .addUsage(USE_RITUAL_EFFECT.get())
                 .build();
 
         return 1.0D / calculate(1.0, attributes, ctx);
@@ -70,7 +70,7 @@ public class CrystalCalculations {
     // Range: 1 - 7
     public static int getSizeCraftingAmount(CrystalAttributes attributes) {
         int amt = 1;
-        CrystalAttributes.Attribute sizeAttr = attributes.getAttribute(PROPERTY_SIZE);
+        CrystalAttributes.Attribute sizeAttr = attributes.getAttribute(RegistryCrystalProperties.PROPERTY_SIZE.get());
         if (sizeAttr != null) {
             amt += 2 * sizeAttr.getTier();
         }
@@ -81,7 +81,7 @@ public class CrystalCalculations {
     public static float getCollectorCrystalCollectionRate(IndependentCrystalSource collectorSource) {
         CalculationContext ctx = CalculationContext.Builder.newBuilder()
                 .fromSource(SOURCE_COLLECTOR_CRYSTAL.createInstance(collectorSource))
-                .addUsage(USE_COLLECTOR_CRYSTAL)
+                .addUsage(USE_COLLECTOR_CRYSTAL.get())
                 .build();
         CrystalAttributes attr = collectorSource.getCrystalAttributes();
         return (float) calculate(1.0, attr, ctx);
@@ -90,7 +90,7 @@ public class CrystalCalculations {
     // Range: 1.0 - 8.471625
     public static float getCrystalCollectionRate(CrystalAttributes attributes) {
         CalculationContext ctx = CalculationContext.Builder.newBuilder()
-                .addUsage(USE_COLLECTOR_CRYSTAL)
+                .addUsage(USE_COLLECTOR_CRYSTAL.get())
                 .build();
         return (float) calculate(1.0, attributes, ctx);
     }
@@ -98,7 +98,7 @@ public class CrystalCalculations {
     // Range: 0.75 - 1.0
     public static float getThroughputMultiplier(CrystalAttributes attributes) {
         CalculationContext ctx = CalculationContext.Builder.newBuilder()
-                .addUsage(USE_LENS_TRANSFER)
+                .addUsage(USE_LENS_TRANSFER.get())
                 .build();
         return Mth.clamp((float) calculate(1F, attributes, ctx), 0F, 1F);
     }
@@ -106,7 +106,7 @@ public class CrystalCalculations {
     // Range: 1.0 - 1.6
     public static float getThroughputEffectMultiplier(CrystalAttributes attributes) {
         CalculationContext ctx = CalculationContext.Builder.newBuilder()
-                .addUsage(USE_LENS_EFFECT)
+                .addUsage(USE_LENS_EFFECT.get())
                 .build();
         return Mth.clamp((float) calculate(1F, attributes, ctx), 0F, 1F);
     }
@@ -117,7 +117,7 @@ public class CrystalCalculations {
             CrystalAttributes attr = ((CrystalAttributeItem) tool.getItem()).getAttributes(tool);
             if (attr != null) {
                 CalculationContext ctx = CalculationContext.Builder.newBuilder()
-                        .addUsage(USE_TOOL_DURABILITY)
+                        .addUsage(USE_TOOL_DURABILITY.get())
                         .build();
                 durability = (int) Math.round(durability * calculate(1.0, attr, ctx));
             }
@@ -133,7 +133,7 @@ public class CrystalCalculations {
             CrystalAttributes attr = ((CrystalAttributeItem) tool.getItem()).getAttributes(tool);
             if (attr != null) {
                 CalculationContext ctx = CalculationContext.Builder.newBuilder()
-                        .addUsage(USE_TOOL_EFFECTIVENESS)
+                        .addUsage(USE_TOOL_EFFECTIVENESS.get())
                         .build();
                 efficiency *= calculate(1.0, attr, ctx);
             }

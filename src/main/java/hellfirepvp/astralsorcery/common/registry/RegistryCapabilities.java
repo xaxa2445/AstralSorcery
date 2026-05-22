@@ -41,7 +41,7 @@ public class RegistryCapabilities {
     private RegistryCapabilities() {}
 
     public static void init(IEventBus eventBus) {
-        eventBus.addListener(RegistryCapabilities::attachChunkCapability);
+        eventBus.addGenericListener(net.minecraft.world.level.chunk.LevelChunk.class, RegistryCapabilities::attachChunkCapability);
     }
 
     private static void attachChunkCapability(AttachCapabilitiesEvent<LevelChunk> event) {

@@ -24,7 +24,7 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 public class AttributeModifierThorns extends PerkAttributeModifier {
 
     public AttributeModifierThorns(PerkAttributeType type, ModifierType mode, float value) {
-        super(type, mode, value);
+        super(() -> type, mode, value);
     }
 
     @Override

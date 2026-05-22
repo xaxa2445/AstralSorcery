@@ -8,6 +8,7 @@
 
 package hellfirepvp.astralsorcery.common.perk.type;
 
+import hellfirepvp.astralsorcery.AstralSorcery;
 import hellfirepvp.astralsorcery.common.lib.PerkAttributeTypesAS;
 import hellfirepvp.astralsorcery.common.perk.type.vanilla.VanillaAttributeType;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -30,7 +31,7 @@ public class AttributeTypeMaxReach extends VanillaAttributeType {
     private static final UUID REACH_STACK_MULTIPLY_ID = UUID.fromString("E5DD6922-11D4-4E1B-AEE5-04A6B83E17AA");
 
     public AttributeTypeMaxReach() {
-        super(PerkAttributeTypesAS.KEY_ATTR_TYPE_REACH);
+        super(AstralSorcery.key("reach"));
     }
 
     @Override

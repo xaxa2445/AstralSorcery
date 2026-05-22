@@ -15,6 +15,7 @@ import hellfirepvp.astralsorcery.common.util.PartialEffectExecutor;
 import hellfirepvp.astralsorcery.common.util.data.Vector3;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -30,8 +31,8 @@ public class ItemColoredLensSpectral extends ItemColoredLens {
 
     private static final ColorTypeSpectral COLOR_TYPE_SPECTRAL = new ColorTypeSpectral();
 
-    public ItemColoredLensSpectral() {
-        super(COLOR_TYPE_SPECTRAL);
+    public ItemColoredLensSpectral(Item.Properties properties) {
+        super(COLOR_TYPE_SPECTRAL, properties);
     }
 
     private static class ColorTypeSpectral extends LensColorType {
@@ -39,7 +40,7 @@ public class ItemColoredLensSpectral extends ItemColoredLens {
         private ColorTypeSpectral() {
             super(AstralSorcery.key("spectral"),
                     TargetType.NONE,
-                    () -> new ItemStack(ItemsAS.COLORED_LENS_SPECTRAL),
+                    () -> new ItemStack(ItemsAS.COLORED_LENS_SPECTRAL.get()),
                     ColorsAS.COLORED_LENS_SPECTRAL,
                     0.3F,
                     true);

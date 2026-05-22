@@ -8,6 +8,7 @@
 
 package hellfirepvp.astralsorcery.common.perk.type;
 
+import hellfirepvp.astralsorcery.AstralSorcery;
 import hellfirepvp.astralsorcery.common.CommonProxy;
 import hellfirepvp.astralsorcery.common.data.research.PlayerProgress;
 import hellfirepvp.astralsorcery.common.data.research.ResearchHelper;
@@ -16,6 +17,7 @@ import hellfirepvp.astralsorcery.common.lib.PerkAttributeTypesAS;
 import hellfirepvp.astralsorcery.common.perk.PerkAttributeHelper;
 import hellfirepvp.astralsorcery.common.perk.modifier.AttributeModifierThorns;
 import hellfirepvp.astralsorcery.common.perk.modifier.PerkAttributeModifier;
+import hellfirepvp.astralsorcery.common.registry.RegistryPerkAttributeTypes;
 import hellfirepvp.astralsorcery.common.util.ASDamageTypes;
 import hellfirepvp.astralsorcery.common.util.DamageUtil;
 import hellfirepvp.astralsorcery.common.util.MiscUtils;
@@ -42,7 +44,7 @@ import javax.annotation.Nonnull;
 public class AttributeTypeThorns extends PerkAttributeType {
 
     public AttributeTypeThorns() {
-        super(PerkAttributeTypesAS.KEY_ATTR_TYPE_INC_THORNS);
+        super(AstralSorcery.key("thorns"));
     }
 
     @Override
@@ -88,7 +90,7 @@ public class AttributeTypeThorns extends PerkAttributeType {
         if (reflectTarget == null &&
                 AttributeEvent.postProcessModded(player, this,
                         PerkAttributeHelper.getOrCreateMap(player, side)
-                                .getModifier(player, prog, PerkAttributeTypesAS.ATTR_TYPE_INC_THORNS_RANGED)) > 1) {
+                                .getModifier(player, prog, RegistryPerkAttributeTypes.ATTR_TYPE_INC_THORNS_RANGED.get())) > 1) {
             Entity trueSource = source.getEntity();
             if (trueSource instanceof LivingEntity livingTrue && livingTrue.isAlive()) {
                 reflectTarget = livingTrue;

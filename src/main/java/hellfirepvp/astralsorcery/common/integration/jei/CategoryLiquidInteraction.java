@@ -51,7 +51,7 @@ public class CategoryLiquidInteraction extends JEICategory<LiquidInteraction> {
     public CategoryLiquidInteraction(IGuiHelper guiHelper) {
         super(IntegrationJEI.LIQUID_INTERACTION_TYPE);
         this.background = guiHelper.createDrawable(AstralSorcery.key("textures/gui/jei/interaction.png"), 0, 0, 112, 54);
-        this.icon = guiHelper.createDrawableIngredient(VanillaTypes.ITEM_STACK, new ItemStack(BlocksAS.CHALICE));
+        this.icon = guiHelper.createDrawableIngredient(VanillaTypes.ITEM_STACK, new ItemStack(BlocksAS.CHALICE.get()));
     }
 
     @Override

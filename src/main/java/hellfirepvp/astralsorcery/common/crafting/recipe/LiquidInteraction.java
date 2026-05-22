@@ -227,9 +227,10 @@ public class LiquidInteraction extends CustomMatcherRecipe {
         this.result.write(buffer);
     }
 
+    @SuppressWarnings("unchecked")
     @Override
     public CustomRecipeSerializer<?> getSerializer() {
-        return RecipeSerializersAS.LIQUID_INTERACTION_SERIALIZER;
+        return (CustomRecipeSerializer<?>) RecipeSerializersAS.LIQUID_INTERACTION_SERIALIZER();
     }
 
     @Override

@@ -51,9 +51,8 @@ import java.util.List;
  */
 public class ItemShiftingStar extends Item implements PerkExperienceRevealer {
 
-    public ItemShiftingStar() {
-        super(new Properties()
-                .stacksTo(1));
+    public ItemShiftingStar(Item.Properties properties) {
+        super(properties);
     }
 
     protected final RandomSource random = RandomSource.create();

@@ -8,11 +8,11 @@
 
 package hellfirepvp.astralsorcery.client.util.image;
 
+import net.minecraft.util.RandomSource;
 import org.apache.logging.log4j.util.TriConsumer;
 
 import java.awt.*;
 import java.awt.image.BufferedImage;
-import java.util.Random;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -33,7 +33,7 @@ public class SkyImageGenerator {
     }
 
     private static void placeRandomly(ImageTemplate template, BufferedImage out, int count) {
-        Random rand = new Random();
+        RandomSource rand = RandomSource.create();
 
         for (int i = 0; i < count; i++) {
             int offsetX = rand.nextInt(out.getWidth() - template.getWidth());
@@ -43,7 +43,7 @@ public class SkyImageGenerator {
         }
     }
 
-    private static TriConsumer<Integer, Integer, Integer> createColorPlacer(int offsetX, int offsetY, Random rand, BufferedImage out) {
+    private static TriConsumer<Integer, Integer, Integer> createColorPlacer(int offsetX, int offsetY, RandomSource rand, BufferedImage out) {
         return (oX, oY, color) -> {
             int x = oX + offsetX;
             int y = oY + offsetY;

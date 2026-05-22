@@ -9,6 +9,7 @@
 package hellfirepvp.astralsorcery.common.crystal.property;
 
 import hellfirepvp.astralsorcery.AstralSorcery;
+import hellfirepvp.astralsorcery.common.constellation.IConstellation;
 import hellfirepvp.astralsorcery.common.constellation.IWeakConstellation;
 import hellfirepvp.astralsorcery.common.crystal.CrystalProperty;
 import hellfirepvp.astralsorcery.common.crystal.source.AttunedSourceInstance;
@@ -18,7 +19,9 @@ import hellfirepvp.astralsorcery.common.data.research.PlayerProgress;
 import hellfirepvp.astralsorcery.common.data.research.ResearchProgression;
 import net.minecraft.resources.ResourceLocation;
 
-import static hellfirepvp.astralsorcery.common.lib.CrystalPropertiesAS.Sources.*;
+import java.util.function.Supplier;
+
+import static hellfirepvp.astralsorcery.common.registry.RegistryCrystalProperties.*;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -29,26 +32,26 @@ import static hellfirepvp.astralsorcery.common.lib.CrystalPropertiesAS.Sources.*
  */
 public class PropertyConstellation extends CrystalProperty {
 
-    private final IWeakConstellation cst;
+    private final Supplier<IConstellation> cst;
 
-    public PropertyConstellation(IWeakConstellation cst) {
-        super(AstralSorcery.key("constellation." + cst.getSimpleName()));
-        this.cst = cst;
+    public PropertyConstellation(String cstName, Supplier<? extends IConstellation> cst) {
+        super(AstralSorcery.key("constellation." + cstName));
+        this.cst = (Supplier<IConstellation>)cst;
         this.setRequiredResearch(ResearchProgression.ATTUNEMENT);
 
         this.addUsage(ctx -> (ctx.isSource(SOURCE_COLLECTOR_CRYSTAL) || ctx.isSource(SOURCE_TILE_COLLECTOR_CRYSTAL)) &&
-                cst.equals(((AttunedSourceInstance) ctx.getSource()).getAttunedConstellation()));
+                cst.get().equals(((AttunedSourceInstance) ctx.getSource()).getAttunedConstellation()));
         this.addModifier((value, originalValue, propertyLevel, context) -> {
             if (context.isSource(SOURCE_COLLECTOR_CRYSTAL) || context.isSource(SOURCE_TILE_COLLECTOR_CRYSTAL)) {
                 Crystal crystal = context.getSource();
-                if (crystal != null && cst.equals(crystal.getAttunedConstellation())) {
+                if (crystal != null && cst.get().equals(crystal.getAttunedConstellation())) {
                     return value * (1.0 + (0.3 * propertyLevel));
                 }
             }
             return value;
         });
         this.addUsage(ctx -> (ctx.isSource(SOURCE_RITUAL_PEDESTAL) || ctx.isSource(SOURCE_TILE_RITUAL_PEDESTAL)) &&
-                cst.equals(((AttunedSourceInstance) ctx.getSource()).getAttunedConstellation()));
+                cst.get().equals(((AttunedSourceInstance) ctx.getSource()).getAttunedConstellation()));
         this.addModifier((value, originalValue, propertyLevel, context) -> {
             if (context.isSource(SOURCE_RITUAL_PEDESTAL) || context.isSource(SOURCE_TILE_RITUAL_PEDESTAL)) {
                 Ritual ritual = context.getSource();
@@ -60,8 +63,8 @@ public class PropertyConstellation extends CrystalProperty {
         });
     }
 
-    public IWeakConstellation getConstellation() {
-        return cst;
+    public IConstellation getConstellation() {
+        return cst.get();
     }
 
     @Override
@@ -71,6 +74,6 @@ public class PropertyConstellation extends CrystalProperty {
 
     @Override
     public boolean canSee(PlayerProgress progress) {
-        return super.canSee(progress) && progress.hasConstellationDiscovered(this.cst);
+        return super.canSee(progress) && progress.hasConstellationDiscovered(this.getConstellation());
     }
 }

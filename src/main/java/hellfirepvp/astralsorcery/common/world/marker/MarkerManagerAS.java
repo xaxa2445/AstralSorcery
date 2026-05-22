@@ -13,6 +13,7 @@ import hellfirepvp.astralsorcery.common.constellation.IMajorConstellation;
 import hellfirepvp.astralsorcery.common.lib.BlocksAS;
 import hellfirepvp.astralsorcery.common.lib.CrystalPropertiesAS;
 import hellfirepvp.astralsorcery.common.lib.LootAS;
+import hellfirepvp.astralsorcery.common.registry.RegistryCrystalProperties;
 import hellfirepvp.astralsorcery.common.tile.TileCollectorCrystal;
 import hellfirepvp.astralsorcery.common.util.MiscUtils;
 import net.minecraft.core.BlockPos;
@@ -47,7 +48,7 @@ public class MarkerManagerAS {
                     makeChest(genWorld, pos, LootAS.SHRINE_CHEST, rand, box);
                 } else {
                     // Block.UPDATE_ALL es el equivalente moderno a Constants.BlockFlags.BLOCK_UPDATE (valor 3)
-                    genWorld.setBlock(pos, BlocksAS.MARBLE_BRICKS.defaultBlockState(), Block.UPDATE_ALL);
+                    genWorld.setBlock(pos, BlocksAS.MARBLE_BRICKS.get().defaultBlockState(), Block.UPDATE_ALL);
                 }
                 break;
             case "shrine_chest":
@@ -69,13 +70,13 @@ public class MarkerManagerAS {
     }
 
     private static void makeCollectorCrystal(LevelAccessor world, BlockPos pos, RandomSource rand, BoundingBox box) {
-        if (box.isInside(pos) && world.getBlockState(pos).getBlock() != BlocksAS.ROCK_COLLECTOR_CRYSTAL) {
-            world.setBlock(pos, BlocksAS.ROCK_COLLECTOR_CRYSTAL.defaultBlockState(), Block.UPDATE_ALL);
+        if (box.isInside(pos) && world.getBlockState(pos).getBlock() != BlocksAS.ROCK_COLLECTOR_CRYSTAL.get()) {
+            world.setBlock(pos, BlocksAS.ROCK_COLLECTOR_CRYSTAL.get().defaultBlockState(), Block.UPDATE_ALL);
 
             TileCollectorCrystal tcc = MiscUtils.getTileAt(world, pos, TileCollectorCrystal.class, true);
             if (tcc != null) {
                 IMajorConstellation cst = MiscUtils.getRandomEntry(ConstellationRegistry.getMajorConstellations(), rand);
-                tcc.setAttributes(CrystalPropertiesAS.WORLDGEN_SHRINE_COLLECTOR_ATTRIBUTES);
+                tcc.setAttributes(RegistryCrystalProperties.WORLDGEN_SHRINE_COLLECTOR_ATTRIBUTES);
                 tcc.setAttunedConstellation(cst);
             }
         }

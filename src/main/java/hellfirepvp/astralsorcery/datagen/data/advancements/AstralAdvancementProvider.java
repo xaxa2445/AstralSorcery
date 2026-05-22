@@ -58,7 +58,7 @@ import java.util.function.Consumer;
 
         Advancement root = Advancement.Builder.advancement()
                 .display(
-                        ItemsAS.TOME,
+                        ItemsAS.TOME.get(),
                         title("root"),
                         description("root"),
                         AstralSorcery.key("textures/block/black_marble_raw.png"),
@@ -71,7 +71,7 @@ import java.util.function.Consumer;
         Advancement foundRockCrystals = Advancement.Builder.advancement()
                 .parent(root)
                 .display(
-                        ItemsAS.ROCK_CRYSTAL,
+                        ItemsAS.ROCK_CRYSTAL.get(),
                         title("rock_crystals"),
                         description("rock_crystals"),
                         null,
@@ -79,13 +79,13 @@ import java.util.function.Consumer;
                         true, true, false
                 )
                 .addCriterion("rock_crystal_in_inventory",
-                        InventoryChangeTrigger.TriggerInstance.hasItems(ItemsAS.ROCK_CRYSTAL))
+                        InventoryChangeTrigger.TriggerInstance.hasItems(ItemsAS.ROCK_CRYSTAL.get()))
                 .save(safeRegistrar, AstralSorcery.key("rock_crystals").toString());
 
         Advancement foundCelestialCrystals = Advancement.Builder.advancement()
                 .parent(foundRockCrystals)
                 .display(
-                        ItemsAS.CELESTIAL_CRYSTAL,
+                        ItemsAS.CELESTIAL_CRYSTAL.get(),
                         title("celestial_crystals"),
                         description("celestial_crystals"),
                         null,
@@ -93,13 +93,13 @@ import java.util.function.Consumer;
                         true, true, false
                 )
                 .addCriterion("celestial_crystal_in_inventory",
-                        InventoryChangeTrigger.TriggerInstance.hasItems(ItemsAS.CELESTIAL_CRYSTAL))
+                        InventoryChangeTrigger.TriggerInstance.hasItems(ItemsAS.CELESTIAL_CRYSTAL.get()))
                 .save(safeRegistrar, AstralSorcery.key("celestial_crystals").toString());
 
         Advancement craftAltarT2 = Advancement.Builder.advancement()
                 .parent(foundRockCrystals)
                 .display(
-                        BlocksAS.ALTAR_ATTUNEMENT,
+                        BlocksAS.ALTAR_ATTUNEMENT.get(),
                         title("craft_t2_altar"),
                         description("craft_t2_altar"),
                         null,
@@ -107,13 +107,13 @@ import java.util.function.Consumer;
                         true, true, false
                 )
                 .addCriterion("altar_craft_t2_altar",
-                        AltarRecipeInstance.withOutput(BlocksAS.ALTAR_ATTUNEMENT))
+                        AltarRecipeInstance.withOutput(BlocksAS.ALTAR_ATTUNEMENT.get()))
                 .save(safeRegistrar, AstralSorcery.key("craft_t2_altar").toString());
 
         Advancement craftAltarT3 = Advancement.Builder.advancement()
                 .parent(craftAltarT2)
                 .display(
-                        BlocksAS.ALTAR_CONSTELLATION,
+                        BlocksAS.ALTAR_CONSTELLATION.get(),
                         title("craft_t3_altar"),
                         description("craft_t3_altar"),
                         null,
@@ -121,13 +121,13 @@ import java.util.function.Consumer;
                         true, true, false
                 )
                 .addCriterion("altar_craft_t3_altar",
-                        AltarRecipeInstance.withOutput(BlocksAS.ALTAR_CONSTELLATION))
+                        AltarRecipeInstance.withOutput(BlocksAS.ALTAR_CONSTELLATION.get()))
                 .save(safeRegistrar, AstralSorcery.key("craft_t3_altar").toString());
 
         Advancement craftAltarT4 = Advancement.Builder.advancement()
                 .parent(craftAltarT3)
                 .display(
-                        BlocksAS.ALTAR_RADIANCE,
+                        BlocksAS.ALTAR_RADIANCE.get(),
                         title("craft_t4_altar"),
                         description("craft_t4_altar"),
                         null,
@@ -135,13 +135,13 @@ import java.util.function.Consumer;
                         true, true, false
                 )
                 .addCriterion("altar_craft_t4_altar",
-                        AltarRecipeInstance.withOutput(BlocksAS.ALTAR_RADIANCE))
+                        AltarRecipeInstance.withOutput(BlocksAS.ALTAR_RADIANCE.get()))
                 .save(safeRegistrar, AstralSorcery.key("craft_t4_altar").toString());
 
         Advancement findAnyConstellation = Advancement.Builder.advancement()
                 .parent(root)
                 .display(
-                        new ItemStack(BlocksAS.TELESCOPE),
+                        new ItemStack(BlocksAS.TELESCOPE.get()),
                         title("find_constellation"),
                         description("find_constellation"),
                         null,
@@ -155,7 +155,7 @@ import java.util.function.Consumer;
         Advancement findWeakConstellation = Advancement.Builder.advancement()
                 .parent(findAnyConstellation)
                 .display(
-                        new ItemStack(BlocksAS.TELESCOPE),
+                        new ItemStack(BlocksAS.TELESCOPE.get()),
                         title("find_weak_constellation"),
                         description("find_weak_constellation"),
                         null,
@@ -169,7 +169,7 @@ import java.util.function.Consumer;
         Advancement findMinorConstellation = Advancement.Builder.advancement()
                 .parent(findWeakConstellation)
                 .display(
-                        new ItemStack(BlocksAS.OBSERVATORY),
+                        new ItemStack(BlocksAS.OBSERVATORY.get()),
                         title("find_minor_constellation"),
                         description("find_minor_constellation"),
                         null,
@@ -183,7 +183,7 @@ import java.util.function.Consumer;
         Advancement attuneSelf = Advancement.Builder.advancement()
                 .parent(findAnyConstellation)
                 .display(
-                        BlocksAS.ATTUNEMENT_ALTAR,
+                        BlocksAS.ATTUNEMENT_ALTAR.get(),
                         title("attune_self"),
                         description("attune_self"),
                         null,
@@ -197,7 +197,7 @@ import java.util.function.Consumer;
         Advancement attuneCrystal = Advancement.Builder.advancement()
                 .parent(attuneSelf)
                 .display(
-                        BlocksAS.RITUAL_PEDESTAL,
+                        BlocksAS.RITUAL_PEDESTAL.get(),
                         title("attune_crystal"),
                         description("attune_crystal"),
                         null,
@@ -211,7 +211,7 @@ import java.util.function.Consumer;
         Advancement attuneCrystalTrait = Advancement.Builder.advancement()
                 .parent(attuneCrystal)
                 .display(
-                        BlocksAS.RITUAL_PEDESTAL,
+                        BlocksAS.RITUAL_PEDESTAL.get(),
                         title("attune_trait"),
                         description("attune_trait"),
                         null,
@@ -225,7 +225,7 @@ import java.util.function.Consumer;
         Advancement perkLevelSmall = Advancement.Builder.advancement()
                 .parent(attuneSelf)
                 .display(
-                        BlocksAS.SPECTRAL_RELAY,
+                        BlocksAS.SPECTRAL_RELAY.get(),
                         title("perk_level_small"),
                         description("perk_level_small"),
                         null,
@@ -239,7 +239,7 @@ import java.util.function.Consumer;
         Advancement perkLevelMedium = Advancement.Builder.advancement()
                 .parent(perkLevelSmall)
                 .display(
-                        BlocksAS.SPECTRAL_RELAY,
+                        BlocksAS.SPECTRAL_RELAY.get(),
                         title("perk_level_medium"),
                         description("perk_level_medium"),
                         null,
@@ -253,7 +253,7 @@ import java.util.function.Consumer;
         Advancement perkLevelLarge = Advancement.Builder.advancement()
                 .parent(perkLevelMedium)
                 .display(
-                        BlocksAS.SPECTRAL_RELAY,
+                        BlocksAS.SPECTRAL_RELAY.get(),
                         title("perk_level_large"),
                         description("perk_level_large"),
                         null,

@@ -17,8 +17,10 @@ import hellfirepvp.astralsorcery.common.constellation.effect.base.CEffectAbstrac
 import hellfirepvp.astralsorcery.common.constellation.effect.base.ListEntries;
 import hellfirepvp.astralsorcery.common.data.config.registry.EntityTransmutationRegistry;
 import hellfirepvp.astralsorcery.common.event.PlayerAffectionFlags;
-import hellfirepvp.astralsorcery.common.lib.ConstellationsAS;
+
 import hellfirepvp.astralsorcery.common.lib.EffectsAS;
+import hellfirepvp.astralsorcery.common.registry.RegistryConstellations;
+import hellfirepvp.astralsorcery.common.registry.RegistryEffects;
 import hellfirepvp.astralsorcery.common.tile.TileRitualPedestal;
 import hellfirepvp.astralsorcery.common.util.block.ILocatable;
 import hellfirepvp.astralsorcery.common.util.data.Vector3;
@@ -54,7 +56,7 @@ public class CEffectPelotrio extends CEffectAbstractList<ListEntries.EntitySpawn
     public static PelotrioConfig CONFIG = new PelotrioConfig();
 
     public CEffectPelotrio(@Nonnull ILocatable origin) {
-        super(origin, ConstellationsAS.pelotrio, CONFIG.maxAmount.get(), (world, pos, state) -> {
+        super(origin, RegistryConstellations.PELOTRIO.get(), CONFIG.maxAmount.get(), (world, pos, state) -> {
             if (!(world instanceof ServerLevel serverLevel)) {
                 return false;
             }
@@ -110,7 +112,7 @@ public class CEffectPelotrio extends CEffectAbstractList<ListEntries.EntitySpawn
                 if (entity != null && entity.isAlive() && rand.nextInt(300) == 0) {
                     LivingEntity transmuted = EntityTransmutationRegistry.INSTANCE.transmuteEntity((ServerLevel) world, entity);
                     if (transmuted != null) {
-                        transmuted.addEffect(new MobEffectInstance(EffectsAS.EFFECT_DROP_MODIFIER, Integer.MAX_VALUE, 1));
+                        transmuted.addEffect(new MobEffectInstance(RegistryEffects.EFFECT_DROP_MODIFIER.get(), Integer.MAX_VALUE, 1));
                         AstralSorcery.getProxy().scheduleDelayed(() -> world.addFreshEntity(transmuted));
                         update = true;
                     }

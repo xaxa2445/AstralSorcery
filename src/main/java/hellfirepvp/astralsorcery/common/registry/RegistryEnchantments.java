@@ -11,6 +11,7 @@ package hellfirepvp.astralsorcery.common.registry;
 import hellfirepvp.astralsorcery.AstralSorcery;
 import hellfirepvp.astralsorcery.common.enchantment.EnchantmentNightVision;
 import hellfirepvp.astralsorcery.common.enchantment.EnchantmentScorchingHeat;
+import hellfirepvp.astralsorcery.common.lib.EnchantmentsAS;
 import net.minecraft.world.item.enchantment.Enchantment;
 
 import static hellfirepvp.astralsorcery.common.lib.EnchantmentsAS.*;
@@ -26,20 +27,18 @@ public class RegistryEnchantments {
 
     private RegistryEnchantments() {}
 
-    /**
-     * @see hellfirepvp.astralsorcery.common.loot.global.LootModifierScorchingHeat
-     */
     public static void init() {
         NIGHT_VISION = register("night_vision", new EnchantmentNightVision());
         SCORCHING_HEAT = register("scorching_heat", new EnchantmentScorchingHeat());
     }
 
     private static <T extends Enchantment> T register(String name, T enchantment) {
-        AstralSorcery.getProxy().getRegistryPrimer().register(
-                Enchantment.class,
-                enchantment,
-                AstralSorcery.key(name)
-        );
+        // 1. Lo mandamos directo a Forge usando el DeferredRegister
+        EnchantmentsAS.ENCHANTMENTS.register(name, () -> enchantment);
+
+        // 2. IMPORTANTE: Eliminamos la llamada a AstralSorcery.getProxy().getRegistryPrimer().register(...)
+        // Al no usar el RegistryPrimer aquí, evitamos que salte el error de "No registry name".
+
         return enchantment;
     }
 

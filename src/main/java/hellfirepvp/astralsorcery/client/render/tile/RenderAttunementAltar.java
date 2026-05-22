@@ -28,12 +28,10 @@ import org.joml.Vector3f;
  */
 public class RenderAttunementAltar extends CustomTileEntityRenderer<TileAttunementAltar> {
 
-    // Nota: El modelo también debe estar actualizado a ModelPart/LayerDefinition
     private final ModelAttunementAltar model;
 
     public RenderAttunementAltar(BlockEntityRendererProvider.Context context) {
         super(context);
-        // Aquí deberías obtener el modelo desde el context si usas LayerDefinitions
         this.model = new ModelAttunementAltar(context.bakeLayer(ModelAttunementAltar.LAYER_LOCATION));
     }
 

@@ -11,6 +11,7 @@ package hellfirepvp.astralsorcery.common.tile;
 import hellfirepvp.astralsorcery.common.entity.technical.EntityObservatoryHelper;
 import hellfirepvp.astralsorcery.common.lib.EntityTypesAS;
 import hellfirepvp.astralsorcery.common.lib.TileEntityTypesAS;
+import hellfirepvp.astralsorcery.common.registry.RegistryEntities;
 import hellfirepvp.astralsorcery.common.tile.base.TileEntityTick;
 import hellfirepvp.astralsorcery.common.util.MiscUtils;
 import hellfirepvp.astralsorcery.common.util.nbt.NBTHelper;
@@ -86,7 +87,7 @@ public class TileObservatory extends TileEntityTick implements NamedInventoryTil
         this.setEntityHelperRef(null);
         this.entityIdServerRef = null;
 
-        EntityObservatoryHelper helper = EntityTypesAS.OBSERVATORY_HELPER.get().create(this.getLevel());
+        EntityObservatoryHelper helper = RegistryEntities.OBSERVATORY_HELPER.get().create(this.getLevel());
         helper.setFixedObservatoryPos(this.worldPosition);
         helper.moveTo(worldPosition.getX() + 0.5, worldPosition.getY() + 0.1, worldPosition.getZ() + 0.5, 0,0);
         this.getLevel().addFreshEntity(helper);

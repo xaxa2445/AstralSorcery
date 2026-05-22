@@ -11,7 +11,8 @@ package hellfirepvp.astralsorcery.common.constellation.mantle.effect;
 import hellfirepvp.astralsorcery.common.auxiliary.charge.AlignmentChargeHandler;
 import hellfirepvp.astralsorcery.common.constellation.mantle.MantleEffect;
 import hellfirepvp.astralsorcery.common.item.armor.ItemMantle;
-import hellfirepvp.astralsorcery.common.lib.ConstellationsAS;
+
+import hellfirepvp.astralsorcery.common.registry.RegistryConstellations;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
@@ -33,7 +34,7 @@ public class MantleEffectEvorsio extends MantleEffect {
     public static EvorsioConfig CONFIG = new EvorsioConfig();
 
     public MantleEffectEvorsio() {
-        super(ConstellationsAS.evorsio);
+        super(RegistryConstellations.EVORSIO);
     }
 
     @Override
@@ -44,7 +45,7 @@ public class MantleEffectEvorsio extends MantleEffect {
 
     private void onBreak(BlockEvent.BreakEvent event) {
         Player player = event.getPlayer();
-        if (ItemMantle.getEffect(player, ConstellationsAS.evorsio) != null) {
+        if (ItemMantle.getEffect(player, RegistryConstellations.EVORSIO.get()) != null) {
             LogicalSide side = player.level().isClientSide() ? LogicalSide.CLIENT : LogicalSide.SERVER;
             if (side.isServer()) {
                 float charge = Math.min(AlignmentChargeHandler.INSTANCE.getCurrentCharge(player, side), CONFIG.chargeCostPerBreak.get());

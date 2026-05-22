@@ -19,7 +19,8 @@ import hellfirepvp.astralsorcery.common.constellation.effect.base.ListEntries;
 import hellfirepvp.astralsorcery.common.event.PlayerAffectionFlags;
 import hellfirepvp.astralsorcery.common.lib.BlocksAS;
 import hellfirepvp.astralsorcery.common.lib.ColorsAS;
-import hellfirepvp.astralsorcery.common.lib.ConstellationsAS;
+
+import hellfirepvp.astralsorcery.common.registry.RegistryConstellations;
 import hellfirepvp.astralsorcery.common.tile.TileRitualPedestal;
 import hellfirepvp.astralsorcery.common.util.BlockDropCaptureAssist;
 import hellfirepvp.astralsorcery.common.util.block.BlockUtils;
@@ -58,7 +59,7 @@ public class CEffectEvorsio extends CEffectAbstractList<ListEntries.PosEntry> {
     public static EvorsioConfig CONFIG = new EvorsioConfig();
 
     public CEffectEvorsio(@Nonnull ILocatable origin) {
-        super(origin, ConstellationsAS.evorsio, 1, (world, pos, state) -> true);
+        super(origin, RegistryConstellations.EVORSIO.get(), 1, (world, pos, state) -> true);
         this.excludeRitualPositions();
     }
 

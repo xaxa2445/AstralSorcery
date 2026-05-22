@@ -31,9 +31,9 @@ public class ItemGrappleWand extends Item implements AlignmentChargeConsumer {
 
     private static final float COST_PER_GRAPPLE = 450F;
 
-    public ItemGrappleWand() {
+    public ItemGrappleWand(Item.Properties properties) {
         // En 1.20.1, los Creative Tabs se manejan vía eventos, no en Properties.
-        super(new Item.Properties().stacksTo(1));
+        super(properties);
     }
 
     @Override

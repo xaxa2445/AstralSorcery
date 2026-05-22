@@ -16,6 +16,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -24,7 +25,6 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 
 import javax.annotation.Nullable;
 import java.util.Objects;
-import java.util.Random;
 import java.util.UUID;
 
 /**
@@ -36,7 +36,7 @@ import java.util.UUID;
  */
 public class PatreonPartialEntity {
 
-    protected static final Random rand = new Random();
+    protected static final RandomSource rand = RandomSource.create();
 
     private final UUID ownerUUID;
     private final UUID effectUUID;

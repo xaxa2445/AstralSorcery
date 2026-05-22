@@ -34,8 +34,8 @@ public class ReaderFlatAttribute extends PerkAttributeReader {
     private final double defaultValue;
     private boolean formatAsDecimal = false;
 
-    public ReaderFlatAttribute(PerkAttributeType type, double defaultValue) {
-        super(type);
+    public ReaderFlatAttribute(String name, java.util.function.Supplier<PerkAttributeType> type, double defaultValue) {
+        super(name, type);
         this.defaultValue = defaultValue;
     }
 

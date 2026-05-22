@@ -10,16 +10,20 @@ package hellfirepvp.astralsorcery.common.registry;
 
 import hellfirepvp.astralsorcery.AstralSorcery;
 import hellfirepvp.astralsorcery.common.structure.*;
+import hellfirepvp.observerlib.ObserverLib;
 import hellfirepvp.observerlib.api.ObserverProvider;
 import hellfirepvp.observerlib.api.structure.MatchableStructure;
 import hellfirepvp.observerlib.api.util.PatternBlockArray;
 import hellfirepvp.observerlib.common.change.ObserverProviderStructure;
+import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.resources.ResourceKey;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.RegistryObject;
 
 import java.util.ArrayList;
 import java.util.List;
-
-import static hellfirepvp.astralsorcery.common.lib.StructuresAS.*;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -32,42 +36,74 @@ public class RegistryStructures {
 
     private RegistryStructures() {}
 
-    public static void init() {
-        EMPTY = register(new PatternBlockArray(AstralSorcery.key("empty")));
+    // 1. Llave de Recurso para el registro de estructuras personalizadas (ObserverLib)
+    public static final ResourceKey<Registry<PatternBlockArray>> KEY_STRUCTURE =
+            ResourceKey.createRegistryKey(AstralSorcery.key("structures"));
 
-        STRUCT_ALTAR_ATTUNEMENT = register(new PatternAltarAttunement());
-        STRUCT_ALTAR_CONSTELLATION = register(new PatternAltarConstellation());
-        STRUCT_ALTAR_TRAIT = register(new PatternAltarTrait());
-        STRUCT_RITUAL_PEDESTAL = register(new PatternRitualPedestal());
-        STRUCT_INFUSER = register(new PatternInfuser());
-        STRUCT_ENHANCED_COLLECTOR_CRYSTAL = register(new PatternEnhancedCollectorCrystal());
-        STRUCT_SPECTRAL_RELAY = register(new PatternSpectralRelay());
-        STRUCT_ATTUNEMENT_ALTAR = register(new PatternAttunementAltar());
-        STRUCT_CELESTIAL_GATEWAY = register(new PatternCelestialGateway());
-        STRUCT_SINGULARITY = register(new PatternSingularity());
-        STRUCT_FOUNTAIN = register(new PatternFountain());
+    // 2. Llave de Recurso para el registro de proveedores observadores (ObserverLib)
+    public static final ResourceKey<Registry<ObserverProvider>> KEY_OBSERVER_PROVIDERS =
+            ResourceKey.createRegistryKey(ObserverLib.key("observer_providers"));
+
+    public static final DeferredRegister<PatternBlockArray> STRUCTURE_REGISTER =
+            DeferredRegister.create(KEY_STRUCTURE, AstralSorcery.MODID);
+
+    public static final DeferredRegister<ObserverProvider> PROVIDER_REGISTER =
+            DeferredRegister.create(KEY_OBSERVER_PROVIDERS, AstralSorcery.MODID);
+
+    public static final RegistryObject<PatternBlockArray> EMPTY =
+            register("empty", () -> new PatternBlockArray(AstralSorcery.key("empty")));
+
+    public static final RegistryObject<PatternBlockArray> STRUCT_ALTAR_ATTUNEMENT =
+            register("altar_attunement", PatternAltarAttunement::new);
+
+    public static final RegistryObject<PatternBlockArray> STRUCT_ALTAR_CONSTELLATION =
+            register("altar_constellation", PatternAltarConstellation::new);
+
+    public static final RegistryObject<PatternBlockArray> STRUCT_ALTAR_TRAIT =
+            register("altar_trait", PatternAltarTrait::new);
+
+    public static final RegistryObject<PatternBlockArray> STRUCT_RITUAL_PEDESTAL =
+            register("ritual_pedestal", PatternRitualPedestal::new);
+
+    public static final RegistryObject<PatternBlockArray> STRUCT_INFUSER =
+            register("infuser", PatternInfuser::new);
+
+    public static final RegistryObject<PatternBlockArray> STRUCT_ENHANCED_COLLECTOR_CRYSTAL =
+            register("enhanced_collector_crystal", PatternEnhancedCollectorCrystal::new);
+
+    public static final RegistryObject<PatternBlockArray> STRUCT_SPECTRAL_RELAY =
+            register("spectral_relay", PatternSpectralRelay::new);
+
+    public static final RegistryObject<PatternBlockArray> STRUCT_ATTUNEMENT_ALTAR =
+            register("attunement_altar", PatternAttunementAltar::new);
+
+    public static final RegistryObject<PatternBlockArray> STRUCT_CELESTIAL_GATEWAY =
+            register("celestial_gateway", PatternCelestialGateway::new);
+
+    public static final RegistryObject<PatternBlockArray> STRUCT_SINGULARITY =
+            register("singularity", PatternSingularity::new);
+
+    public static final RegistryObject<PatternBlockArray> STRUCT_FOUNTAIN =
+            register("fountain", PatternFountain::new);
+
+
+    /**
+     * Helper interno que automatiza el doble registro simultáneo para la 1.20.1.
+     * Registra la estructura en el registro de estructuras y genera/registra automáticamente
+     * su ObserverProviderStructure correspondiente con el mismo ID exacto.
+     */
+    private static <T extends PatternBlockArray> RegistryObject<PatternBlockArray> register(String name, java.util.function.Supplier<T> structureSupplier) {
+        // 1. Registramos el bloque del patrón estructural
+        RegistryObject<PatternBlockArray> registeredStruct = STRUCTURE_REGISTER.register(name, structureSupplier);
+
+        // 2. Registramos en paralelo su proveedor observador usando el mismo identificador
+        PROVIDER_REGISTER.register(name, () -> new ObserverProviderStructure(AstralSorcery.key(name)));
+
+        return registeredStruct;
     }
 
-    private static <T extends MatchableStructure> T register(T struct) {
-
-        // registrar estructura
-        AstralSorcery.getProxy().getRegistryPrimer().register(
-                MatchableStructure.class,
-                struct,
-                struct.getRegistryName()
-        );
-
-        // crear provider
-        ObserverProviderStructure provider =
-                new ObserverProviderStructure(struct.getRegistryName());
-
-        // registrar provider
-        AstralSorcery.getProxy().getRegistryPrimer().register(
-                ObserverProvider.class,
-                provider,
-                struct.getRegistryName() // mismo ID o uno derivado si quieres
-        );
-
-        return struct;
+    public static void register(IEventBus modEventBus) {
+        STRUCTURE_REGISTER.register(modEventBus);
+        PROVIDER_REGISTER.register(modEventBus);
     }
 }

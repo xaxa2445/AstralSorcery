@@ -38,26 +38,26 @@ public class AstralBlockTagsProvider extends BlockTagsProvider {
     @Override
     protected void addTags(HolderLookup.Provider provider) {
         this.tag(BlockTags.BEACON_BASE_BLOCKS)
-                .add(BlocksAS.STARMETAL);
+                .add(BlocksAS.STARMETAL.get());
 
         this.tag(MARBLE)
-                .add(BlocksAS.MARBLE_RAW)
-                .add(BlocksAS.MARBLE_ARCH)
-                .add(BlocksAS.MARBLE_BRICKS)
-                .add(BlocksAS.MARBLE_CHISELED)
-                .add(BlocksAS.MARBLE_ENGRAVED)
-                .add(BlocksAS.MARBLE_PILLAR)
-                .add(BlocksAS.MARBLE_RUNED);
+                .add(BlocksAS.MARBLE_RAW.get())
+                .add(BlocksAS.MARBLE_ARCH.get())
+                .add(BlocksAS.MARBLE_BRICKS.get())
+                .add(BlocksAS.MARBLE_CHISELED.get())
+                .add(BlocksAS.MARBLE_ENGRAVED.get())
+                .add(BlocksAS.MARBLE_PILLAR.get())
+                .add(BlocksAS.MARBLE_RUNED.get());
 
         this.tag(ORES)
-                .add(BlocksAS.STARMETAL_ORE)
-                .add(BlocksAS.AQUAMARINE_SAND_ORE)
-                .add(BlocksAS.ROCK_CRYSTAL_ORE);
+                .add(BlocksAS.STARMETAL_ORE.get())
+                .add(BlocksAS.AQUAMARINE_SAND_ORE.get())
+                .add(BlocksAS.ROCK_CRYSTAL_ORE.get());
 
         this.tag(BlockTags.MINEABLE_WITH_PICKAXE)
-                .add(BlocksAS.STARMETAL_ORE, BlocksAS.ROCK_CRYSTAL_ORE, BlocksAS.STARMETAL);
+                .add(BlocksAS.STARMETAL_ORE.get(), BlocksAS.ROCK_CRYSTAL_ORE.get(), BlocksAS.STARMETAL.get());
 
         this.tag(BlockTags.NEEDS_IRON_TOOL)
-                .add(BlocksAS.STARMETAL_ORE, BlocksAS.STARMETAL);;
+                .add(BlocksAS.STARMETAL_ORE.get(), BlocksAS.STARMETAL.get());;
     }
 }

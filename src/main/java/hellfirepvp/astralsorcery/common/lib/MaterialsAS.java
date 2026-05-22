@@ -8,7 +8,9 @@
 
 package hellfirepvp.astralsorcery.common.lib;
 
+import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.MapColor;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -21,8 +23,24 @@ public class MaterialsAS {
 
     private MaterialsAS() {}
 
-    public static BlockBehaviour.Properties MARBLE;
-    public static BlockBehaviour.Properties BLACK_MARBLE;
-    public static BlockBehaviour.Properties INFUSED_WOOD;
+    public static BlockBehaviour.Properties marble() {
+        return BlockBehaviour.Properties.of()
+                .mapColor(MapColor.TERRACOTTA_WHITE)
+                .sound(SoundType.STONE)
+                .requiresCorrectToolForDrops();
+    }
 
+    public static BlockBehaviour.Properties blackMarble() {
+        return BlockBehaviour.Properties.of()
+                .mapColor(MapColor.COLOR_BLACK)
+                .sound(SoundType.STONE)
+                .requiresCorrectToolForDrops();
+    }
+
+    public static BlockBehaviour.Properties infusedWood() {
+        return BlockBehaviour.Properties.of()
+                .mapColor(MapColor.WOOD)
+                .sound(SoundType.WOOD)
+                .ignitedByLava();
+    }
 }

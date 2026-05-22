@@ -68,7 +68,7 @@ public abstract class BlockAltar extends BlockStarlightNetwork implements Custom
                         if (!ResearchHelper.getProgress(player.getUUID())
                                 .getTierReached().isThisLaterOrEqual(ProgressionTier.BASIC_CRAFT)) {
 
-                            ResearchManager.informCrafted(player, new ItemStack(BlocksAS.ALTAR_DISCOVERY));
+                            ResearchManager.informCrafted(player, new ItemStack(BlocksAS.ALTAR_DISCOVERY.get()));
                         }
                         break;
                     case ATTUNEMENT:

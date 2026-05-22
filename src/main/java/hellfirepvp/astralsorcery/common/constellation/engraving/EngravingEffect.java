@@ -8,6 +8,7 @@
 
 package hellfirepvp.astralsorcery.common.constellation.engraving;
 
+import hellfirepvp.astralsorcery.AstralSorcery;
 import hellfirepvp.astralsorcery.common.constellation.IConstellation;
 import hellfirepvp.astralsorcery.common.item.base.TypeEnchantableItem;
 import hellfirepvp.astralsorcery.common.lib.ColorsAS;
@@ -15,6 +16,7 @@ import hellfirepvp.astralsorcery.common.lib.EffectsAS;
 import hellfirepvp.astralsorcery.common.perk.DynamicModifierHelper;
 import hellfirepvp.astralsorcery.common.perk.type.ModifierType;
 import hellfirepvp.astralsorcery.common.perk.type.PerkAttributeType;
+import hellfirepvp.astralsorcery.common.registry.RegistryEffects;
 import hellfirepvp.astralsorcery.common.util.MiscUtils;
 import hellfirepvp.astralsorcery.common.util.item.ItemUtils;
 import net.minecraft.ChatFormatting;
@@ -47,7 +49,12 @@ public class EngravingEffect {
     private final List<ApplicableEffect> effects = new ArrayList<>();
 
     public EngravingEffect(IConstellation cst) {
-        this.registryName = cst.getRegistryName();
+        // --- AÑADE ESTA PROTECCIÓN ---
+        if (cst != null) {
+            this.registryName = cst.getRegistryName();
+        } else {
+            this.registryName = AstralSorcery.key("none");
+        }
     }
 
     public ResourceLocation getRegistryName() {
@@ -248,14 +255,20 @@ public class EngravingEffect {
                 MobEffectInstance effectInstance = new MobEffectInstance(this.effect.get(), dur, amp, true, false, true);
                 existing.add(effectInstance);
             }
-            if (!MiscUtils.contains(existing, e -> e.getEffect().equals(EffectsAS.EFFECT_CHEAT_DEATH)) && rand.nextInt(30) == 0) {
-                existing.add(new MobEffectInstance(EffectsAS.EFFECT_CHEAT_DEATH, 3600, 0, true, false, true));
+            if (!MiscUtils.contains(existing, e -> e.getEffect().equals(RegistryEffects.EFFECT_CHEAT_DEATH.get())) && rand.nextInt(30) == 0) {
+                existing.add(new MobEffectInstance(RegistryEffects.EFFECT_CHEAT_DEATH.get(), 3600, 0, true, false, true));
             }
             PotionUtils.setCustomEffects(stack, existing);
             stack.getOrCreateTag().putInt("CustomPotionColor", ColorsAS.DYE_ORANGE.getRGB());
             //TODO meh.. they changed displayname stuff :V RIP
             stack.setHoverName(Component.translatable("potion.astralsorcery.crafted.name").withStyle(ChatFormatting.GOLD));
             return stack;
+        }
+    }
+
+    public static final class Empty extends EngravingEffect {
+        public Empty() {
+            super(null);
         }
     }
 }

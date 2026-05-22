@@ -9,10 +9,12 @@
 package hellfirepvp.astralsorcery.common.world.structure;
 
 import hellfirepvp.astralsorcery.common.lib.WorldGenerationAS;
+import hellfirepvp.astralsorcery.common.registry.RegistryWorldGeneration;
 import hellfirepvp.astralsorcery.common.world.TemplateStructure;
 import net.minecraft.nbt.CompoundTag; // 1.20.1: CompoundNBT -> CompoundTag
 import net.minecraft.resources.ResourceLocation; // 1.20.1: util -> resources
 import net.minecraft.core.BlockPos; // 1.20.1: util.math -> core
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager; // 1.20.1: TemplateManager -> StructureTemplateManager
 
 /**
@@ -24,19 +26,20 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
  */
 public class SmallShrineStructure extends TemplateStructure {
 
-    public SmallShrineStructure(StructureTemplateManager mgr, BlockPos templatePosition) {
+    public SmallShrineStructure(net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager mgr, BlockPos templatePosition) {
         super(
-                WorldGenerationAS.Structures.SMALL_SHRINE_PIECE,
+                RegistryWorldGeneration.SMALL_SHRINE_PIECE.get(),
                 mgr,
                 templatePosition,
-                WorldGenerationAS.Structures.KEY_SMALL_SHRINE
+                hellfirepvp.astralsorcery.common.lib.WorldGenerationAS.Structures.KEY_SMALL_SHRINE
         );
     }
 
-    public SmallShrineStructure(StructureTemplateManager mgr, CompoundTag nbt) {
+    // EL CAMBIO CLAVE: Cambiar StructureTemplateManager por StructurePieceSerializationContext
+    public SmallShrineStructure(StructurePieceSerializationContext context, CompoundTag nbt) {
         super(
-                WorldGenerationAS.Structures.SMALL_SHRINE_PIECE,
-                mgr,
+                RegistryWorldGeneration.SMALL_SHRINE_PIECE.get(),
+                context.structureTemplateManager(), // Extraemos el manager del contexto
                 nbt
         );
     }

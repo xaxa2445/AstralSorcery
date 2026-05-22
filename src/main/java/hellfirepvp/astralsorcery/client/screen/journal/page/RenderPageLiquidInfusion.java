@@ -56,7 +56,7 @@ public class RenderPageLiquidInfusion extends RenderPageRecipeTemplate {
 
         float renderX = x + 80;
         float renderY = y + 128;
-        this.renderItemStack(renderStack, renderX, renderY + 15, z, 1.2F, new ItemStack(BlocksAS.INFUSER));
+        this.renderItemStack(renderStack, renderX, renderY + 15, z, 1.2F, new ItemStack(BlocksAS.INFUSER.get()));
         this.renderExpectedIngredientInput(renderStack, renderX, renderY, z, 1.2F, 0, this.recipe.getItemInput());
 
         BlockAtlasTexture.getInstance().bindTexture();

@@ -12,8 +12,10 @@ import hellfirepvp.astralsorcery.common.auxiliary.charge.AlignmentChargeHandler;
 import hellfirepvp.astralsorcery.common.constellation.mantle.MantleEffect;
 import hellfirepvp.astralsorcery.common.entity.EntityFlare;
 import hellfirepvp.astralsorcery.common.item.armor.ItemMantle;
-import hellfirepvp.astralsorcery.common.lib.ConstellationsAS;
+
 import hellfirepvp.astralsorcery.common.lib.EntityTypesAS;
+import hellfirepvp.astralsorcery.common.registry.RegistryConstellations;
+import hellfirepvp.astralsorcery.common.registry.RegistryEntities;
 import hellfirepvp.astralsorcery.common.util.MiscUtils;
 import hellfirepvp.astralsorcery.common.util.nbt.NBTHelper;
 import net.minecraft.nbt.IntTag;
@@ -52,7 +54,7 @@ public class MantleEffectBootes extends MantleEffect {
     public static BootesConfig CONFIG = new BootesConfig();
 
     public MantleEffectBootes() {
-        super(ConstellationsAS.bootes);
+        super(RegistryConstellations.BOOTES);
     }
 
     @Override
@@ -76,7 +78,7 @@ public class MantleEffectBootes extends MantleEffect {
         if (flares.size() < CONFIG.maxFlareCount.get()) {
             if (player.tickCount % 80 == 0) {
                 if (AlignmentChargeHandler.INSTANCE.hasCharge(player, LogicalSide.SERVER, CONFIG.chargeCostPerFlare.get()) && rand.nextInt(4) == 0) {
-                    EntityFlare flare = EntityTypesAS.FLARE.get().create(world);
+                    EntityFlare flare = RegistryEntities.FLARE.get().create(world);
                     flare.moveTo(player.getX(), player.getY(), player.getZ());
                     flare.setFollowingTarget(player);
                     if (world.addFreshEntity(flare)) {
@@ -107,7 +109,7 @@ public class MantleEffectBootes extends MantleEffect {
         LivingEntity attacked = event.getEntity();
         DamageSource src = event.getSource();
         if (!attacked.level().isClientSide() && src.getEntity() instanceof LivingEntity attacker) {
-            if (ItemMantle.getEffect(attacker, ConstellationsAS.bootes) != null && attacked.isAlive()) {
+            if (ItemMantle.getEffect(attacker, RegistryConstellations.BOOTES.get()) != null && attacked.isAlive()) {
                 if (attacked instanceof Player pAttacked && !MiscUtils.canPlayerAttackServer(attacker, pAttacked)) {
                     return;
                 }
@@ -118,7 +120,7 @@ public class MantleEffectBootes extends MantleEffect {
 
     private void onHurt(LivingHurtEvent event) {
         LivingEntity hurt = event.getEntity();
-        if (!hurt.level().isClientSide() && ItemMantle.getEffect(hurt, ConstellationsAS.bootes) != null) {
+        if (!hurt.level().isClientSide() && ItemMantle.getEffect(hurt, RegistryConstellations.BOOTES.get()) != null) {
             Entity source = event.getSource().getEntity();
             if (source instanceof LivingEntity livingSource) {
                 this.forEachFlare(hurt, flare -> flare.setTarget(livingSource));

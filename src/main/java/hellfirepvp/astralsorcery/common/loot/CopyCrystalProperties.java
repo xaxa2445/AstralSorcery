@@ -37,7 +37,7 @@ public class CopyCrystalProperties extends LootItemConditionalFunction {
 
     @Override
     public LootItemFunctionType getType() {
-        return LootAS.Functions.COPY_CRYSTAL_PROPERTIES;
+        return LootAS.Functions.COPY_CRYSTAL_PROPERTIES();
     }
 
     @Override

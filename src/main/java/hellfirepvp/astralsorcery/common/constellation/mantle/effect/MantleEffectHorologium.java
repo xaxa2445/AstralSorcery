@@ -11,8 +11,9 @@ package hellfirepvp.astralsorcery.common.constellation.mantle.effect;
 import hellfirepvp.astralsorcery.common.auxiliary.charge.AlignmentChargeHandler;
 import hellfirepvp.astralsorcery.common.constellation.mantle.MantleEffect;
 import hellfirepvp.astralsorcery.common.item.armor.ItemMantle;
-import hellfirepvp.astralsorcery.common.lib.ConstellationsAS;
+
 import hellfirepvp.astralsorcery.common.lib.ItemsAS;
+import hellfirepvp.astralsorcery.common.registry.RegistryConstellations;
 import hellfirepvp.astralsorcery.common.util.time.TimeStopController;
 import hellfirepvp.astralsorcery.common.util.time.TimeStopZone;
 import net.minecraft.tags.DamageTypeTags;
@@ -36,7 +37,7 @@ public class MantleEffectHorologium extends MantleEffect {
     public static HorologiumConfig CONFIG = new HorologiumConfig();
 
     public MantleEffectHorologium() {
-        super(ConstellationsAS.horologium);
+        super(RegistryConstellations.HOROLOGIUM);
     }
 
     @Override
@@ -55,7 +56,7 @@ public class MantleEffectHorologium extends MantleEffect {
     protected void tickClient(Player player) {
         super.tickClient(player);
 
-        if (!player.getCooldowns().isOnCooldown(ItemsAS.MANTLE)) {
+        if (!player.getCooldowns().isOnCooldown(ItemsAS.MANTLE.get())) {
             this.playCapeSparkles(player, 0.4F);
         } else {
             this.playCapeSparkles(player, 0.2F);
@@ -64,10 +65,10 @@ public class MantleEffectHorologium extends MantleEffect {
 
     private void onHurt(LivingHurtEvent event) {
         if (event.getEntity() instanceof Player player &&
-                ItemMantle.getEffect(player, ConstellationsAS.horologium) != null) {
+                ItemMantle.getEffect(player, RegistryConstellations.HOROLOGIUM.get()) != null) {
             if (!player.level().isClientSide() &&
                     !event.getSource().is(DamageTypeTags.IS_FIRE)) {
-                if (!player.getCooldowns().isOnCooldown(ItemsAS.MANTLE) &&
+                if (!player.getCooldowns().isOnCooldown(ItemsAS.MANTLE.get()) &&
                         AlignmentChargeHandler.INSTANCE.hasCharge(player, LogicalSide.SERVER, CONFIG.chargeCostPerFreeze.get())) {
                     TimeStopController.freezeWorldAt(
                             TimeStopZone.EntityTargetController.allExcept(player),
@@ -76,7 +77,7 @@ public class MantleEffectHorologium extends MantleEffect {
                             CONFIG.effectRange.get().floatValue(),
                             CONFIG.effectDuration.get());
 
-                    player.getCooldowns().addCooldown(ItemsAS.MANTLE, CONFIG.cooldown.get());
+                    player.getCooldowns().addCooldown(ItemsAS.MANTLE.get(), CONFIG.cooldown.get());
                     AlignmentChargeHandler.INSTANCE.drainCharge(player, LogicalSide.SERVER,
                             CONFIG.chargeCostPerFreeze.get(), false);
                 }

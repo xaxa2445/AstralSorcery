@@ -48,9 +48,8 @@ import java.util.UUID;
  */
 public class ItemKnowledgeShare extends Item {
 
-    public ItemKnowledgeShare() {
-        super(new Properties()
-                .stacksTo(1));
+    public ItemKnowledgeShare(Item.Properties properties) {
+        super(properties);
     }
 
     @Override

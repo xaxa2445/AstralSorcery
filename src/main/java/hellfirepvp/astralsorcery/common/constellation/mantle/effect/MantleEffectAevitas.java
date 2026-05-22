@@ -19,7 +19,8 @@ import hellfirepvp.astralsorcery.common.data.research.PlayerProgress;
 import hellfirepvp.astralsorcery.common.data.research.ResearchHelper;
 import hellfirepvp.astralsorcery.common.item.armor.ItemMantle;
 import hellfirepvp.astralsorcery.common.lib.ColorsAS;
-import hellfirepvp.astralsorcery.common.lib.ConstellationsAS;
+
+import hellfirepvp.astralsorcery.common.registry.RegistryConstellations;
 import hellfirepvp.astralsorcery.common.util.collision.CustomCollisionHandler;
 import hellfirepvp.astralsorcery.common.util.data.Vector3;
 import net.minecraft.core.BlockPos;
@@ -47,7 +48,7 @@ public class MantleEffectAevitas extends MantleEffect {
     public static AevitasConfig CONFIG = new AevitasConfig();
 
     public MantleEffectAevitas() {
-        super(ConstellationsAS.aevitas);
+        super(RegistryConstellations.AEVITAS);
     }
 
     @Override
@@ -116,7 +117,7 @@ public class MantleEffectAevitas extends MantleEffect {
         LogicalSide side = player.level().isClientSide ? LogicalSide.CLIENT : LogicalSide.SERVER;
         PlayerProgress progress = ResearchHelper.getProgress(player, side);
         return progress.doPerkAbilities() &&
-                progress.hasConstellationDiscovered(ConstellationsAS.aevitas) &&
+                progress.hasConstellationDiscovered(RegistryConstellations.AEVITAS.get()) &&
                 AlignmentChargeHandler.INSTANCE.hasCharge(player, side, CONFIG.chargeCostPerTravelTick.get().floatValue());
     }
 
@@ -198,7 +199,7 @@ public class MantleEffectAevitas extends MantleEffect {
             if (!(entity instanceof Player player) || player.getAbilities().flying) {
                 return false;
             }
-            return ItemMantle.getEffect((LivingEntity) entity, ConstellationsAS.aevitas) != null &&
+            return ItemMantle.getEffect((LivingEntity) entity, RegistryConstellations.AEVITAS.get()) != null &&
                     canSupportEffect((Player) entity);
         }
 

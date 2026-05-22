@@ -12,6 +12,7 @@ import hellfirepvp.astralsorcery.client.resource.AssetLoader;
 import hellfirepvp.astralsorcery.client.resource.query.SpriteQuery;
 import hellfirepvp.astralsorcery.common.lib.ColorsAS;
 import hellfirepvp.astralsorcery.common.lib.EffectsAS;
+import hellfirepvp.astralsorcery.common.registry.RegistryEffects;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -54,14 +55,14 @@ public class EffectCheatDeath extends EffectCustomTexture {
     private void onDeath(LivingDeathEvent event) {
         LivingEntity le = event.getEntity();
 
-        if (!le.level().isClientSide && le.hasEffect(EffectsAS.EFFECT_CHEAT_DEATH)) {
+        if (!le.level().isClientSide && le.hasEffect(RegistryEffects.EFFECT_CHEAT_DEATH.get())) {
             event.setCanceled(true);
 
-            MobEffectInstance inst = le.getEffect(EffectsAS.EFFECT_CHEAT_DEATH);
+            MobEffectInstance inst = le.getEffect(RegistryEffects.EFFECT_CHEAT_DEATH.get());
             if (inst == null) return;
 
             int level = inst.getAmplifier();
-            le.removeEffect(EffectsAS.EFFECT_CHEAT_DEATH);
+            le.removeEffect(RegistryEffects.EFFECT_CHEAT_DEATH.get());
 
             // Curación
             le.setHealth(Math.min(le.getMaxHealth(), 4 + level * 2));

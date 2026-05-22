@@ -87,8 +87,8 @@ public class ItemExchangeWand extends Item implements ItemBlockStorage, ItemOver
 
     private static final float COST_PER_EXCHANGE = 5F;
 
-    public ItemExchangeWand() {
-        super(new Item.Properties().stacksTo(1));
+    public ItemExchangeWand(Item.Properties properties) {
+        super(properties);
     }
 
     @Override

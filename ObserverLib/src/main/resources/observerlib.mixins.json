@@ -1,0 +1,15 @@
+{
+    "required": true,
+    "minVersion": "0.8",
+    "package": "hellfirepvp.observerlib.mixin",
+    "compatibilityLevel": "JAVA_17",
+    "refmap": "observerlib.refmap.json",
+    "mixins": [
+        "MixinLevelChunk"
+    ],
+    "client": [],
+    "server": [],
+    "injectors": {
+        "defaultRequire": 1
+    }
+}

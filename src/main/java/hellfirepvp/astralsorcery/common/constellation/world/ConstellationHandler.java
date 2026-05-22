@@ -13,6 +13,7 @@ import com.google.common.collect.Maps;
 import hellfirepvp.astralsorcery.common.base.MoonPhase;
 import hellfirepvp.astralsorcery.common.constellation.*;
 import hellfirepvp.astralsorcery.common.data.config.entry.GeneralConfig;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 
 import javax.annotation.Nullable;
@@ -92,21 +93,21 @@ public class ConstellationHandler {
             this.activeMap.put(ph, Lists.newLinkedList());
         }
 
-        Random rand = ctx.getRandom();
+        RandomSource rand = ctx.getRandom();
 
         boolean[] occupiedSlots = new boolean[MoonPhase.values().length];
         Arrays.fill(occupiedSlots, false);
 
         LinkedList<IWeakConstellation> weakAndMajor = Lists.newLinkedList(ConstellationRegistry.getWeakConstellations());
-        Collections.shuffle(weakAndMajor, rand);
+        Collections.shuffle(weakAndMajor, new java.util.Random());
         weakAndMajor.forEach(c -> addConstellationCycle(c, rand, occupiedSlots));
 
         LinkedList<IConstellation> constellations = Lists.newLinkedList(ConstellationRegistry.getMinorConstellations());
-        Collections.shuffle(constellations, rand);
+        Collections.shuffle(constellations, new java.util.Random());
         constellations.forEach(c -> addConstellationCycle(c, rand, occupiedSlots));
     }
 
-    private void addConstellationCycle(IConstellation cst, Random rand, boolean[] slots) {
+    private void addConstellationCycle(IConstellation cst, RandomSource rand, boolean[] slots) {
         if (cst instanceof IConstellationSpecialShowup) {
             return;
         }
@@ -140,7 +141,7 @@ public class ConstellationHandler {
         return MoonPhase.values()[rIndex % moonPhaseCount];
     }
 
-    private int searchForSpot(Random r, boolean[] occupied) {
+    private int searchForSpot(RandomSource r, boolean[] occupied) {
         int start;
         boolean foundFree = false;
         int tries = 5;

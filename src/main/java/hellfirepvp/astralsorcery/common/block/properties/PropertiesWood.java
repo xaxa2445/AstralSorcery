@@ -22,12 +22,8 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 public class PropertiesWood {
 
     public static BlockBehaviour.Properties defaultInfusedWood() {
-        // 1. Block.Properties.create -> BlockBehaviour.Properties.of()
-        // Nota: Si MaterialsAS.INFUSED_WOOD ya no existe, usa MapColor y PushReaction directamente.
-        return BlockBehaviour.Properties.of()
-                .mapColor(net.minecraft.world.level.material.MapColor.WOOD)
-                .strength(2.5F, 7.0F) // hardnessAndResistance -> strength
-                .sound(SoundType.WOOD);
+        return MaterialsAS.infusedWood()
+                .strength(2.5F, 7.0F);
     }
 
 }

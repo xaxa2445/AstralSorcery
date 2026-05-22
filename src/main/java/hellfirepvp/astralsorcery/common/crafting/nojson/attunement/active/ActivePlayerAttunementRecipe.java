@@ -29,6 +29,7 @@ import hellfirepvp.astralsorcery.common.lib.RegistriesAS;
 import hellfirepvp.astralsorcery.common.lib.SoundsAS;
 import hellfirepvp.astralsorcery.common.network.PacketChannel;
 import hellfirepvp.astralsorcery.common.network.play.client.PktAttunePlayerConstellation;
+import hellfirepvp.astralsorcery.common.registry.RegistryConstellations;
 import hellfirepvp.astralsorcery.common.tile.TileAttunementAltar;
 import hellfirepvp.astralsorcery.common.util.MiscUtils;
 import hellfirepvp.astralsorcery.common.util.data.Vector3;
@@ -45,6 +46,8 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.fml.LogicalSide;
+import net.minecraftforge.registries.IForgeRegistry;
+import net.minecraftforge.registries.RegistryManager;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -419,6 +422,8 @@ public class ActivePlayerAttunementRecipe extends AttunementRecipe.Active<Attune
         super.readFromNBT(nbt);
 
         this.playerUUID = nbt.getUUID("playerUUID");
-        this.constellation = (IMajorConstellation) RegistriesAS.REGISTRY_CONSTELLATIONS.getValue(new ResourceLocation(nbt.getString("constellation")));
+        this.constellation = (IMajorConstellation) RegistryManager.ACTIVE
+                .getRegistry(RegistryConstellations.KEY_CONSTELLATIONS)
+                .getValue(new ResourceLocation(nbt.getString("constellation")));
     }
 }

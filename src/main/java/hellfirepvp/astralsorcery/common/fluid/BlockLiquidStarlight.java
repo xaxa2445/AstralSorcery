@@ -33,10 +33,7 @@ import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.material.EmptyFluid;
-import net.minecraft.world.level.material.FlowingFluid;
-import net.minecraft.world.level.material.Fluid;
-import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.*;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.common.ForgeHooks;
@@ -56,9 +53,8 @@ import java.util.function.Supplier;
 public class BlockLiquidStarlight extends LiquidBlock {
 
     public BlockLiquidStarlight(Supplier<? extends FlowingFluid> fluidSupplier) {
-        // En 1.20 ya no existe Material.WATER. Se definen las propiedades directamente.
         super(fluidSupplier, BlockBehaviour.Properties.of()
-                .mapColor(net.minecraft.world.level.material.MapColor.WATER)
+                .mapColor(MapColor.LAPIS)
                 .noCollission()
                 .strength(100.0F)
                 .lightLevel(state -> 15)
@@ -123,7 +119,7 @@ public class BlockLiquidStarlight extends LiquidBlock {
                 if (CraftingConfig.CONFIG.liquidStarlightInteractionSand.get()) {
                     generate = Blocks.SAND.defaultBlockState();
                     if (CraftingConfig.CONFIG.liquidStarlightInteractionAquamarine.get() && world.random.nextInt(800) == 0) {
-                        generate = BlocksAS.AQUAMARINE_SAND_ORE.defaultBlockState();
+                        generate = BlocksAS.AQUAMARINE_SAND_ORE.get().defaultBlockState();
                     }
                 } else {
                     generate = Blocks.COBBLESTONE.defaultBlockState();

@@ -261,11 +261,11 @@ public class ScreenRefractionTable extends TileEntityScreen<TileRefractionTable>
                 .filter(c -> ResearchHelper.getClientProgress().hasConstellationDiscovered(c))
                 .collect(Collectors.toList());
 
-        Random rand = new Random(WorldSeedCache.getSeedIfPresent(world.dimension()).orElse(0x515F1EB654AB915EL));
+        RandomSource rand = RandomSource.create(WorldSeedCache.getSeedIfPresent(world.dimension()).orElse(0x515F1EB654AB915EL));
         for (int i = 0; i < ctx.getConstellationHandler().getLastTrackedDay(); i++) {
             rand.nextLong();
         }
-        Collections.shuffle(cstList, rand);
+        Collections.shuffle(cstList, new java.util.Random());
 
         for (int i = 0; i < Math.min(cstList.size(), 12); i++) {
             IConstellation cst = cstList.get(i);
@@ -342,7 +342,7 @@ public class ScreenRefractionTable extends TileEntityScreen<TileRefractionTable>
     }
 
     private void renderBox(GuiGraphics renderStack, float offsetX, float offsetY, float width, float height, Color c) {
-        Random rand = new Random(0x12);
+        RandomSource rand = RandomSource.create(0x12);
         float r = c.getRed() / 255F;
         float g = c.getGreen() / 255F;
         float b = c.getBlue() / 255F;

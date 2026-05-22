@@ -23,6 +23,8 @@ import hellfirepvp.astralsorcery.common.data.research.ProgressionTier;
 import hellfirepvp.astralsorcery.common.data.research.ResearchHelper;
 import hellfirepvp.astralsorcery.common.item.block.ItemBlockCollectorCrystal;
 import hellfirepvp.astralsorcery.common.lib.CrystalPropertiesAS;
+import hellfirepvp.astralsorcery.common.registry.RegistryCrystalProperties;
+import hellfirepvp.astralsorcery.common.registry.RegistryCrystalPropertyUsages;
 import hellfirepvp.astralsorcery.common.tile.TileCollectorCrystal;
 import hellfirepvp.astralsorcery.common.util.MiscUtils;
 import hellfirepvp.observerlib.api.block.BlockStructureObserver;
@@ -87,9 +89,9 @@ public abstract class BlockCollectorCrystal extends BlockStarlightNetwork implem
         CrystalAttributes.TooltipResult result = null;
         if (attr != null) {
             result = attr.addTooltip(toolTip, CalculationContext.Builder
-                    .withSource(new AttunedSourceInstance(CrystalPropertiesAS.Sources.SOURCE_TILE_COLLECTOR_CRYSTAL, ((ConstellationItem) stack.getItem()).getAttunedConstellation(stack)))
-                    .addUsage(CrystalPropertiesAS.Usages.USE_COLLECTOR_CRYSTAL)
-                    .addUsage(CrystalPropertiesAS.Usages.USE_LENS_TRANSFER)
+                    .withSource(new AttunedSourceInstance(RegistryCrystalProperties.SOURCE_TILE_COLLECTOR_CRYSTAL, ((ConstellationItem) stack.getItem()).getAttunedConstellation(stack)))
+                    .addUsage(RegistryCrystalPropertyUsages.USE_COLLECTOR_CRYSTAL.get())
+                    .addUsage(RegistryCrystalPropertyUsages.USE_LENS_TRANSFER.get())
                     .build());
         }
 

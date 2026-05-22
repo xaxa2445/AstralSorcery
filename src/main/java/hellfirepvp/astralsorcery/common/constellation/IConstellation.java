@@ -14,6 +14,8 @@ import hellfirepvp.astralsorcery.common.constellation.star.StarLocation;
 import hellfirepvp.astralsorcery.common.data.research.PlayerProgress;
 import hellfirepvp.astralsorcery.common.lib.ColorsAS;
 import hellfirepvp.astralsorcery.common.lib.RegistriesAS;
+import hellfirepvp.astralsorcery.common.registry.RegistryConstellations;
+import hellfirepvp.astralsorcery.common.registry.RegistryEngravingEffects;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -103,7 +105,24 @@ public interface IConstellation extends Comparable<IConstellation> {
 
     @Nullable
     default public EngravingEffect getEngravingEffect() {
-        return RegistriesAS.REGISTRY_ENGRAVING_EFFECT.getValue(this.getRegistryName());
+        // 1. Obtenemos la ID única (ResourceLocation) de la constelación actual ('this')
+        // usando la colección de entradas de tu clase de constelaciones
+        var constKey = RegistryConstellations.CONSTELLATIONS.getEntries().stream()
+                .filter(ro -> ro.get() == this)
+                .map(net.minecraftforge.registries.RegistryObject::getId)
+                .findFirst()
+                .orElse(null);
+
+        if (constKey == null) return null;
+
+        // 2. Recorremos los efectos de grabado registrados en tu DeferredRegister
+        return RegistryEngravingEffects.REGISTER.getEntries().stream()
+                // Extraemos el EngravingEffect real (.get())
+                .map(net.minecraftforge.registries.RegistryObject::get)
+                // Comparamos si el ResourceLocation del grabado coincide exactamente con el de la constelación
+                .filter(effect -> effect.getRegistryName().equals(constKey))
+                .findFirst()
+                .orElse(null);
     }
 
     default public IConstellation addSignatureItem(ItemStack item) {

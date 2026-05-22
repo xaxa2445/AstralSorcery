@@ -29,7 +29,7 @@ import java.util.Optional;
 public class ContainerAltarConstellation extends ContainerAltarBase {
 
     public ContainerAltarConstellation(TileAltar altar, Inventory inv, int windowId) {
-        super(altar, ContainerTypesAS.ALTAR_CONSTELLATION, inv, windowId);
+        super(altar, ContainerTypesAS.ALTAR_CONSTELLATION(), inv, windowId);
     }
 
     @Override

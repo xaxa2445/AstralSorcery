@@ -23,7 +23,7 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 public class AttributeModifierCritChance extends PerkAttributeModifier {
 
     public AttributeModifierCritChance(PerkAttributeType type, ModifierType mode, float value) {
-        super(type, mode, value);
+        super(() -> type, mode, value);
     }
 
     @Override

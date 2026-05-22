@@ -29,6 +29,7 @@ import hellfirepvp.astralsorcery.common.crystal.CrystalCalculations;
 import hellfirepvp.astralsorcery.common.item.crystal.ItemAttunedCrystalBase;
 import hellfirepvp.astralsorcery.common.lib.StructureTypesAS;
 import hellfirepvp.astralsorcery.common.lib.TileEntityTypesAS;
+import hellfirepvp.astralsorcery.common.registry.RegistryStructureTypes;
 import hellfirepvp.astralsorcery.common.structure.types.StructureType;
 import hellfirepvp.astralsorcery.common.tile.base.TileAreaOfInfluence;
 import hellfirepvp.astralsorcery.common.tile.base.network.TileReceiverBase;
@@ -168,7 +169,7 @@ public class TileRitualPedestal extends TileReceiverBase<StarlightReceiverRitual
     @Nullable
     @Override
     public StructureType getRequiredStructureType() {
-        return StructureTypesAS.PTYPE_RITUAL_PEDESTAL;
+        return RegistryStructureTypes.PTYPE_RITUAL_PEDESTAL.get();
     }
 
     @Nonnull

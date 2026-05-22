@@ -16,6 +16,7 @@ import hellfirepvp.astralsorcery.common.lib.StructureTypesAS;
 import hellfirepvp.astralsorcery.common.lib.TileEntityTypesAS;
 import hellfirepvp.astralsorcery.common.network.PacketChannel;
 import hellfirepvp.astralsorcery.common.network.play.server.PktPlayEffect;
+import hellfirepvp.astralsorcery.common.registry.RegistryStructureTypes;
 import hellfirepvp.astralsorcery.common.structure.types.StructureType;
 import hellfirepvp.astralsorcery.common.tile.base.TileEntityTick;
 import hellfirepvp.astralsorcery.common.util.MiscUtils;
@@ -221,7 +222,7 @@ public class TileFountain extends TileEntityTick {
     @Nullable
     @Override
     public StructureType getRequiredStructureType() {
-        return StructureTypesAS.PTYPE_FOUNTAIN;
+        return RegistryStructureTypes.PTYPE_FOUNTAIN.get();
     }
 
     public boolean consumeLiquidStarlight(int amount) {

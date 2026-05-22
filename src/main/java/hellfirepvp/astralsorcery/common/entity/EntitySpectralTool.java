@@ -20,6 +20,7 @@ import hellfirepvp.astralsorcery.common.entity.goal.SpectralToolGoal;
 import hellfirepvp.astralsorcery.common.entity.goal.SpectralToolMeleeAttackGoal;
 import hellfirepvp.astralsorcery.common.lib.ColorsAS;
 import hellfirepvp.astralsorcery.common.lib.EntityTypesAS;
+import hellfirepvp.astralsorcery.common.registry.RegistryEntities;
 import hellfirepvp.astralsorcery.common.util.DamageUtil;
 import hellfirepvp.astralsorcery.common.util.data.Vector3;
 import net.minecraft.core.BlockPos;
@@ -64,7 +65,7 @@ public class EntitySpectralTool extends FlyingMob {
     }
 
     public EntitySpectralTool(Level worldIn, BlockPos spawnPos, LivingEntity owner, ToolTask task) {
-        this(EntityTypesAS.SPECTRAL_TOOL.get(), worldIn);
+        this(RegistryEntities.SPECTRAL_TOOL.get(), worldIn);
         this.setPos(spawnPos.getX() + 0.5, spawnPos.getY() + 0.5, spawnPos.getZ());
         this.setItem(task.displayStack);
         this.startPosition = spawnPos;

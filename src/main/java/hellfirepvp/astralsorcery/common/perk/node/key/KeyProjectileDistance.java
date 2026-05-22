@@ -14,6 +14,7 @@ import hellfirepvp.astralsorcery.common.data.research.ResearchHelper;
 import hellfirepvp.astralsorcery.common.lib.PerkAttributeTypesAS;
 import hellfirepvp.astralsorcery.common.perk.PerkAttributeHelper;
 import hellfirepvp.astralsorcery.common.perk.node.KeyPerk;
+import hellfirepvp.astralsorcery.common.registry.RegistryPerkAttributeTypes;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
@@ -57,7 +58,7 @@ public class KeyProjectileDistance extends KeyPerk {
                 PlayerProgress prog = ResearchHelper.getProgress(player, side);
                 if (prog.getPerkData().hasPerkEffect(this)) {
                     float added = CONFIG.maxAdditionalMultiplier.get().floatValue();
-                    added *= PerkAttributeHelper.getOrCreateMap(player, side).getModifier(player, prog, PerkAttributeTypesAS.ATTR_TYPE_INC_PERK_EFFECT);
+                    added *= PerkAttributeHelper.getOrCreateMap(player, side).getModifier(player, prog, RegistryPerkAttributeTypes.ATTR_TYPE_INC_PERK_EFFECT.get());
 
                     float capDstSq = (CONFIG.capDistance.get().floatValue());
                     float mul = ((float) (player.distanceToSqr(event.getEntity()))) / capDstSq;

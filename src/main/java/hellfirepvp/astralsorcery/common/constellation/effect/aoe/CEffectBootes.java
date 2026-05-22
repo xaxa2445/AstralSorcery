@@ -19,8 +19,10 @@ import hellfirepvp.astralsorcery.common.constellation.effect.ConstellationEffect
 import hellfirepvp.astralsorcery.common.constellation.effect.base.ConstellationEffectEntityCollect;
 import hellfirepvp.astralsorcery.common.event.PlayerAffectionFlags;
 import hellfirepvp.astralsorcery.common.lib.ColorsAS;
-import hellfirepvp.astralsorcery.common.lib.ConstellationsAS;
+
 import hellfirepvp.astralsorcery.common.lib.EffectsAS;
+import hellfirepvp.astralsorcery.common.registry.RegistryConstellations;
+import hellfirepvp.astralsorcery.common.registry.RegistryEffects;
 import hellfirepvp.astralsorcery.common.tile.TileRitualPedestal;
 import hellfirepvp.astralsorcery.common.util.ASDamageTypes;
 import hellfirepvp.astralsorcery.common.util.DamageUtil;
@@ -60,7 +62,7 @@ public class CEffectBootes extends ConstellationEffectEntityCollect<LivingEntity
     public static BootesConfig CONFIG = new BootesConfig();
 
     public CEffectBootes(@Nonnull ILocatable origin) {
-        super(origin, ConstellationsAS.bootes, LivingEntity.class, entity -> AnimalHelper.getHandler(entity) != null);
+        super(origin, RegistryConstellations.BOOTES.get(), LivingEntity.class, entity -> AnimalHelper.getHandler(entity) != null);
     }
 
     @Override
@@ -107,7 +109,7 @@ public class CEffectBootes extends ConstellationEffectEntityCollect<LivingEntity
 
             if (properties.isCorrupted()) {
                 entity.invulnerableTime = 0;
-                entity.addEffect(new MobEffectInstance(EffectsAS.EFFECT_DROP_MODIFIER, 1000, 5));
+                entity.addEffect(new MobEffectInstance(RegistryEffects.EFFECT_DROP_MODIFIER.get(), 1000, 5));
                 DamageSource astralDamage = new DamageSource(world.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE)
                         .getHolderOrThrow(ASDamageTypes.STELLAR));
                 if (DamageUtil.attackEntityFrom(entity, astralDamage, 5_000)) {

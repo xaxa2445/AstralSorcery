@@ -10,6 +10,11 @@ package hellfirepvp.astralsorcery.common.registry;
 
 import hellfirepvp.astralsorcery.AstralSorcery;
 import hellfirepvp.astralsorcery.common.crystal.calc.PropertyUsage;
+import net.minecraft.core.Registry;
+import net.minecraft.resources.ResourceKey;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.RegistryObject;
 
 import static hellfirepvp.astralsorcery.common.lib.CrystalPropertiesAS.Usages.*;
 
@@ -22,26 +27,39 @@ import static hellfirepvp.astralsorcery.common.lib.CrystalPropertiesAS.Usages.*;
  */
 public class RegistryCrystalPropertyUsages {
 
+    public static final ResourceKey<Registry<PropertyUsage>> KEY_CRYSTAL_PROPERTY_USAGES =
+            ResourceKey.createRegistryKey(AstralSorcery.key("crystal_property_usages"));
+    public static final DeferredRegister<PropertyUsage> USAGES_REGISTER =
+            DeferredRegister.create(KEY_CRYSTAL_PROPERTY_USAGES, AstralSorcery.MODID);
+
     private RegistryCrystalPropertyUsages() {}
 
-    public static void init() {
-        USE_RITUAL_EFFECT = createUsage("ritual.effect");
-        USE_RITUAL_RANGE = createUsage("ritual.range");
-        USE_COLLECTOR_CRYSTAL = createUsage("collector");
-        USE_LENS_TRANSFER = createUsage("lens.transfer");
-        USE_LENS_EFFECT = createUsage("lens.effect");
-        USE_TOOL_DURABILITY = createUsage("tool.durability");
-        USE_TOOL_EFFECTIVENESS = createUsage("tool.effectiveness");
-    }
+    public static final RegistryObject<PropertyUsage> USE_RITUAL_EFFECT =
+            USAGES_REGISTER.register("ritual.effect", () -> new PropertyUsage(AstralSorcery.key("ritual.effect")));
 
-    private static <T extends PropertyUsage> T createUsage(String plainName) {
-        return (T) registerUsage(new PropertyUsage(AstralSorcery.key(plainName)));
-    }
+    public static final RegistryObject<PropertyUsage> USE_RITUAL_RANGE =
+            USAGES_REGISTER.register("ritual.range", () -> new PropertyUsage(AstralSorcery.key("ritual.range")));
 
-    private static <T extends PropertyUsage> T registerUsage(T usage) {
-        AstralSorcery.getProxy().getRegistryPrimer()
-                .register(PropertyUsage.class, usage, usage.getRegistryName());
-        return usage;
+    public static final RegistryObject<PropertyUsage> USE_COLLECTOR_CRYSTAL =
+            USAGES_REGISTER.register("collector", () -> new PropertyUsage(AstralSorcery.key("collector")));
+
+    public static final RegistryObject<PropertyUsage> USE_LENS_TRANSFER =
+            USAGES_REGISTER.register("lens.transfer", () -> new PropertyUsage(AstralSorcery.key("lens.transfer")));
+
+    public static final RegistryObject<PropertyUsage> USE_LENS_EFFECT =
+            USAGES_REGISTER.register("lens.effect", () -> new PropertyUsage(AstralSorcery.key("lens.effect")));
+
+    public static final RegistryObject<PropertyUsage> USE_TOOL_DURABILITY =
+            USAGES_REGISTER.register("tool.durability", () -> new PropertyUsage(AstralSorcery.key("tool.durability")));
+
+    public static final RegistryObject<PropertyUsage> USE_TOOL_EFFECTIVENESS =
+            USAGES_REGISTER.register("tool.effectiveness", () -> new PropertyUsage(AstralSorcery.key("tool.effectiveness")));
+
+    /**
+     * Enlaza el DeferredRegister al bus de eventos del mod.
+     */
+    public static void register(IEventBus modEventBus) {
+        USAGES_REGISTER.register(modEventBus);
     }
 
 }

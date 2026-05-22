@@ -24,7 +24,7 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 public class AttributeModifierLifeLeech extends PerkAttributeModifier {
 
     public AttributeModifierLifeLeech(PerkAttributeType type, ModifierType mode, float value) {
-        super(type, mode, value);
+        super(() -> type, mode, value);
     }
 
     @Override

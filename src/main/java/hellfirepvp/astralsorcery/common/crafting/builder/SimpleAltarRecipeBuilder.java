@@ -140,9 +140,10 @@ public class SimpleAltarRecipeBuilder<T extends SimpleAltarRecipe> extends Custo
         return this.recipe;
     }
 
+    @SuppressWarnings("unchecked")
     @Override
     protected CustomRecipeSerializer<T> getSerializer() {
-        return (CustomRecipeSerializer<T>) RecipeSerializersAS.ALTAR_RECIPE_SERIALIZER;
+        return (CustomRecipeSerializer<T>) RecipeSerializersAS.ALTAR_RECIPE_SERIALIZER();
     }
 
     public static class TypedRecipeBuilder<T extends SimpleAltarRecipe> {

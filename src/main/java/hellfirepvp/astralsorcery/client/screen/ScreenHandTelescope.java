@@ -65,7 +65,7 @@ public class ScreenHandTelescope extends ConstellationDiscoveryScreen<Constellat
 
     @Override
     protected void fillConstellations(WorldContext ctx, List<DrawArea> drawAreas) {
-        Random gen = ctx.getDayRandom();
+        RandomSource gen = ctx.getDayRandom();
 
         Set<IConstellation> used = new HashSet<>();
         for (DrawArea area : drawAreas) {
@@ -133,7 +133,7 @@ public class ScreenHandTelescope extends ConstellationDiscoveryScreen<Constellat
 
         WorldContext ctx = SkyHandler.getContext(Minecraft.getInstance().level, LogicalSide.CLIENT);
         if (ctx != null && canSeeSky) {
-            Random gen = ctx.getDayRandom();
+            RandomSource gen = ctx.getDayRandom();
             double guiFactor = Minecraft.getInstance().getWindow().getGuiScale();
 
             float playerYaw = Minecraft.getInstance().player.getYRot() % 360F;

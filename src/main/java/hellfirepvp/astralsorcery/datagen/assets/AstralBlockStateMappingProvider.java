@@ -52,62 +52,62 @@ public class AstralBlockStateMappingProvider extends BlockStateProvider {
     protected void registerStatesAndModels() {
         this.simpleBlockState(RegistryFluids.LIQUID_STARLIGHT_BLOCK.get());
 
-        this.simpleBlockState(BlocksAS.MARBLE_ARCH);
-        this.simpleBlockState(BlocksAS.MARBLE_BRICKS);
-        this.simpleBlockState(BlocksAS.MARBLE_CHISELED);
-        this.simpleBlockState(BlocksAS.MARBLE_ENGRAVED);
-        this.pillarModel(BlocksAS.MARBLE_PILLAR, BlockMarblePillar.PILLAR_TYPE,
+        this.simpleBlockState(BlocksAS.MARBLE_ARCH.get());
+        this.simpleBlockState(BlocksAS.MARBLE_BRICKS.get());
+        this.simpleBlockState(BlocksAS.MARBLE_CHISELED.get());
+        this.simpleBlockState(BlocksAS.MARBLE_ENGRAVED.get());
+        this.pillarModel(BlocksAS.MARBLE_PILLAR.get(), BlockMarblePillar.PILLAR_TYPE,
                 BlockMarblePillar.PillarType.MIDDLE,
                 BlockMarblePillar.PillarType.TOP,
                 BlockMarblePillar.PillarType.BOTTOM);
-        this.simpleBlockState(BlocksAS.MARBLE_RAW);
-        this.simpleBlockState(BlocksAS.MARBLE_RUNED);
-        this.simpleSlabs(BlocksAS.MARBLE_SLAB, model(key(BlocksAS.MARBLE_BRICKS)));
-        this.simpleStairs(BlocksAS.MARBLE_STAIRS);
+        this.simpleBlockState(BlocksAS.MARBLE_RAW.get());
+        this.simpleBlockState(BlocksAS.MARBLE_RUNED.get());
+        this.simpleSlabs(BlocksAS.MARBLE_SLAB.get(), model(key(BlocksAS.MARBLE_BRICKS.get())));
+        this.simpleStairs(BlocksAS.MARBLE_STAIRS.get());
 
-        this.simpleBlockState(BlocksAS.BLACK_MARBLE_ARCH);
-        this.simpleBlockState(BlocksAS.BLACK_MARBLE_BRICKS);
-        this.simpleBlockState(BlocksAS.BLACK_MARBLE_CHISELED);
-        this.simpleBlockState(BlocksAS.BLACK_MARBLE_ENGRAVED);
-        this.pillarModel(BlocksAS.BLACK_MARBLE_PILLAR, BlockBlackMarblePillar.PILLAR_TYPE,
+        this.simpleBlockState(BlocksAS.BLACK_MARBLE_ARCH.get());
+        this.simpleBlockState(BlocksAS.BLACK_MARBLE_BRICKS.get());
+        this.simpleBlockState(BlocksAS.BLACK_MARBLE_CHISELED.get());
+        this.simpleBlockState(BlocksAS.BLACK_MARBLE_ENGRAVED.get());
+        this.pillarModel(BlocksAS.BLACK_MARBLE_PILLAR.get(), BlockBlackMarblePillar.PILLAR_TYPE,
                 BlockBlackMarblePillar.PillarType.MIDDLE,
                 BlockBlackMarblePillar.PillarType.TOP,
                 BlockBlackMarblePillar.PillarType.BOTTOM);
-        this.simpleBlockState(BlocksAS.BLACK_MARBLE_RAW);
-        this.simpleBlockState(BlocksAS.BLACK_MARBLE_RUNED);
-        this.simpleSlabs(BlocksAS.BLACK_MARBLE_SLAB, model(key(BlocksAS.BLACK_MARBLE_BRICKS)));
-        this.simpleStairs(BlocksAS.BLACK_MARBLE_STAIRS);
+        this.simpleBlockState(BlocksAS.BLACK_MARBLE_RAW.get());
+        this.simpleBlockState(BlocksAS.BLACK_MARBLE_RUNED.get());
+        this.simpleSlabs(BlocksAS.BLACK_MARBLE_SLAB.get(), model(key(BlocksAS.BLACK_MARBLE_BRICKS.get())));
+        this.simpleStairs(BlocksAS.BLACK_MARBLE_STAIRS.get());
 
-        this.simpleBlockState(BlocksAS.INFUSED_WOOD);
-        this.simpleBlockState(BlocksAS.INFUSED_WOOD_ARCH);
-        this.pillarModel(BlocksAS.INFUSED_WOOD_COLUMN, BlockInfusedWoodColumn.PILLAR_TYPE,
+        this.simpleBlockState(BlocksAS.INFUSED_WOOD.get());
+        this.simpleBlockState(BlocksAS.INFUSED_WOOD_ARCH.get());
+        this.pillarModel(BlocksAS.INFUSED_WOOD_COLUMN.get(), BlockInfusedWoodColumn.PILLAR_TYPE,
                 BlockInfusedWoodColumn.PillarType.MIDDLE,
                 BlockInfusedWoodColumn.PillarType.TOP,
                 BlockInfusedWoodColumn.PillarType.BOTTOM);
-        this.simpleBlockState(BlocksAS.INFUSED_WOOD_ENGRAVED);
-        this.simpleBlockState(BlocksAS.INFUSED_WOOD_ENRICHED);
-        this.simpleBlockState(BlocksAS.INFUSED_WOOD_INFUSED);
-        this.simpleBlockState(BlocksAS.INFUSED_WOOD_PLANKS);
-        this.simpleSlabs(BlocksAS.INFUSED_WOOD_SLAB, model(key(BlocksAS.INFUSED_WOOD_PLANKS)));
-        this.simpleStairs(BlocksAS.INFUSED_WOOD_STAIRS);
+        this.simpleBlockState(BlocksAS.INFUSED_WOOD_ENGRAVED.get());
+        this.simpleBlockState(BlocksAS.INFUSED_WOOD_ENRICHED.get());
+        this.simpleBlockState(BlocksAS.INFUSED_WOOD_INFUSED.get());
+        this.simpleBlockState(BlocksAS.INFUSED_WOOD_PLANKS.get());
+        this.simpleSlabs(BlocksAS.INFUSED_WOOD_SLAB.get(), model(key(BlocksAS.INFUSED_WOOD_PLANKS.get())));
+        this.simpleStairs(BlocksAS.INFUSED_WOOD_STAIRS.get());
 
-        this.multiLayerBlockState(BlocksAS.AQUAMARINE_SAND_ORE);
-        this.multiLayerBlockState(BlocksAS.ROCK_CRYSTAL_ORE);
-        this.multiLayerBlockState(BlocksAS.STARMETAL_ORE);
-        this.simpleBlockState(BlocksAS.STARMETAL);
-        this.simpleBlockState(BlocksAS.GLOW_FLOWER);
+        this.multiLayerBlockState(BlocksAS.AQUAMARINE_SAND_ORE.get());
+        this.multiLayerBlockState(BlocksAS.ROCK_CRYSTAL_ORE.get());
+        this.multiLayerBlockState(BlocksAS.STARMETAL_ORE.get());
+        this.simpleBlockState(BlocksAS.STARMETAL.get());
+        this.simpleBlockState(BlocksAS.GLOW_FLOWER.get());
 
-        this.multiLayerBlockState(BlocksAS.SPECTRAL_RELAY);
-        this.simpleBlockState(BlocksAS.ALTAR_DISCOVERY);
-        this.simpleBlockState(BlocksAS.ALTAR_ATTUNEMENT);
-        this.simpleBlockState(BlocksAS.ALTAR_CONSTELLATION);
-        this.simpleBlockState(BlocksAS.ALTAR_RADIANCE);
-        this.simpleBlockState(BlocksAS.ATTUNEMENT_ALTAR);
-        this.allStateSuffixMultiLayerModel(BlocksAS.CELESTIAL_CRYSTAL_CLUSTER);
-        this.allStateSuffixMultiLayerModel(BlocksAS.GEM_CRYSTAL_CLUSTER);
-        this.multiLayerBlockState(BlocksAS.ROCK_COLLECTOR_CRYSTAL);
-        this.multiLayerBlockState(BlocksAS.CELESTIAL_COLLECTOR_CRYSTAL);
-        this.getVariantBuilder(BlocksAS.LENS)
+        this.multiLayerBlockState(BlocksAS.SPECTRAL_RELAY.get());
+        this.simpleBlockState(BlocksAS.ALTAR_DISCOVERY.get());
+        this.simpleBlockState(BlocksAS.ALTAR_ATTUNEMENT.get());
+        this.simpleBlockState(BlocksAS.ALTAR_CONSTELLATION.get());
+        this.simpleBlockState(BlocksAS.ALTAR_RADIANCE.get());
+        this.simpleBlockState(BlocksAS.ATTUNEMENT_ALTAR.get());
+        this.allStateSuffixMultiLayerModel(BlocksAS.CELESTIAL_CRYSTAL_CLUSTER.get());
+        this.allStateSuffixMultiLayerModel(BlocksAS.GEM_CRYSTAL_CLUSTER.get());
+        this.multiLayerBlockState(BlocksAS.ROCK_COLLECTOR_CRYSTAL.get());
+        this.multiLayerBlockState(BlocksAS.CELESTIAL_COLLECTOR_CRYSTAL.get());
+        this.getVariantBuilder(BlocksAS.LENS.get())
                 .partialState().with(BlockLens.PLACED_AGAINST, Direction.UP)
                     .addModels(new ConfiguredModel(model(AstralSorcery.key("lens_base")), 180, 0, false))
                 .partialState().with(BlockLens.PLACED_AGAINST, Direction.DOWN)
@@ -121,9 +121,9 @@ public class AstralBlockStateMappingProvider extends BlockStateProvider {
                 .partialState().with(BlockLens.PLACED_AGAINST, Direction.WEST)
                     .addModels(new ConfiguredModel(model(AstralSorcery.key("lens_base")), 90, 90, false));
 
-        ResourceLocation prism = key(BlocksAS.PRISM);
+        ResourceLocation prism = key(BlocksAS.PRISM.get());
         ResourceLocation prismColored = suffixPath(prism, "_colored");
-        this.getMultipartBuilder(BlocksAS.PRISM)
+        this.getMultipartBuilder(BlocksAS.PRISM.get())
                 .part().modelFile(multiLayerModel(prism)).rotationX(180).addModel().condition(BlockPrism.PLACED_AGAINST, Direction.UP).end()
                 .part().modelFile(multiLayerModel(prismColored)).rotationX(180).addModel().condition(BlockPrism.PLACED_AGAINST, Direction.UP).condition(BlockPrism.HAS_COLORED_LENS, true).end()
                 .part().modelFile(multiLayerModel(prism)).addModel().condition(BlockPrism.PLACED_AGAINST, Direction.DOWN).end()
@@ -137,29 +137,29 @@ public class AstralBlockStateMappingProvider extends BlockStateProvider {
                 .part().modelFile(multiLayerModel(prism)).rotationX(90).rotationY(90).addModel().condition(BlockPrism.PLACED_AGAINST, Direction.WEST).end()
                 .part().modelFile(multiLayerModel(prismColored)).rotationX(90).rotationY(90).addModel().condition(BlockPrism.PLACED_AGAINST, Direction.WEST).condition(BlockPrism.HAS_COLORED_LENS, true).end();
 
-        this.simpleBlock(BlocksAS.REFRACTION_TABLE, this.modelAS("refraction_table_particle"));
-        this.multiLayerBlockState(BlocksAS.RITUAL_LINK);
-        this.multiLayerBlockState(BlocksAS.RITUAL_PEDESTAL);
-        this.multiLayerBlockState(BlocksAS.ILLUMINATOR);
-        this.multiLayerBlockState(BlocksAS.INFUSER);
-        this.simpleBlockState(BlocksAS.CHALICE);
-        this.simpleBlockState(BlocksAS.TELESCOPE);
-        this.simpleBlockState(BlocksAS.OBSERVATORY);
-        this.simpleBlockState(BlocksAS.WELL);
-        this.simpleBlockState(BlocksAS.TREE_BEACON);
-        this.simpleBlock(BlocksAS.TREE_BEACON_COMPONENT, this.modelNothing());
-        this.multiLayerBlockState(BlocksAS.GATEWAY);
-        this.simpleBlockState(BlocksAS.FOUNTAIN);
-        this.multiLayerBlockState(BlocksAS.FOUNTAIN_PRIME_LIQUID);
-        this.multiLayerBlockState(BlocksAS.FOUNTAIN_PRIME_VORTEX);
-        this.multiLayerBlockState(BlocksAS.FOUNTAIN_PRIME_ORE);
+        this.simpleBlock(BlocksAS.REFRACTION_TABLE.get(), this.modelAS("refraction_table_particle"));
+        this.multiLayerBlockState(BlocksAS.RITUAL_LINK.get());
+        this.multiLayerBlockState(BlocksAS.RITUAL_PEDESTAL.get());
+        this.multiLayerBlockState(BlocksAS.ILLUMINATOR.get());
+        this.multiLayerBlockState(BlocksAS.INFUSER.get());
+        this.simpleBlockState(BlocksAS.CHALICE.get());
+        this.simpleBlockState(BlocksAS.TELESCOPE.get());
+        this.simpleBlockState(BlocksAS.OBSERVATORY.get());
+        this.simpleBlockState(BlocksAS.WELL.get());
+        this.simpleBlockState(BlocksAS.TREE_BEACON.get());
+        this.simpleBlock(BlocksAS.TREE_BEACON_COMPONENT.get(), this.modelNothing());
+        this.multiLayerBlockState(BlocksAS.CELESTIAL_GATEWAY.get());
+        this.simpleBlockState(BlocksAS.FOUNTAIN.get());
+        this.multiLayerBlockState(BlocksAS.FOUNTAIN_PRIME_LIQUID.get());
+        this.multiLayerBlockState(BlocksAS.FOUNTAIN_PRIME_VORTEX.get());
+        this.multiLayerBlockState(BlocksAS.FOUNTAIN_PRIME_ORE.get());
 
-        this.getVariantBuilder(BlocksAS.FLARE_LIGHT).forAllStates(state -> ArrayUtils.toArray(new ConfiguredModel(this.modelNothing())));
-        this.simpleBlock(BlocksAS.TRANSLUCENT_BLOCK, this.modelNothing());
-        this.simpleBlock(BlocksAS.VANISHING, this.modelNothing());
-        this.getVariantBuilder(BlocksAS.STRUCTURAL)
+        this.getVariantBuilder(BlocksAS.FLARE_LIGHT.get()).forAllStates(state -> ArrayUtils.toArray(new ConfiguredModel(this.modelNothing())));
+        this.simpleBlock(BlocksAS.TRANSLUCENT_BLOCK.get(), this.modelNothing());
+        this.simpleBlock(BlocksAS.VANISHING.get(), this.modelNothing());
+        this.getVariantBuilder(BlocksAS.STRUCTURAL.get())
                 .partialState().with(BlockStructural.BLOCK_TYPE, BlockStructural.BlockType.TELESCOPE)
-                .addModels(new ConfiguredModel(model(key(BlocksAS.TELESCOPE))))
+                .addModels(new ConfiguredModel(model(key(BlocksAS.TELESCOPE.get()))))
                 .partialState().with(BlockStructural.BLOCK_TYPE, BlockStructural.BlockType.DUMMY)
                 .addModels(new ConfiguredModel(modelNothing()));
     }
@@ -247,6 +247,6 @@ public class AstralBlockStateMappingProvider extends BlockStateProvider {
     }
 
     private ModelFile multiLayerModel(ResourceLocation name) {
-        return new ModelFile.UncheckedModelFile(prefixPath(name, "block/multilayer/"));
+        return new ModelFile.UncheckedModelFile(prefixPath(name, "block/"));
     }
 }

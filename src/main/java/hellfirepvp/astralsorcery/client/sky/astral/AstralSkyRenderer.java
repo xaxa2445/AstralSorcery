@@ -35,6 +35,7 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
@@ -47,7 +48,6 @@ import org.lwjgl.opengl.GL11;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
-import java.util.Random;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -59,7 +59,7 @@ import java.util.Random;
 @OnlyIn(Dist.CLIENT)
 public class    AstralSkyRenderer {
 
-    private static final Random RAND = new Random();
+    private static final RandomSource RAND = RandomSource.create();
     private static final ResourceLocation REF_TEX_MOON_PHASES = new ResourceLocation("textures/environment/moon_phases.png");
     private static final ResourceLocation REF_TEX_SUN =         new ResourceLocation("textures/environment/sun.png");
 
@@ -237,7 +237,7 @@ public class    AstralSkyRenderer {
             return;
         }
 
-        Random gen = ctx.getRandom();
+        RandomSource gen = ctx.getRandom();
 
         PlayerProgress clientProgress = ResearchHelper.getClientProgress();
         Map<IConstellation, ActiveCelestialsHandler.RenderPosition> constellations = ctx.getActiveCelestialsHandler().getCurrentRenderPositions();

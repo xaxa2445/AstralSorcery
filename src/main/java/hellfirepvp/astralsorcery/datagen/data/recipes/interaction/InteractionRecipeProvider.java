@@ -13,7 +13,7 @@ import hellfirepvp.astralsorcery.common.crafting.builder.LiquidInteractionBuilde
 import hellfirepvp.astralsorcery.common.crafting.recipe.interaction.ResultDropItem;
 import hellfirepvp.astralsorcery.common.crafting.recipe.interaction.ResultSpawnEntity;
 import hellfirepvp.astralsorcery.common.lib.BlocksAS;
-import hellfirepvp.astralsorcery.common.lib.FluidsAS;
+import hellfirepvp.astralsorcery.common.registry.RegistryFluids;
 import net.minecraft.data.recipes.FinishedRecipe; // IFinishedRecipe -> FinishedRecipe
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.item.ItemStack;
@@ -60,14 +60,14 @@ public class InteractionRecipeProvider {
 
         // LS/Water
         LiquidInteractionBuilder.builder(AstralSorcery.key("liquidstarlight_water_ice"))
-                .setReactant1(new FluidStack(FluidsAS.LIQUID_STARLIGHT_SOURCE.get(), 10))
+                .setReactant1(new FluidStack(RegistryFluids.LIQUID_STARLIGHT_SOURCE.get(), 10))
                 .setReactant2(new FluidStack(Fluids.WATER, 10))
                 .setResult(ResultDropItem.dropItem(new ItemStack(Items.ICE)))
                 .build(registrar);
 
         // LS/Lava
         LiquidInteractionBuilder.builder(AstralSorcery.key("liquidstarlight_lava_sand"))
-                .setReactant1(new FluidStack(FluidsAS.LIQUID_STARLIGHT_SOURCE.get(), 10))
+                .setReactant1(new FluidStack(RegistryFluids.LIQUID_STARLIGHT_SOURCE.get(), 10))
                 .setChanceConsumeReactant1(0.15F)
                 .setReactant2(new FluidStack(Fluids.LAVA, 10))
                 .setChanceConsumeReactant2(0.15F)
@@ -75,12 +75,12 @@ public class InteractionRecipeProvider {
                 .setResult(ResultDropItem.dropItem(new ItemStack(Items.SAND)))
                 .build(registrar);
         LiquidInteractionBuilder.builder(AstralSorcery.key("liquidstarlight_lava_aquamarine"))
-                .setReactant1(new FluidStack(FluidsAS.LIQUID_STARLIGHT_SOURCE.get(), 10))
+                .setReactant1(new FluidStack(RegistryFluids.LIQUID_STARLIGHT_SOURCE.get(), 10))
                 .setChanceConsumeReactant1(0.5F)
                 .setReactant2(new FluidStack(Fluids.LAVA, 10))
                 .setChanceConsumeReactant2(0.5F)
                 .setWeight(1)
-                .setResult(ResultDropItem.dropItem(new ItemStack(BlocksAS.AQUAMARINE_SAND_ORE)))
+                .setResult(ResultDropItem.dropItem(new ItemStack(BlocksAS.AQUAMARINE_SAND_ORE.get())))
                 .build(registrar);
     }
 }

@@ -17,6 +17,7 @@ import hellfirepvp.astralsorcery.common.util.PartialEffectExecutor;
 import hellfirepvp.astralsorcery.common.util.data.Vector3;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.Vec3;
@@ -34,8 +35,8 @@ public class ItemColoredLensPush extends ItemColoredLens {
 
     private static final ColorTypePush COLOR_TYPE_PUSH = new ColorTypePush();
 
-    public ItemColoredLensPush() {
-        super(COLOR_TYPE_PUSH);
+    public ItemColoredLensPush(Item.Properties properties) {
+        super(COLOR_TYPE_PUSH, properties);
     }
 
     private static class ColorTypePush extends LensColorType {
@@ -43,7 +44,7 @@ public class ItemColoredLensPush extends ItemColoredLens {
         private ColorTypePush() {
             super(AstralSorcery.key("push"),
                     TargetType.ENTITY,
-                    () -> new ItemStack(ItemsAS.COLORED_LENS_PUSH),
+                    () -> new ItemStack(ItemsAS.COLORED_LENS_PUSH.get()),
                     ColorsAS.COLORED_LENS_PUSH,
                     0.25F,
                     false);

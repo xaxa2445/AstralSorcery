@@ -8,6 +8,7 @@
 
 package hellfirepvp.astralsorcery.common.perk.type;
 
+import hellfirepvp.astralsorcery.AstralSorcery;
 import hellfirepvp.astralsorcery.common.auxiliary.charge.AlignmentChargeHandler;
 import hellfirepvp.astralsorcery.common.data.config.base.ConfigEntry;
 import hellfirepvp.astralsorcery.common.data.research.ResearchHelper;
@@ -34,10 +35,10 @@ import javax.annotation.Nonnull;
  */
 public class AttributeTypeDodge extends PerkAttributeType {
 
-    public static final Config CONFIG = new Config("type." + PerkAttributeTypesAS.KEY_ATTR_TYPE_INC_DODGE.getPath());
+    public static final Config CONFIG = new Config("type.dodge");
 
     public AttributeTypeDodge() {
-        super(PerkAttributeTypesAS.KEY_ATTR_TYPE_INC_DODGE);
+        super(AstralSorcery.key("dodge"));
     }
 
     @Override

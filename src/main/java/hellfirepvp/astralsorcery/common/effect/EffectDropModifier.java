@@ -12,6 +12,7 @@ import hellfirepvp.astralsorcery.client.resource.AssetLoader;
 import hellfirepvp.astralsorcery.client.resource.query.SpriteQuery;
 import hellfirepvp.astralsorcery.common.lib.ColorsAS;
 import hellfirepvp.astralsorcery.common.lib.EffectsAS;
+import hellfirepvp.astralsorcery.common.registry.RegistryEffects;
 import hellfirepvp.astralsorcery.common.util.entity.EntityUtils;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -68,13 +69,13 @@ public class EffectDropModifier extends EffectCustomTexture {
             return;
         }
 
-        MobEffectInstance effect = le.getEffect(EffectsAS.EFFECT_DROP_MODIFIER);
+        MobEffectInstance effect = le.getEffect(RegistryEffects.EFFECT_DROP_MODIFIER.get());
         if (effect != null) {
             DamageSource src = event.getSource();
             int amplifier = effect.getAmplifier();
 
             // Eliminamos el efecto manualmente ya que estamos procesando los drops ahora
-            le.removeEffect(EffectsAS.EFFECT_DROP_MODIFIER);
+            le.removeEffect(RegistryEffects.EFFECT_DROP_MODIFIER.get());
             if (amplifier == 0) {
                 event.getDrops().clear();
             } else {

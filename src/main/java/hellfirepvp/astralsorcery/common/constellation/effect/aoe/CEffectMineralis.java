@@ -20,7 +20,8 @@ import hellfirepvp.astralsorcery.common.data.config.base.ConfiguredBlockStateLis
 import hellfirepvp.astralsorcery.common.data.config.registry.OreBlockRarityRegistry;
 import hellfirepvp.astralsorcery.common.event.PlayerAffectionFlags;
 import hellfirepvp.astralsorcery.common.lib.ColorsAS;
-import hellfirepvp.astralsorcery.common.lib.ConstellationsAS;
+
+import hellfirepvp.astralsorcery.common.registry.RegistryConstellations;
 import hellfirepvp.astralsorcery.common.tile.TileRitualPedestal;
 import hellfirepvp.astralsorcery.common.util.MiscUtils;
 import hellfirepvp.astralsorcery.common.util.block.BlockStateList;
@@ -57,7 +58,7 @@ public class CEffectMineralis extends CEffectAbstractList<ListEntries.PosEntry> 
     public static MineralisConfig CONFIG = new MineralisConfig(new BlockStateList().add(Blocks.STONE));
 
     public CEffectMineralis(@Nonnull ILocatable origin) {
-        super(origin, ConstellationsAS.mineralis, CONFIG.maxAmount.get(), (world, pos, state) -> true);
+        super(origin, RegistryConstellations.MINERALIS.get(), CONFIG.maxAmount.get(), (world, pos, state) -> true);
         this.excludeRitualColumn();
         this.selectSphericalPositions();
     }

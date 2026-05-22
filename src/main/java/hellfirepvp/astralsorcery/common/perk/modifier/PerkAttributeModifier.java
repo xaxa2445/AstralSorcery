@@ -45,7 +45,7 @@ public class PerkAttributeModifier {
     protected ResourceLocation registryName;
     protected ResourceLocation comparisonKey;
     protected final ModifierType mode;
-    protected final PerkAttributeType attributeType;
+    protected final java.util.function.Supplier<PerkAttributeType> attributeType;
     protected float value;
 
     //Cannot be converted to anything else.
@@ -53,7 +53,17 @@ public class PerkAttributeModifier {
 
     private final Map<PerkConverter, Table<PerkAttributeType, ModifierType, PerkAttributeModifier>> cachedConverters = Maps.newHashMap();
 
-    public PerkAttributeModifier(PerkAttributeType type, ModifierType mode, float value) {
+    public PerkAttributeModifier(java.util.function.Supplier<PerkAttributeType> type, ModifierType mode, float value) {
+        // --- MODIFICACIÓN DE SEGURIDAD PARA EL REGISTRO ---
+        if (type == null && mode == null) {
+            this.comparisonKey = AstralSorcery.key("none");
+            this.registryName = AstralSorcery.key("none");
+            this.attributeType = () -> null;
+            this.mode = ModifierType.ADDITION; // Un valor por defecto seguro
+            this.value = 0;
+            return;
+        }
+
         Preconditions.checkNotNull(type, "Perk attribute type must not be null!");
         Preconditions.checkNotNull(mode, "Modifier type must not be null!");
         this.comparisonKey = AstralSorcery.key("generic_perk_modifier_" + counter++);
@@ -63,7 +73,7 @@ public class PerkAttributeModifier {
         this.initModifier();
     }
 
-    public PerkAttributeModifier(ResourceLocation persistentKey, PerkAttributeType type, ModifierType mode, float value) {
+    public PerkAttributeModifier(ResourceLocation persistentKey, java.util.function.Supplier<PerkAttributeType> type, ModifierType mode, float value) {
         this.comparisonKey = persistentKey;
         this.registryName = persistentKey; // Seteo manual del nombre
         this.attributeType = type;
@@ -156,7 +166,7 @@ public class PerkAttributeModifier {
     }
 
     public PerkAttributeType getAttributeType() {
-        return attributeType;
+        return attributeType.get();
     }
 
 
@@ -208,5 +218,23 @@ public class PerkAttributeModifier {
     @Override
     public int hashCode() {
         return Objects.hashCode(this.comparisonKey);
+    }
+
+    public static final class Empty extends PerkAttributeModifier {
+        public Empty() {
+            // Pasamos null en ambos para activar el bloque de seguridad del constructor
+            super(null, null, 0);
+        }
+
+        @Override
+        public float getValue(Player player, PlayerProgress progress) {
+            return 0;
+        }
+
+        @Override
+        @OnlyIn(Dist.CLIENT)
+        public boolean hasDisplayString() {
+            return false;
+        }
     }
 }

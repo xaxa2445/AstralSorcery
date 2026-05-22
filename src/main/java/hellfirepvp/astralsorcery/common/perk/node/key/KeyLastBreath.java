@@ -14,6 +14,7 @@ import hellfirepvp.astralsorcery.common.data.research.ResearchHelper;
 import hellfirepvp.astralsorcery.common.lib.PerkAttributeTypesAS;
 import hellfirepvp.astralsorcery.common.perk.PerkAttributeHelper;
 import hellfirepvp.astralsorcery.common.perk.node.KeyPerk;
+import hellfirepvp.astralsorcery.common.registry.RegistryPerkAttributeTypes;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.player.Player;
@@ -56,7 +57,7 @@ public class KeyLastBreath extends KeyPerk {
             PlayerProgress prog = ResearchHelper.getProgress(player, side);
             if (prog.getPerkData().hasPerkEffect(this)) {
                 float actIncrease = PerkAttributeHelper.getOrCreateMap(player, side)
-                        .modifyValue(player, prog, PerkAttributeTypesAS.ATTR_TYPE_INC_PERK_EFFECT, CONFIG.damageMultiplier.get().floatValue());
+                        .modifyValue(player, prog, RegistryPerkAttributeTypes.ATTR_TYPE_INC_PERK_EFFECT.get()       , CONFIG.damageMultiplier.get().floatValue());
                 float healthPerc = 1F - (player.getHealth() / player.getMaxHealth());
                 event.setAmount(event.getAmount() * (1F + (healthPerc * actIncrease)));
             }
@@ -69,7 +70,7 @@ public class KeyLastBreath extends KeyPerk {
         PlayerProgress prog = ResearchHelper.getProgress(player, side);
         if (prog.getPerkData().hasPerkEffect(this)) {
             float actIncrease = PerkAttributeHelper.getOrCreateMap(player, side)
-                    .modifyValue(player, prog, PerkAttributeTypesAS.ATTR_TYPE_INC_PERK_EFFECT, CONFIG.digSpeedMultiplier.get().floatValue());
+                    .modifyValue(player, prog, RegistryPerkAttributeTypes.ATTR_TYPE_INC_PERK_EFFECT.get(), CONFIG.digSpeedMultiplier.get().floatValue());
             float healthPerc = 1F - (player.getHealth() / player.getMaxHealth());
             event.setNewSpeed(event.getNewSpeed() * (1F + (healthPerc * actIncrease)));
         }

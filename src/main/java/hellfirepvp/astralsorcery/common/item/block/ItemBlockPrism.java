@@ -12,6 +12,7 @@ import hellfirepvp.astralsorcery.common.crystal.CalculationContext;
 import hellfirepvp.astralsorcery.common.crystal.CrystalAttributeItem;
 import hellfirepvp.astralsorcery.common.crystal.CrystalAttributes;
 import hellfirepvp.astralsorcery.common.lib.CrystalPropertiesAS;
+import hellfirepvp.astralsorcery.common.registry.RegistryCrystalPropertyUsages;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.CreativeModeTab;
@@ -49,8 +50,8 @@ public class ItemBlockPrism extends ItemBlockCustom implements CrystalAttributeI
             attr.addTooltip(
                     tooltip,
                     CalculationContext.Builder.newBuilder()
-                            .addUsage(CrystalPropertiesAS.Usages.USE_LENS_EFFECT)
-                            .addUsage(CrystalPropertiesAS.Usages.USE_LENS_TRANSFER)
+                            .addUsage(RegistryCrystalPropertyUsages.USE_LENS_EFFECT.get())
+                            .addUsage(RegistryCrystalPropertyUsages.USE_LENS_TRANSFER.get())
                             .build()
             );
         }

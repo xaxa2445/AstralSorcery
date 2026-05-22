@@ -50,54 +50,54 @@ public class BlockLootTableProvider extends BlockLootSubProvider {
 
     @Override
     protected void generate() {
-        this.dropSelf(MARBLE_ARCH);
-        this.dropSelf(MARBLE_BRICKS);
-        this.dropSelf(MARBLE_CHISELED);
-        this.dropSelf(MARBLE_ENGRAVED);
-        this.dropSelf(MARBLE_PILLAR);
-        this.dropSelf(MARBLE_RAW);
-        this.dropSelf(MARBLE_RUNED);
-        this.dropSelf(MARBLE_STAIRS);
-        this.add(MARBLE_SLAB, this::createSlabItemTable);
-        this.dropSelf(BLACK_MARBLE_ARCH);
-        this.dropSelf(BLACK_MARBLE_BRICKS);
-        this.dropSelf(BLACK_MARBLE_CHISELED);
-        this.dropSelf(BLACK_MARBLE_ENGRAVED);
-        this.dropSelf(BLACK_MARBLE_PILLAR);
-        this.dropSelf(BLACK_MARBLE_RAW);
-        this.dropSelf(BLACK_MARBLE_RUNED);
-        this.dropSelf(BLACK_MARBLE_STAIRS);
-        this.add(BLACK_MARBLE_SLAB, this::createSlabItemTable);
-        this.dropSelf(INFUSED_WOOD);
-        this.dropSelf(INFUSED_WOOD_ARCH);
-        this.dropSelf(INFUSED_WOOD_COLUMN);
-        this.dropSelf(INFUSED_WOOD_ENGRAVED);
-        this.dropSelf(INFUSED_WOOD_ENRICHED);
-        this.dropSelf(INFUSED_WOOD_INFUSED);
-        this.dropSelf(INFUSED_WOOD_PLANKS);
-        this.dropSelf(INFUSED_WOOD_STAIRS);
-        this.add(INFUSED_WOOD_SLAB, this::createSlabItemTable);
+        this.dropSelf(MARBLE_ARCH.get());
+        this.dropSelf(MARBLE_BRICKS.get());
+        this.dropSelf(MARBLE_CHISELED.get());
+        this.dropSelf(MARBLE_ENGRAVED.get());
+        this.dropSelf(MARBLE_PILLAR.get());
+        this.dropSelf(MARBLE_RAW.get());
+        this.dropSelf(MARBLE_RUNED.get());
+        this.dropSelf(MARBLE_STAIRS.get());
+        this.add(MARBLE_SLAB.get(), this::createSlabItemTable);
+        this.dropSelf(BLACK_MARBLE_ARCH.get());
+        this.dropSelf(BLACK_MARBLE_BRICKS.get());
+        this.dropSelf(BLACK_MARBLE_CHISELED.get());
+        this.dropSelf(BLACK_MARBLE_ENGRAVED.get());
+        this.dropSelf(BLACK_MARBLE_PILLAR.get());
+        this.dropSelf(BLACK_MARBLE_RAW.get());
+        this.dropSelf(BLACK_MARBLE_RUNED.get());
+        this.dropSelf(BLACK_MARBLE_STAIRS.get());
+        this.add(BLACK_MARBLE_SLAB.get(), this::createSlabItemTable);
+        this.dropSelf(INFUSED_WOOD.get());
+        this.dropSelf(INFUSED_WOOD_ARCH.get());
+        this.dropSelf(INFUSED_WOOD_COLUMN.get());
+        this.dropSelf(INFUSED_WOOD_ENGRAVED.get());
+        this.dropSelf(INFUSED_WOOD_ENRICHED.get());
+        this.dropSelf(INFUSED_WOOD_INFUSED.get());
+        this.dropSelf(INFUSED_WOOD_PLANKS.get());
+        this.dropSelf(INFUSED_WOOD_STAIRS.get());
+        this.add(INFUSED_WOOD_SLAB.get(), this::createSlabItemTable);
 
-        this.add(AQUAMARINE_SAND_ORE, (block) -> {
+        this.add(AQUAMARINE_SAND_ORE.get(), (block) -> {
             return createSilkTouchDispatchTable(block,
-                    this.applyExplosionDecay(block, LootItem.lootTableItem(ItemsAS.AQUAMARINE)
+                    this.applyExplosionDecay(block, LootItem.lootTableItem(ItemsAS.AQUAMARINE.get())
                             .apply(SetItemCountFunction.setCount(UniformGenerator.between(1F, 3F)))
                             .apply(LinearLuckBonus.builder()))
             );
         });
-        this.add(ROCK_CRYSTAL_ORE, (block) -> {
+        this.add(ROCK_CRYSTAL_ORE.get(), (block) -> {
             return LootTable.lootTable()
                     .withPool(LootPool.lootPool()
                             .setRolls(UniformGenerator.between(2F, 5F))
-                            .add(LootItem.lootTableItem(ItemsAS.ROCK_CRYSTAL)
+                            .add(LootItem.lootTableItem(ItemsAS.ROCK_CRYSTAL.get())
                                     .apply(RandomCrystalProperty.builder())
                                     .apply(ApplyExplosionDecay.explosionDecay())
                             )
                     );
         });
-        this.dropSelf(STARMETAL_ORE);
-        this.dropSelf(STARMETAL);
-        this.add(GLOW_FLOWER, (block) -> {
+        this.dropSelf(STARMETAL_ORE.get());
+        this.dropSelf(STARMETAL.get());
+        this.add(GLOW_FLOWER.get(), (block) -> {
             // 'droppingWithShears' ahora es 'createShearsDispatchTable'
             return createShearsDispatchTable(block,
                     // 'ItemLootEntry.builder' ahora es 'LootItem.lootTableItem'
@@ -109,79 +109,79 @@ public class BlockLootTableProvider extends BlockLootSubProvider {
             );
         });
 
-        this.dropSelf(SPECTRAL_RELAY);
-        this.dropSelf(ALTAR_DISCOVERY);
-        this.dropSelf(ALTAR_ATTUNEMENT);
-        this.dropSelf(ALTAR_CONSTELLATION);
-        this.dropSelf(ALTAR_RADIANCE);
-        this.dropSelf(ATTUNEMENT_ALTAR);
+        this.dropSelf(SPECTRAL_RELAY.get());
+        this.dropSelf(ALTAR_DISCOVERY.get());
+        this.dropSelf(ALTAR_ATTUNEMENT.get());
+        this.dropSelf(ALTAR_CONSTELLATION.get());
+        this.dropSelf(ALTAR_RADIANCE.get());
+        this.dropSelf(ATTUNEMENT_ALTAR.get());
 
-        this.add(CELESTIAL_CRYSTAL_CLUSTER, (block) -> {
+        this.add(CELESTIAL_CRYSTAL_CLUSTER.get(), (block) -> {
             return LootTable.lootTable() // LootTable.builder() -> LootTable.lootTable()
                     .apply(ApplyExplosionDecay.explosionDecay()) // acceptFunction -> apply
                     .apply(CopyCrystalProperties.builder())
                     .withPool(LootPool.lootPool() // addLootPool -> withPool
                             .setRolls(ConstantValue.exactly(1)) // ConstantRange -> ConstantValue
-                            .add(LootItem.lootTableItem(ItemsAS.CELESTIAL_CRYSTAL) // ItemLootEntry -> LootItem
-                                    .when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(CELESTIAL_CRYSTAL_CLUSTER) // BlockStateProperty -> LootItemBlockStatePropertyCondition
+                            .add(LootItem.lootTableItem(ItemsAS.CELESTIAL_CRYSTAL.get()) // ItemLootEntry -> LootItem
+                                    .when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(CELESTIAL_CRYSTAL_CLUSTER.get()) // BlockStateProperty -> LootItemBlockStatePropertyCondition
                                             .setProperties(StatePropertiesPredicate.Builder.properties()
                                                     .hasProperty(BlockCelestialCrystalCluster.STAGE, 4))))
                     )
                     .withPool(LootPool.lootPool()
                             .setRolls(ConstantValue.exactly(1))
-                            .add(LootItem.lootTableItem(ItemsAS.STARDUST)
-                                    .when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(CELESTIAL_CRYSTAL_CLUSTER)
+                            .add(LootItem.lootTableItem(ItemsAS.STARDUST.get())
+                                    .when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(CELESTIAL_CRYSTAL_CLUSTER.get())
                                             .setProperties(StatePropertiesPredicate.Builder.properties()
                                                     .hasProperty(BlockCelestialCrystalCluster.STAGE, 1))))
                     )
                     .withPool(LootPool.lootPool()
                             .setRolls(UniformGenerator.between(1.0F, 2.0F)) // RandomValueRange -> UniformGenerator
-                            .add(LootItem.lootTableItem(ItemsAS.STARDUST)
-                                    .when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(CELESTIAL_CRYSTAL_CLUSTER)
+                            .add(LootItem.lootTableItem(ItemsAS.STARDUST.get())
+                                    .when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(CELESTIAL_CRYSTAL_CLUSTER.get())
                                             .setProperties(StatePropertiesPredicate.Builder.properties()
                                                     .hasProperty(BlockCelestialCrystalCluster.STAGE, 2))))
                     )
                     .withPool(LootPool.lootPool()
                             .setRolls(UniformGenerator.between(1.0F, 2.0F))
-                            .add(LootItem.lootTableItem(ItemsAS.STARDUST)
-                                    .when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(CELESTIAL_CRYSTAL_CLUSTER)
+                            .add(LootItem.lootTableItem(ItemsAS.STARDUST.get())
+                                    .when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(CELESTIAL_CRYSTAL_CLUSTER.get())
                                             .setProperties(StatePropertiesPredicate.Builder.properties()
                                                     .hasProperty(BlockCelestialCrystalCluster.STAGE, 3))))
                     )
                     .withPool(LootPool.lootPool()
                             .setRolls(ConstantValue.exactly(2))
-                            .add(LootItem.lootTableItem(ItemsAS.STARDUST)
-                                    .when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(CELESTIAL_CRYSTAL_CLUSTER)
+                            .add(LootItem.lootTableItem(ItemsAS.STARDUST.get())
+                                    .when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(CELESTIAL_CRYSTAL_CLUSTER.get())
                                             .setProperties(StatePropertiesPredicate.Builder.properties()
                                                     .hasProperty(BlockCelestialCrystalCluster.STAGE, 4))))
                     );
         });
-        this.add(GEM_CRYSTAL_CLUSTER, (block) -> {
+        this.add(GEM_CRYSTAL_CLUSTER.get(), (block) -> {
             return LootTable.lootTable()
                     .apply(ApplyExplosionDecay.explosionDecay())
                     .withPool(LootPool.lootPool()
                             .setRolls(ConstantValue.exactly(1))
-                            .add(LootItem.lootTableItem(ItemsAS.PERK_GEM_DAY)
-                                    .when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(GEM_CRYSTAL_CLUSTER)
+                            .add(LootItem.lootTableItem(ItemsAS.PERK_GEM_DAY.get())
+                                    .when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(GEM_CRYSTAL_CLUSTER.get())
                                             .setProperties(StatePropertiesPredicate.Builder.properties()
                                                     .hasProperty(BlockGemCrystalCluster.STAGE, BlockGemCrystalCluster.GrowthStageType.STAGE_2_DAY))))
                     )
                     .withPool(LootPool.lootPool()
                             .setRolls(ConstantValue.exactly(1))
-                            .add(LootItem.lootTableItem(ItemsAS.PERK_GEM_NIGHT)
-                                    .when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(GEM_CRYSTAL_CLUSTER)
+                            .add(LootItem.lootTableItem(ItemsAS.PERK_GEM_NIGHT.get())
+                                    .when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(GEM_CRYSTAL_CLUSTER.get())
                                             .setProperties(StatePropertiesPredicate.Builder.properties()
                                                     .hasProperty(BlockGemCrystalCluster.STAGE, BlockGemCrystalCluster.GrowthStageType.STAGE_2_NIGHT))))
                     )
                     .withPool(LootPool.lootPool()
                             .setRolls(ConstantValue.exactly(1))
-                            .add(LootItem.lootTableItem(ItemsAS.PERK_GEM_SKY)
-                                    .when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(GEM_CRYSTAL_CLUSTER)
+                            .add(LootItem.lootTableItem(ItemsAS.PERK_GEM_SKY.get())
+                                    .when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(GEM_CRYSTAL_CLUSTER.get())
                                             .setProperties(StatePropertiesPredicate.Builder.properties()
                                                     .hasProperty(BlockGemCrystalCluster.STAGE, BlockGemCrystalCluster.GrowthStageType.STAGE_2_SKY))))
                     );
         });
-        this.add(ROCK_COLLECTOR_CRYSTAL, (block) ->
+        this.add(ROCK_COLLECTOR_CRYSTAL.get(), (block) ->
                 LootTable.lootTable()
                         .withPool(LootPool.lootPool()
                                 .setRolls(ConstantValue.exactly(1))
@@ -189,7 +189,7 @@ public class BlockLootTableProvider extends BlockLootSubProvider {
                                         .apply(CopyCrystalProperties.builder())
                                         .apply(CopyConstellation.builder())))
         );
-        this.add(CELESTIAL_COLLECTOR_CRYSTAL, (block) ->
+        this.add(CELESTIAL_COLLECTOR_CRYSTAL.get(), (block) ->
                 LootTable.lootTable()
                         .withPool(LootPool.lootPool()
                                 .setRolls(ConstantValue.exactly(1))
@@ -197,45 +197,45 @@ public class BlockLootTableProvider extends BlockLootSubProvider {
                                         .apply(CopyCrystalProperties.builder())
                                         .apply(CopyConstellation.builder())))
         );
-        this.add(LENS, (block) ->
+        this.add(LENS.get(), (block) ->
                 LootTable.lootTable()
                         .withPool(LootPool.lootPool()
                                 .setRolls(ConstantValue.exactly(1))
                                 .add(LootItem.lootTableItem(block)
                                         .apply(CopyCrystalProperties.builder())))
         );
-        this.add(PRISM, (block) ->
+        this.add(PRISM.get(), (block) ->
                 LootTable.lootTable()
                         .withPool(LootPool.lootPool()
                                 .setRolls(ConstantValue.exactly(1))
                                 .add(LootItem.lootTableItem(block)
                                         .apply(CopyCrystalProperties.builder())))
         );
-        this.dropSelf(RITUAL_LINK);
-        this.dropSelf(RITUAL_PEDESTAL);
-        this.dropSelf(ILLUMINATOR);
-        this.dropSelf(INFUSER);
-        this.dropSelf(CHALICE);
-        this.dropSelf(WELL);
-        this.dropSelf(TELESCOPE);
-        this.dropSelf(OBSERVATORY);
-        this.dropSelf(REFRACTION_TABLE);
-        this.dropSelf(TREE_BEACON);
-        this.add(TREE_BEACON_COMPONENT, (block) -> LootTable.lootTable());
-        this.add(GATEWAY, (block) ->
+        this.dropSelf(RITUAL_LINK.get());
+        this.dropSelf(RITUAL_PEDESTAL.get());
+        this.dropSelf(ILLUMINATOR.get());
+        this.dropSelf(INFUSER.get());
+        this.dropSelf(CHALICE.get());
+        this.dropSelf(WELL.get());
+        this.dropSelf(TELESCOPE.get());
+        this.dropSelf(OBSERVATORY.get());
+        this.dropSelf(REFRACTION_TABLE.get());
+        this.dropSelf(TREE_BEACON.get());
+        this.add(TREE_BEACON_COMPONENT.get(), (block) -> LootTable.lootTable());
+        this.add(CELESTIAL_GATEWAY.get(), (block) ->
                 createNameableBlockEntityTable(block)
                         .apply(CopyGatewayColor.builder())
         );
-        this.dropSelf(FOUNTAIN);
-        this.dropSelf(FOUNTAIN_PRIME_LIQUID);
-        this.dropSelf(FOUNTAIN_PRIME_VORTEX);
-        this.dropSelf(FOUNTAIN_PRIME_ORE);
+        this.dropSelf(FOUNTAIN.get());
+        this.dropSelf(FOUNTAIN_PRIME_LIQUID.get());
+        this.dropSelf(FOUNTAIN_PRIME_VORTEX.get());
+        this.dropSelf(FOUNTAIN_PRIME_ORE.get());
 
-        this.add(FLARE_LIGHT, (block) -> LootTable.lootTable());
-        this.add(TRANSLUCENT_BLOCK, (block) -> LootTable.lootTable());
-        this.add(VANISHING, (block) -> LootTable.lootTable());
-        this.add(STRUCTURAL, (block) -> LootTable.lootTable());
-        this.add(TREE_BEACON_COMPONENT, (block) -> LootTable.lootTable());
+        this.add(FLARE_LIGHT.get(), (block) -> LootTable.lootTable());
+        this.add(TRANSLUCENT_BLOCK.get(), (block) -> LootTable.lootTable());
+        this.add(VANISHING.get(), (block) -> LootTable.lootTable());
+        this.add(STRUCTURAL.get(), (block) -> LootTable.lootTable());
+        this.add(TREE_BEACON_COMPONENT.get(), (block) -> LootTable.lootTable());
     }
 
     @Override

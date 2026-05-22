@@ -19,15 +19,16 @@ import hellfirepvp.astralsorcery.common.util.PartialEffectExecutor;
 import hellfirepvp.astralsorcery.common.util.data.Vector3;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 
-import java.util.Random;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -38,12 +39,12 @@ import java.util.Random;
  */
 public class ItemColoredLensRegeneration extends ItemColoredLens {
 
-    private static final Random random = new Random();
+    private static final RandomSource random = RandomSource.create();
 
     private static final ColorTypeRegeneration COLOR_TYPE_REGENERATION = new ColorTypeRegeneration();
 
-    public ItemColoredLensRegeneration() {
-        super(COLOR_TYPE_REGENERATION);
+    public ItemColoredLensRegeneration(Item.Properties properties) {
+        super(COLOR_TYPE_REGENERATION, properties);
     }
 
     private static class ColorTypeRegeneration extends LensColorType {
@@ -51,7 +52,7 @@ public class ItemColoredLensRegeneration extends ItemColoredLens {
         private ColorTypeRegeneration() {
             super(AstralSorcery.key("regeneration"),
                     TargetType.ENTITY,
-                    () -> new ItemStack(ItemsAS.COLORED_LENS_REGENERATION),
+                    () -> new ItemStack(ItemsAS.COLORED_LENS_REGENERATION.get()),
                     ColorsAS.COLORED_LENS_REGEN,
                     0.1F,
                     false);

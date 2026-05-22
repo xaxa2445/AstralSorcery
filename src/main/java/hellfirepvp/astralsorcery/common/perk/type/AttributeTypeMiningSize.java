@@ -8,6 +8,7 @@
 
 package hellfirepvp.astralsorcery.common.perk.type;
 
+import hellfirepvp.astralsorcery.AstralSorcery;
 import hellfirepvp.astralsorcery.common.auxiliary.charge.AlignmentChargeHandler;
 import hellfirepvp.astralsorcery.common.data.config.base.ConfigEntry;
 import hellfirepvp.astralsorcery.common.data.research.PlayerProgress;
@@ -16,6 +17,7 @@ import hellfirepvp.astralsorcery.common.event.AttributeEvent;
 import hellfirepvp.astralsorcery.common.event.EventFlags;
 import hellfirepvp.astralsorcery.common.lib.PerkAttributeTypesAS;
 import hellfirepvp.astralsorcery.common.perk.PerkAttributeHelper;
+import hellfirepvp.astralsorcery.common.registry.RegistryPerkAttributeTypes;
 import hellfirepvp.astralsorcery.common.util.MiscUtils;
 import hellfirepvp.astralsorcery.common.util.block.BlockPredicate;
 import hellfirepvp.astralsorcery.common.util.block.BlockUtils;
@@ -43,17 +45,10 @@ import net.minecraftforge.fml.LogicalSide;
  */
 public class AttributeTypeMiningSize extends PerkAttributeType {
 
-    public static final Config CONFIG = new Config("type." + PerkAttributeTypesAS.KEY_ATTR_TYPE_MINING_SIZE.getPath());
+    public static final Config CONFIG = new Config("type.miningsize");
 
     public AttributeTypeMiningSize() {
-        super(PerkAttributeTypesAS.KEY_ATTR_TYPE_MINING_SIZE);
-    }
-
-    @Override
-    protected void attachListeners(IEventBus eventBus) {
-        super.attachListeners(eventBus);
-
-        eventBus.addListener(this::onBreak);
+        super(AstralSorcery.key("miningsize"));
     }
 
     private void onBreak(BlockEvent.BreakEvent event) {
@@ -69,8 +64,8 @@ public class AttributeTypeMiningSize extends PerkAttributeType {
             }
             EventFlags.MINING_SIZE_BREAK.executeWithFlag(() -> {
                 float size = PerkAttributeHelper.getOrCreateMap(player, LogicalSide.SERVER)
-                        .modifyValue(player, prog, PerkAttributeTypesAS.ATTR_TYPE_MINING_SIZE, 0);
-                size = AttributeEvent.postProcessModded(player, PerkAttributeTypesAS.ATTR_TYPE_MINING_SIZE, size);
+                        .modifyValue(player, prog, RegistryPerkAttributeTypes.ATTR_TYPE_MINING_SIZE.get(), 0);
+                size = AttributeEvent.postProcessModded(player, RegistryPerkAttributeTypes.ATTR_TYPE_MINING_SIZE.get(), size);
                 if (size >= 1F) {
                     BlockHitResult brtr = MiscUtils.rayTraceLookBlock(player, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE);
                     if (brtr != null && brtr.getType() == HitResult.Type.BLOCK) {

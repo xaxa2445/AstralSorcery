@@ -13,6 +13,7 @@ import com.google.common.collect.Maps;
 import hellfirepvp.astralsorcery.common.data.research.PlayerProgress;
 import hellfirepvp.astralsorcery.common.data.research.ResearchHelper;
 import hellfirepvp.astralsorcery.common.lib.RegistriesAS;
+import hellfirepvp.astralsorcery.common.registry.RegistryCrystalProperties;
 import hellfirepvp.astralsorcery.common.util.MiscUtils;
 import hellfirepvp.astralsorcery.common.util.nbt.NBTHelper;
 import net.minecraft.ChatFormatting; // TextFormatting -> ChatFormatting
@@ -442,9 +443,16 @@ public final class CrystalAttributes {
         }
 
         @Nullable
-        private static Attribute deserialize(CompoundTag tag) {
+        private static Attribute deserialize(net.minecraft.nbt.CompoundTag tag) {
             ResourceLocation key = new ResourceLocation(tag.getString("property"));
-            CrystalProperty prop = RegistriesAS.REGISTRY_CRYSTAL_PROPERTIES.getValue(key);
+
+            // Buscamos la propiedad del cristal barriendo las entradas del DeferredRegister moderno
+            CrystalProperty prop = RegistryCrystalProperties.PROPERTIES_REGISTER.getEntries().stream()
+                    .filter(ro -> ro.getId().equals(key))
+                    .map(net.minecraftforge.registries.RegistryObject::get)
+                    .findFirst()
+                    .orElse(null);
+
             if (prop == null) {
                 return null;
             }

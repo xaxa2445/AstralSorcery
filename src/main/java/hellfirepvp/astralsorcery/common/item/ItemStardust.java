@@ -20,7 +20,7 @@ import net.minecraft.world.item.Item;
  */
 public class ItemStardust extends Item {
 
-    public ItemStardust() {
-        super(new Item.Properties());
+    public ItemStardust(Item.Properties properties) {
+        super(properties);
     }
 }

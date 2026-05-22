@@ -20,23 +20,13 @@ import net.minecraft.world.item.Item;
  * Created by HellFirePvP
  * Date: 21.07.2019 / 11:28
  */
-public class ItemAquamarine extends Item implements IHasRegistryName {
+public class ItemAquamarine extends Item {
 
-    private ResourceLocation registryName;
-
-    public ItemAquamarine() {
-        // En 1.20.1 no asignamos el grupo aquí.
-        // Se hace mediante el evento BuildCreativeModeTabContentsEvent.
-        super(new Item.Properties());
+    // Cambiamos el constructor vacío por uno que acepte Properties
+    public ItemAquamarine(Item.Properties properties) {
+        super(properties);
     }
 
-    @Override
-    public void setRegistryName(ResourceLocation name) {
-        this.registryName = name;
-    }
-
-    @Override
-    public ResourceLocation getRegistryName() {
-        return this.registryName;
-    }
+    // Eliminamos IHasRegistryName porque en 1.20.1
+    // el nombre se define en el registro (ItemsAS), no en el ítem.
 }

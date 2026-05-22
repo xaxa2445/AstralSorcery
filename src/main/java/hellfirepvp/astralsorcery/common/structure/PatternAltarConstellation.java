@@ -11,6 +11,7 @@ package hellfirepvp.astralsorcery.common.structure;
 import hellfirepvp.astralsorcery.common.block.marble.BlockMarblePillar;
 import hellfirepvp.astralsorcery.common.lib.BlocksAS;
 import hellfirepvp.astralsorcery.common.lib.StructureTypesAS;
+import hellfirepvp.astralsorcery.common.registry.RegistryStructureTypes;
 import hellfirepvp.observerlib.api.block.MatchableState;
 import hellfirepvp.observerlib.api.block.SimpleMatchableBlock;
 import hellfirepvp.observerlib.api.util.PatternBlockArray;
@@ -28,21 +29,21 @@ import javax.annotation.Nonnull;
 public class PatternAltarConstellation extends PatternBlockArray {
 
     public PatternAltarConstellation() {
-        super(StructureTypesAS.PTYPE_ALTAR_CONSTELLATION.getRegistryName());
+        super(RegistryStructureTypes.PTYPE_ALTAR_CONSTELLATION.get().getRegistryName());
 
         makeStructure();
     }
 
     private void makeStructure() {
-        BlockState raw = BlocksAS.MARBLE_RAW.defaultBlockState();
-        BlockState chiseled = BlocksAS.MARBLE_CHISELED.defaultBlockState();
-        BlockState runed = BlocksAS.MARBLE_RUNED.defaultBlockState();
-        BlockState bricks = BlocksAS.MARBLE_BRICKS.defaultBlockState();
-        BlockState sootyRaw = BlocksAS.BLACK_MARBLE_RAW.defaultBlockState();
+        BlockState raw = BlocksAS.MARBLE_RAW.get().defaultBlockState();
+        BlockState chiseled = BlocksAS.MARBLE_CHISELED.get().defaultBlockState();
+        BlockState runed = BlocksAS.MARBLE_RUNED.get().defaultBlockState();
+        BlockState bricks = BlocksAS.MARBLE_BRICKS.get().defaultBlockState();
+        BlockState sootyRaw = BlocksAS.BLACK_MARBLE_RAW.get().defaultBlockState();
 
         addBlockCube(bricks, -4, -1, -4,  4, -1,  4);
         addBlockCube(sootyRaw, -3, -1, -3,  3, -1,  3);
-        addBlock(BlocksAS.ALTAR_CONSTELLATION.defaultBlockState(), 0, 0, 0);
+        addBlock(BlocksAS.ALTAR_CONSTELLATION.get().defaultBlockState(), 0, 0, 0);
 
         addBlock(raw, -4, -1, -4);
         addBlock(raw, -4, -1, -3);
@@ -95,11 +96,11 @@ public class PatternAltarConstellation extends PatternBlockArray {
     }
 
     private MatchableState getPillarState(BlockMarblePillar.PillarType type) {
-        return new SimpleMatchableBlock(BlocksAS.MARBLE_PILLAR) {
+        return new SimpleMatchableBlock(BlocksAS.MARBLE_PILLAR.get()) {
             @Nonnull
             @Override
             public BlockState getDescriptiveState(long tick) {
-                return BlocksAS.MARBLE_PILLAR.defaultBlockState().setValue(BlockMarblePillar.PILLAR_TYPE, type);
+                return BlocksAS.MARBLE_PILLAR.get().defaultBlockState().setValue(BlockMarblePillar.PILLAR_TYPE, type);
             }
         };
     }

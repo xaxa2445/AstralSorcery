@@ -64,7 +64,7 @@ public class BlockTelescope extends BaseEntityBlock implements CustomItemBlock {
             @Override
             public boolean addDestroyEffects(BlockState state, Level level, BlockPos pos, ParticleEngine manager) {
                 if (level instanceof ClientLevel) {
-                    RenderingUtils.playBlockBreakParticles(pos.above(), BlocksAS.TELESCOPE.defaultBlockState(), BlocksAS.TELESCOPE.defaultBlockState());
+                    RenderingUtils.playBlockBreakParticles(pos.above(), BlocksAS.TELESCOPE.get().defaultBlockState(), BlocksAS.TELESCOPE.get().defaultBlockState());
                 }
                 return false;
             }
@@ -88,7 +88,7 @@ public class BlockTelescope extends BaseEntityBlock implements CustomItemBlock {
     @Override
     public void setPlacedBy(Level world, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
         // BlocksAS.STRUCTURAL debe tener el estado configurado correctamente para el telescopio
-        world.setBlock(pos.above(), BlocksAS.STRUCTURAL.defaultBlockState().setValue(BlockStructural.BLOCK_TYPE, BlockStructural.BlockType.TELESCOPE), 3);
+        world.setBlock(pos.above(), BlocksAS.STRUCTURAL.get().defaultBlockState().setValue(BlockStructural.BLOCK_TYPE, BlockStructural.BlockType.TELESCOPE), 3);
         super.setPlacedBy(world, pos, state, placer, stack);
     }
 

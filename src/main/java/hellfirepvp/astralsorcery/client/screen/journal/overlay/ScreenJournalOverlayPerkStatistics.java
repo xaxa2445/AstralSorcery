@@ -25,6 +25,7 @@ import hellfirepvp.astralsorcery.common.perk.reader.PerkStatistic;
 import hellfirepvp.astralsorcery.common.perk.type.ModifierType;
 import hellfirepvp.astralsorcery.common.perk.type.PerkAttributeType;
 import hellfirepvp.astralsorcery.common.perk.type.vanilla.VanillaPerkAttributeType;
+import hellfirepvp.astralsorcery.common.registry.RegistryPerkAttributeTypes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.resources.language.I18n;
@@ -71,13 +72,17 @@ public class ScreenJournalOverlayPerkStatistics extends ScreenJournalOverlay {
         Player player = Minecraft.getInstance().player;
         PerkAttributeInterpreter interpreter = PerkAttributeInterpreter.defaultInterpreter(player);
 
-        RegistriesAS.REGISTRY_PERK_ATTRIBUTE_TYPES.getValues()
-                .stream()
+        RegistryPerkAttributeTypes.REGISTER.getEntries().stream()
+                .map(net.minecraftforge.registries.RegistryObject::get) // Extraemos el PerkAttributeType real
                 .filter(t -> t instanceof VanillaPerkAttributeType)
                 .forEach(t -> ((VanillaPerkAttributeType) t).refreshAttribute(player));
 
-        for (PerkAttributeType type : RegistriesAS.REGISTRY_PERK_ATTRIBUTE_TYPES.getValues()) {
-            if (type.hasTypeApplied(player, LogicalSide.CLIENT)) {
+
+// --- SEGUNDO BLOQUE: RECOPILAR ESTADÍSTICAS DEL JUGADOR ---
+        for (net.minecraftforge.registries.RegistryObject<PerkAttributeType> ro : RegistryPerkAttributeTypes.REGISTER.getEntries()) {
+            PerkAttributeType type = ro.get(); // Obtenemos el atributo de la variable estática
+
+            if (type.hasTypeApplied(player, net.minecraftforge.fml.LogicalSide.CLIENT)) {
                 PerkStatistic strPerkStat = interpreter.getValue(type);
                 if (strPerkStat != null) {
                     statistics.add(strPerkStat);

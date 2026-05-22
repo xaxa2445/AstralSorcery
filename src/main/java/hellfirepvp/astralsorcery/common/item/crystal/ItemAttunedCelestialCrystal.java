@@ -14,6 +14,7 @@ import hellfirepvp.astralsorcery.common.constellation.IWeakConstellation;
 import hellfirepvp.astralsorcery.common.lib.ColorsAS;
 import hellfirepvp.astralsorcery.common.lib.ItemsAS;
 import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.core.NonNullList;
 
@@ -29,9 +30,8 @@ import java.awt.*;
  */
 public class ItemAttunedCelestialCrystal extends ItemAttunedCrystalBase {
 
-    public ItemAttunedCelestialCrystal() {
-        super(new Properties()
-                .rarity(CommonProxy.RARITY_CELESTIAL));
+    public ItemAttunedCelestialCrystal(Item.Properties properties) {
+        super(properties);
     }
 
     @Override
@@ -50,11 +50,11 @@ public class ItemAttunedCelestialCrystal extends ItemAttunedCrystalBase {
 
     @Override
     public ItemAttunedCrystalBase getTunedItemVariant() {
-        return ItemsAS.ATTUNED_CELESTIAL_CRYSTAL;
+        return ItemsAS.ATTUNED_CELESTIAL_CRYSTAL.get();
     }
 
     @Override
     public ItemCrystalBase getInertDuplicateItem() {
-        return ItemsAS.CELESTIAL_CRYSTAL;
+        return ItemsAS.CELESTIAL_CRYSTAL.get();
     }
 }

@@ -1,0 +1,36 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "minecraft:block/sand",
+    "sand": "minecraft:block/sand",
+    "aquamarine": "astralsorcery:block/ore_aquamarine"
+  },
+  "elements": [
+    {
+      "name": "base_solid_sand",
+      "from": [ 0, 0, 0 ],
+      "to": [ 16, 16, 16 ],
+      "faces": {
+        "down":  { "texture": "#sand", "cullface": "down" },
+        "up":    { "texture": "#sand", "cullface": "up" },
+        "north": { "texture": "#sand", "cullface": "north" },
+        "south": { "texture": "#sand", "cullface": "south" },
+        "west":  { "texture": "#sand", "cullface": "west" },
+        "east":  { "texture": "#sand", "cullface": "east" }
+      }
+    },
+    {
+      "name": "translucent_overlay_aquamarine",
+      "from": [ -0.001, -0.001, -0.001 ],
+      "to": [ 16.001, 16.001, 16.001 ],
+      "faces": {
+        "down":  { "texture": "#aquamarine", "cullface": "down" },
+        "up":    { "texture": "#aquamarine", "cullface": "up" },
+        "north": { "texture": "#aquamarine", "cullface": "north" },
+        "south": { "texture": "#aquamarine", "cullface": "south" },
+        "west":  { "texture": "#aquamarine", "cullface": "west" },
+        "east":  { "texture": "#aquamarine", "cullface": "east" }
+      }
+    }
+  ]
+}

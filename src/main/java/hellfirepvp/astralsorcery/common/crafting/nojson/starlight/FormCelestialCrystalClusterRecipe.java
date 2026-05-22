@@ -55,14 +55,14 @@ public class FormCelestialCrystalClusterRecipe extends LiquidStarlightRecipe {
     @Override
     @OnlyIn(Dist.CLIENT)
     public List<Ingredient> getInputForRender() {
-        return Arrays.asList(Ingredient.of(new ItemStack(ItemsAS.STARDUST)),
+        return Arrays.asList(Ingredient.of(new ItemStack(ItemsAS.STARDUST.get())),
                 new CrystalIngredient(false, false));
     }
 
     @Override
     @OnlyIn(Dist.CLIENT)
     public List<Ingredient> getOutputForRender() {
-        return Collections.singletonList(Ingredient.of(new ItemStack(BlocksAS.CELESTIAL_CRYSTAL_CLUSTER)));
+        return Collections.singletonList(Ingredient.of(new ItemStack(BlocksAS.CELESTIAL_CRYSTAL_CLUSTER.get())));
     }
 
     @Override
@@ -92,14 +92,14 @@ public class FormCelestialCrystalClusterRecipe extends LiquidStarlightRecipe {
         Random r = new Random(Mth.getSeed(at));
         if (!world.isClientSide() && getAndIncrementCraftingTick(trigger) > 50 + r.nextInt(20)) {
             ItemStack crystalFound;
-            if (consumeItemEntityInBlock(world, at, ItemsAS.STARDUST) != null &&
+            if (consumeItemEntityInBlock(world, at, ItemsAS.STARDUST.get()) != null &&
                     (crystalFound = consumeItemEntityInBlock(world, at, 1, stack -> stack.getItem() instanceof ItemCrystalBase)) != null) {
 
-                if (world.setBlockAndUpdate(at, BlocksAS.CELESTIAL_CRYSTAL_CLUSTER.defaultBlockState())) {
+                if (world.setBlockAndUpdate(at, BlocksAS.CELESTIAL_CRYSTAL_CLUSTER.get().defaultBlockState())) {
                     TileCelestialCrystals cluster = MiscUtils.getTileAt(world, at, TileCelestialCrystals.class, true);
                     if (cluster != null) {
                         CrystalAttributes attr = ((CrystalAttributeItem) crystalFound.getItem()).getAttributes(crystalFound);
-                        ItemStack targetCrystal = new ItemStack(ItemsAS.CELESTIAL_CRYSTAL);
+                        ItemStack targetCrystal = new ItemStack(ItemsAS.CELESTIAL_CRYSTAL.get());
                         ((CrystalAttributeItem) crystalFound.getItem()).setAttributes(targetCrystal, attr);
                         cluster.setAttributes(CrystalGenerator.upgradeProperties(targetCrystal));
                     }

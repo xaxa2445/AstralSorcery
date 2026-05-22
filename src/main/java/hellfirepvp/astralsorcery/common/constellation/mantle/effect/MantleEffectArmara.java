@@ -16,11 +16,13 @@ import hellfirepvp.astralsorcery.common.auxiliary.charge.AlignmentChargeHandler;
 import hellfirepvp.astralsorcery.common.constellation.mantle.MantleEffect;
 import hellfirepvp.astralsorcery.common.item.armor.ItemMantle;
 import hellfirepvp.astralsorcery.common.lib.ColorsAS;
-import hellfirepvp.astralsorcery.common.lib.ConstellationsAS;
+
+import hellfirepvp.astralsorcery.common.registry.RegistryConstellations;
 import hellfirepvp.astralsorcery.common.util.data.Vector3;
 import net.minecraft.client.Minecraft;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -48,7 +50,7 @@ public class MantleEffectArmara extends MantleEffect {
     public static ArmaraConfig CONFIG = new ArmaraConfig();
 
     public MantleEffectArmara() {
-        super(ConstellationsAS.armara);
+        super(RegistryConstellations.ARMARA);
     }
 
     @Override
@@ -99,7 +101,7 @@ public class MantleEffectArmara extends MantleEffect {
 
         int stacks = getCurrentImmunityStacks(player);
         if (stacks > 0) {
-            Random sRand = new Random(player.getUUID().hashCode());
+            RandomSource sRand = RandomSource.create(player.getUUID().hashCode());
             for (int i = 0; i < stacks; i++) {
                 Vector3 axis = Vector3.random(sRand);
                 axis.setX(axis.getX() * 0.35F);
@@ -150,7 +152,7 @@ public class MantleEffectArmara extends MantleEffect {
         if (world.isClientSide()) {
             return;
         }
-        MantleEffectArmara armara = ItemMantle.getEffect(hurt, ConstellationsAS.armara);
+        MantleEffectArmara armara = ItemMantle.getEffect(hurt, RegistryConstellations.ARMARA.get());
         if (armara != null && this.shouldPreventDamage(hurt, event.getSource(), false)) {
             event.setCanceled(true);
         }

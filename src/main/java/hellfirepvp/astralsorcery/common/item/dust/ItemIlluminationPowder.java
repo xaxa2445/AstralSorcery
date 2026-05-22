@@ -17,6 +17,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
@@ -33,6 +34,10 @@ import net.minecraftforge.event.ForgeEventFactory;
  * Date: 17.08.2019 / 13:54
  */
 public class ItemIlluminationPowder extends ItemUsableDust {
+    public ItemIlluminationPowder(Item.Properties properties) {
+        // En 1.20.1, las propiedades ya no suelen llevar la pestaña aquí
+        super(properties);
+    }
 
     @Override
     boolean dispense(BlockSource dispenser) {
@@ -84,7 +89,7 @@ public class ItemIlluminationPowder extends ItemUsableDust {
                 ctx.getClickedFace()
         )) {
 
-            level.setBlock(pos, BlocksAS.FLARE_LIGHT.defaultBlockState(), 3);
+            level.setBlock(pos, BlocksAS.FLARE_LIGHT.get().defaultBlockState(), 3);
             return true;
         }
 

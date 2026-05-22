@@ -12,7 +12,12 @@ import hellfirepvp.astralsorcery.AstralSorcery;
 import hellfirepvp.astralsorcery.common.lib.StructuresAS;
 import hellfirepvp.astralsorcery.common.structure.types.StructureType;
 import hellfirepvp.observerlib.api.util.BlockArray;
+import net.minecraft.core.Registry;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.RegistryObject;
 
 import java.util.function.Supplier;
 
@@ -29,31 +34,63 @@ public class RegistryStructureTypes {
 
     private RegistryStructureTypes() {}
 
-    public static void init() {
-        EMPTY = registerAS("empty", () -> StructuresAS.EMPTY);
+    public static final ResourceKey<Registry<StructureType>> KEY_STRUCTURE_TYPE =
+            ResourceKey.createRegistryKey(AstralSorcery.key("structure_types"));
 
-        PTYPE_ALTAR_ATTUNEMENT = registerAS("pattern_altar_attunement", () -> StructuresAS.STRUCT_ALTAR_ATTUNEMENT);
-        PTYPE_ALTAR_CONSTELLATION = registerAS("pattern_altar_constellation", () -> StructuresAS.STRUCT_ALTAR_CONSTELLATION);
-        PTYPE_ALTAR_TRAIT = registerAS("pattern_altar_trait", () -> StructuresAS.STRUCT_ALTAR_TRAIT);
-        PTYPE_RITUAL_PEDESTAL = registerAS("pattern_ritual_pedestal", () -> StructuresAS.STRUCT_RITUAL_PEDESTAL);
-        PTYPE_INFUSER = registerAS("pattern_infuser", () -> StructuresAS.STRUCT_INFUSER);
-        PTYPE_ENHANCED_COLLECTOR_CRYSTAL = registerAS("pattern_enhanced_collector_crystal", () -> StructuresAS.STRUCT_ENHANCED_COLLECTOR_CRYSTAL);
-        PTYPE_SPECTRAL_RELAY = registerAS("pattern_spectral_relay", () -> StructuresAS.STRUCT_SPECTRAL_RELAY);
-        PTYPE_ATTUNEMENT_ALTAR = registerAS("pattern_attunement_altar", () -> StructuresAS.STRUCT_ATTUNEMENT_ALTAR);
-        PTYPE_CELESTIAL_GATEWAY = registerAS("pattern_celestial_gateway", () -> StructuresAS.STRUCT_CELESTIAL_GATEWAY);
-        PTYPE_SINGULARITY = registerAS("pattern_singularity", () -> StructuresAS.STRUCT_SINGULARITY);
-        PTYPE_FOUNTAIN = registerAS("pattern_fountain", () -> StructuresAS.STRUCT_FOUNTAIN);
-    }
+    // 2. El DeferredRegister maestro enganchado al bus de Forge
+    public static final DeferredRegister<StructureType> REGISTER =
+            DeferredRegister.create(KEY_STRUCTURE_TYPE, AstralSorcery.MODID);
 
-    private static StructureType registerAS(String name, Supplier<BlockArray> structureSupplier) {
-        return register(AstralSorcery.key(name), structureSupplier);
-    }
+    public static final RegistryObject<StructureType> EMPTY =
+            REGISTER.register("empty", () ->
+                    new StructureType(AstralSorcery.key("empty"), RegistryStructures.EMPTY::get));
 
-    private static StructureType register(ResourceLocation name, Supplier<BlockArray> structureSupplier) {
-        StructureType type = new StructureType(name, structureSupplier);
-        AstralSorcery.getProxy().getRegistryPrimer()
-                .register(StructureType.class, type, name);
-        return type;
+    public static final RegistryObject<StructureType> PTYPE_ALTAR_ATTUNEMENT =
+            REGISTER.register("pattern_altar_attunement", () ->
+                    new StructureType(AstralSorcery.key("pattern_altar_attunement"), RegistryStructures.STRUCT_ALTAR_ATTUNEMENT::get));
+
+    public static final RegistryObject<StructureType> PTYPE_ALTAR_CONSTELLATION =
+            REGISTER.register("pattern_altar_constellation", () ->
+                    new StructureType(AstralSorcery.key("pattern_altar_constellation"), RegistryStructures.STRUCT_ALTAR_CONSTELLATION::get));
+
+    public static final RegistryObject<StructureType> PTYPE_ALTAR_TRAIT =
+            REGISTER.register("pattern_altar_trait", () ->
+                    new StructureType(AstralSorcery.key("pattern_altar_trait"), RegistryStructures.STRUCT_ALTAR_TRAIT::get));
+
+    public static final RegistryObject<StructureType> PTYPE_RITUAL_PEDESTAL =
+            REGISTER.register("pattern_ritual_pedestal", () ->
+                    new StructureType(AstralSorcery.key("pattern_ritual_pedestal"), RegistryStructures.STRUCT_RITUAL_PEDESTAL::get));
+
+    public static final RegistryObject<StructureType> PTYPE_INFUSER =
+            REGISTER.register("pattern_infuser", () ->
+                    new StructureType(AstralSorcery.key("pattern_infuser"), RegistryStructures.STRUCT_INFUSER::get));
+
+    public static final RegistryObject<StructureType> PTYPE_ENHANCED_COLLECTOR_CRYSTAL =
+            REGISTER.register("pattern_enhanced_collector_crystal", () ->
+                    new StructureType(AstralSorcery.key("pattern_enhanced_collector_crystal"), RegistryStructures.STRUCT_ENHANCED_COLLECTOR_CRYSTAL::get));
+
+    public static final RegistryObject<StructureType> PTYPE_SPECTRAL_RELAY =
+            REGISTER.register("pattern_spectral_relay", () ->
+                    new StructureType(AstralSorcery.key("pattern_spectral_relay"), RegistryStructures.STRUCT_SPECTRAL_RELAY::get));
+
+    public static final RegistryObject<StructureType> PTYPE_ATTUNEMENT_ALTAR =
+            REGISTER.register("pattern_attunement_altar", () ->
+                    new StructureType(AstralSorcery.key("pattern_attunement_altar"), RegistryStructures.STRUCT_ATTUNEMENT_ALTAR::get));
+
+    public static final RegistryObject<StructureType> PTYPE_CELESTIAL_GATEWAY =
+            REGISTER.register("pattern_celestial_gateway", () ->
+                    new StructureType(AstralSorcery.key("pattern_celestial_gateway"), RegistryStructures.STRUCT_CELESTIAL_GATEWAY::get));
+
+    public static final RegistryObject<StructureType> PTYPE_SINGULARITY =
+            REGISTER.register("pattern_singularity", () ->
+                    new StructureType(AstralSorcery.key("pattern_singularity"), RegistryStructures.STRUCT_SINGULARITY::get));
+
+    public static final RegistryObject<StructureType> PTYPE_FOUNTAIN =
+            REGISTER.register("pattern_fountain", () ->
+                    new StructureType(AstralSorcery.key("pattern_fountain"), RegistryStructures.STRUCT_FOUNTAIN::get));
+
+    public static void register(IEventBus modEventBus) {
+        REGISTER.register(modEventBus);
     }
 
 }

@@ -15,6 +15,7 @@ import hellfirepvp.astralsorcery.common.perk.modifier.DynamicAttributeModifier;
 import hellfirepvp.astralsorcery.common.perk.modifier.PerkAttributeModifier;
 import hellfirepvp.astralsorcery.common.perk.source.provider.equipment.EquipmentAttributeModifierProvider;
 import hellfirepvp.astralsorcery.common.perk.type.ModifierType;
+import hellfirepvp.astralsorcery.common.registry.RegistryPerkAttributeTypes;
 import hellfirepvp.astralsorcery.common.util.CelestialStrike;
 import hellfirepvp.astralsorcery.common.util.MiscUtils;
 import hellfirepvp.astralsorcery.common.util.data.Vector3;
@@ -42,7 +43,11 @@ public class ItemInfusedCrystalSword extends ItemCrystalSword implements Equipme
 
     private static final UUID MODIFIER_ID = UUID.fromString("bf154d57-22ca-4b62-822e-2ad09df5f1e8");
     private static final CacheReference<DynamicAttributeModifier> BASECRIT_MODIFIER =
-            new CacheReference<>(() -> new DynamicAttributeModifier(MODIFIER_ID, PerkAttributeTypesAS.ATTR_TYPE_INC_CRIT_CHANCE, ModifierType.ADDITION, 5F));
+            new CacheReference<>(() -> new DynamicAttributeModifier(MODIFIER_ID, () -> RegistryPerkAttributeTypes.ATTR_TYPE_INC_CRIT_CHANCE.get(), ModifierType.ADDITION, 5F));
+
+    public ItemInfusedCrystalSword(Properties properties) {
+        super(properties);
+    }
 
     @Override
     public boolean onLeftClickEntity(ItemStack stack, Player player, Entity entity) {

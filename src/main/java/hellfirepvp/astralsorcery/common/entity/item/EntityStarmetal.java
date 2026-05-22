@@ -100,7 +100,7 @@ public class EntityStarmetal extends EntityCustomItemReplacement implements Inte
     }
 
     private boolean createStardust(int fortuneLevel) {
-        ItemStack created = new ItemStack(ItemsAS.STARDUST);
+        ItemStack created = new ItemStack(ItemsAS.STARDUST.get());
         ItemUtils.dropItemNaturally(level(), this.getX(), this.getY() + 0.25F, this.getZ(), created);
 
         float breakIngot = 0.90F;

@@ -8,6 +8,7 @@
 
 package hellfirepvp.astralsorcery.common.perk.type;
 
+import hellfirepvp.astralsorcery.AstralSorcery;
 import hellfirepvp.astralsorcery.common.data.research.ResearchHelper;
 import hellfirepvp.astralsorcery.common.event.AttributeEvent;
 import hellfirepvp.astralsorcery.common.lib.PerkAttributeTypesAS;
@@ -30,7 +31,7 @@ import net.minecraftforge.fml.LogicalSide;
 public class AttributeTypeProjectileAttackDamage extends PerkAttributeType {
 
     public AttributeTypeProjectileAttackDamage() {
-        super(PerkAttributeTypesAS.KEY_ATTR_TYPE_PROJ_DAMAGE, true);
+        super(AstralSorcery.key("projectileattackdamage"), true);
     }
 
     @Override

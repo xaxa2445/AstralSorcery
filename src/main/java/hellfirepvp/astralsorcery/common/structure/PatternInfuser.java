@@ -11,6 +11,7 @@ package hellfirepvp.astralsorcery.common.structure;
 import hellfirepvp.astralsorcery.common.block.marble.BlockMarblePillar;
 import hellfirepvp.astralsorcery.common.lib.BlocksAS;
 import hellfirepvp.astralsorcery.common.lib.StructureTypesAS;
+import hellfirepvp.astralsorcery.common.registry.RegistryStructureTypes;
 import hellfirepvp.observerlib.api.block.MatchableState;
 import hellfirepvp.observerlib.api.block.SimpleMatchableBlock;
 import hellfirepvp.observerlib.api.util.PatternBlockArray;
@@ -29,17 +30,17 @@ import javax.annotation.Nonnull;
 public class PatternInfuser extends PatternBlockArray {
 
     public PatternInfuser() {
-        super(StructureTypesAS.PTYPE_INFUSER.getRegistryName());
+        super(RegistryStructureTypes.PTYPE_INFUSER.get().getRegistryName());
 
         makeStructure();
     }
 
     private void makeStructure() {
-        addBlock(BlocksAS.INFUSER.defaultBlockState(), 0, 0, 0);
+        addBlock(BlocksAS.INFUSER.get().defaultBlockState(), 0, 0, 0);
 
-        BlockState chiseled = BlocksAS.MARBLE_CHISELED.defaultBlockState();
-        BlockState runed = BlocksAS.MARBLE_RUNED.defaultBlockState();
-        BlockState raw = BlocksAS.MARBLE_RAW.defaultBlockState();
+        BlockState chiseled = BlocksAS.MARBLE_CHISELED.get().defaultBlockState();
+        BlockState runed = BlocksAS.MARBLE_RUNED.get().defaultBlockState();
+        BlockState raw = BlocksAS.MARBLE_RAW.get().defaultBlockState();
 
         addBlock(Blocks.LAPIS_BLOCK.defaultBlockState(), 0, -1, 0);
 
@@ -77,11 +78,11 @@ public class PatternInfuser extends PatternBlockArray {
     }
 
     private MatchableState getPillarState(BlockMarblePillar.PillarType type) {
-        return new SimpleMatchableBlock(BlocksAS.MARBLE_PILLAR) {
+        return new SimpleMatchableBlock(BlocksAS.MARBLE_PILLAR.get()) {
             @Nonnull
             @Override
             public BlockState getDescriptiveState(long tick) {
-                return BlocksAS.MARBLE_PILLAR.defaultBlockState().setValue(BlockMarblePillar.PILLAR_TYPE, type);
+                return BlocksAS.MARBLE_PILLAR.get().defaultBlockState().setValue(BlockMarblePillar.PILLAR_TYPE, type);
             }
         };
     }

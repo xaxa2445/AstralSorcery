@@ -30,6 +30,7 @@ import hellfirepvp.astralsorcery.common.lib.AdvancementsAS;
 import hellfirepvp.astralsorcery.common.lib.ColorsAS;
 import hellfirepvp.astralsorcery.common.lib.RegistriesAS;
 import hellfirepvp.astralsorcery.common.lib.SoundsAS;
+import hellfirepvp.astralsorcery.common.registry.RegistryConstellations;
 import hellfirepvp.astralsorcery.common.tile.TileAttunementAltar;
 import hellfirepvp.astralsorcery.common.util.MiscUtils;
 import hellfirepvp.astralsorcery.common.util.data.Vector3;
@@ -49,6 +50,8 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.fml.LogicalSide;
+import net.minecraftforge.registries.IForgeRegistry;
+import net.minecraftforge.registries.RegistryManager;
 
 import javax.annotation.Nullable;
 import java.util.UUID;
@@ -388,8 +391,8 @@ public class ActiveCrystalAttunementRecipe extends AttunementRecipe.Active<Attun
     @Override
     protected void readFromNBT(CompoundTag nbt) {
         super.readFromNBT(nbt);
-
-        this.constellation = RegistriesAS.REGISTRY_CONSTELLATIONS.getValue(new ResourceLocation(nbt.getString("constellation")));
+        IForgeRegistry<IConstellation> registry = RegistryManager.ACTIVE.getRegistry(RegistryConstellations.KEY_CONSTELLATIONS);
+        this.constellation = registry.getValue(new ResourceLocation(nbt.getString("constellation")));
         this.entityId = nbt.getInt("entityId");
     }
 }

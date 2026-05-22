@@ -46,10 +46,10 @@ public class RenderRitualPedestal extends CustomTileEntityRenderer<TileRitualPed
 
         ItemStack display = stack;
         if (display.getItem() instanceof ItemAttunedRockCrystal) {
-            display = new ItemStack(BlocksAS.ROCK_COLLECTOR_CRYSTAL);
+            display = new ItemStack(BlocksAS.ROCK_COLLECTOR_CRYSTAL.get());
         }
         if (display.getItem() instanceof ItemAttunedCelestialCrystal) {
-            display = new ItemStack(BlocksAS.CELESTIAL_COLLECTOR_CRYSTAL);
+            display = new ItemStack(BlocksAS.CELESTIAL_COLLECTOR_CRYSTAL.get());
         }
 
         renderStack.pushPose();

@@ -13,6 +13,7 @@ import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 import javax.annotation.Nullable;
+import java.util.function.Supplier;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -23,10 +24,14 @@ import javax.annotation.Nullable;
  */
 public class BlockStairsTemplate extends StairBlock implements CustomItemBlock {
 
-    private final BlockState baseState;
+    private final Supplier<BlockState> baseStateSupplier;
 
-    public BlockStairsTemplate(BlockState baseState, Properties properties) {
-        super(baseState, properties);
-        this.baseState = baseState;
+    // Cambiamos el parámetro a Supplier<BlockState>
+    public BlockStairsTemplate(Supplier<BlockState> baseStateSupplier, Properties properties) {
+        // Ejecutamos el supplier para el constructor de la superclase.
+        // En el ciclo de DeferredRegister de Forge, cuando se evalúa el Supplier del registro,
+        // los bloques ya han sido instanciados en los mapas internos, haciendo seguro el .get()
+        super(baseStateSupplier.get(), properties);
+        this.baseStateSupplier = baseStateSupplier;
     }
 }

@@ -18,9 +18,9 @@ import hellfirepvp.astralsorcery.client.lib.EffectTemplatesAS;
 import hellfirepvp.astralsorcery.client.util.RenderingVectorUtils;
 import hellfirepvp.astralsorcery.common.util.data.Vector3;
 import net.minecraft.util.Mth; // Reemplaza MathHelper
+import net.minecraft.util.RandomSource;
 
 import javax.annotation.Nonnull;
-import java.util.Random;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -32,7 +32,7 @@ import java.util.Random;
 public class RenderOffsetNoisePlane implements VFXRenderOffsetFunction<EntityVisualFX> {
 
     private static final String KEY_PLANE_DATA = "plane";
-    private static final Random T_RAND = new Random();
+    private static final RandomSource T_RAND = RandomSource.create();
 
     private static final int SAMPLE_TIME_MIN = 35;
     private static final int SAMPLE_TIME_MAX = 55;

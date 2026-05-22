@@ -24,7 +24,6 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import org.joml.Matrix4f; // Nueva librería matemática en 1.20.1
 
-import java.util.Random;
 import java.util.function.Consumer;
 
 /**
@@ -432,7 +431,7 @@ public class Vector3 {
         return new Vector3(RAND.nextDouble() * (RAND.nextBoolean() ? 1 : -1), RAND.nextDouble() * (RAND.nextBoolean() ? 1 : -1), RAND.nextDouble() * (RAND.nextBoolean() ? 1 : -1));
     }
 
-    public static Vector3 random(Random rand) {
+    public static Vector3 random(RandomSource rand) {
         return new Vector3(rand.nextDouble() * (rand.nextBoolean() ? 1 : -1), rand.nextDouble() * (rand.nextBoolean() ? 1 : -1), rand.nextDouble() * (rand.nextBoolean() ? 1 : -1));
     }
 
@@ -440,7 +439,7 @@ public class Vector3 {
         return new Vector3(RAND.nextDouble(), RAND.nextDouble(), RAND.nextDouble());
     }
 
-    public static Vector3 positiveRandom(Random rand) {
+    public static Vector3 positiveRandom(RandomSource rand) {
         return new Vector3(rand.nextDouble(), rand.nextDouble(), rand.nextDouble());
     }
 
@@ -449,7 +448,7 @@ public class Vector3 {
         return rand.setY(Math.abs(rand.getY()));
     }
 
-    public static Vector3 positiveYRandom(Random r) {
+    public static Vector3 positiveYRandom(RandomSource r) {
         Vector3 rand = random(r);
         return rand.setY(Math.abs(rand.getY()));
     }

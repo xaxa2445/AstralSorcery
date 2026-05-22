@@ -71,7 +71,7 @@ public class ScreenTelescope extends TileConstellationDiscoveryScreen<TileTelesc
 
     @Override
     protected void fillConstellations(WorldContext ctx, List<TelescopeRotationDrawArea> drawAreas) {
-        Random gen = ctx.getDayRandom();
+        RandomSource gen = ctx.getDayRandom();
         PlayerProgress prog = ResearchHelper.getClientProgress();
 
         List<IWeakConstellation> cst = new ArrayList<>();
@@ -80,20 +80,20 @@ public class ScreenTelescope extends TileConstellationDiscoveryScreen<TileTelesc
                 cst.add((IWeakConstellation) active);
             }
         }
-        Collections.shuffle(cst, gen);
+        Collections.shuffle(cst, new java.util.Random());
         cst = cst.subList(0, Math.min(drawAreas.size(), cst.size()));
         for (IWeakConstellation constellation : cst) {
             Point foundPoint;
             TelescopeRotationDrawArea associatedArea;
             do {
-                associatedArea = MiscUtils.getRandomEntry(drawAreas, (RandomSource) gen);
+                associatedArea = MiscUtils.getRandomEntry(drawAreas, gen);
                 foundPoint = findEmptySpace(gen, associatedArea);
             } while (foundPoint == null);
             associatedArea.addConstellationToArea(constellation, foundPoint, DEFAULT_CONSTELLATION_SIZE);
         }
     }
 
-    private Point findEmptySpace(Random rand, TelescopeRotationDrawArea area) {
+    private Point findEmptySpace(RandomSource rand, TelescopeRotationDrawArea area) {
         int size = DEFAULT_CONSTELLATION_SIZE;
         int wdh = guiWidth  - 6 - size;
         int hgt = guiHeight - 6 - size;
@@ -153,7 +153,7 @@ public class ScreenTelescope extends TileConstellationDiscoveryScreen<TileTelesc
 
         WorldContext ctx = this.getContext();
         if (ctx != null && canSeeSky) {
-            Random gen = ctx.getDayRandom();
+            RandomSource gen = ctx.getDayRandom();
             PlayerProgress prog = ResearchHelper.getClientProgress();
 
             for (int i = 0; i < this.rotation.ordinal(); i++) {

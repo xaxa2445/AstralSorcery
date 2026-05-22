@@ -10,6 +10,7 @@ package hellfirepvp.astralsorcery.common.structure;
 
 import hellfirepvp.astralsorcery.common.lib.BlocksAS;
 import hellfirepvp.astralsorcery.common.lib.StructureTypesAS;
+import hellfirepvp.astralsorcery.common.registry.RegistryStructureTypes;
 import hellfirepvp.observerlib.api.util.PatternBlockArray;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -23,17 +24,17 @@ import net.minecraft.world.level.block.state.BlockState;
 public class PatternSpectralRelay extends PatternBlockArray {
 
     public PatternSpectralRelay() {
-        super(StructureTypesAS.PTYPE_SPECTRAL_RELAY.getRegistryName());
+        super(RegistryStructureTypes.PTYPE_SPECTRAL_RELAY.get().getRegistryName());
 
         makeStructure();
     }
 
     private void makeStructure() {
-        addBlock(BlocksAS.SPECTRAL_RELAY.defaultBlockState(), 0, 0, 0);
+        addBlock(BlocksAS.SPECTRAL_RELAY.get().defaultBlockState(), 0, 0, 0);
 
-        BlockState chiseled = BlocksAS.MARBLE_CHISELED.defaultBlockState();
-        BlockState arch = BlocksAS.MARBLE_ARCH.defaultBlockState();
-        BlockState sooty = BlocksAS.BLACK_MARBLE_RAW.defaultBlockState();
+        BlockState chiseled = BlocksAS.MARBLE_CHISELED.get().defaultBlockState();
+        BlockState arch = BlocksAS.MARBLE_ARCH.get().defaultBlockState();
+        BlockState sooty = BlocksAS.BLACK_MARBLE_RAW.get().defaultBlockState();
 
         addBlock(sooty, 0, -1, 0);
 

@@ -18,6 +18,7 @@ import hellfirepvp.astralsorcery.common.constellation.IWeakConstellation;
 import hellfirepvp.astralsorcery.common.crafting.recipe.SimpleAltarRecipe;
 import hellfirepvp.astralsorcery.common.crafting.recipe.altar.AltarRecipeGrid;
 import hellfirepvp.astralsorcery.common.lib.RegistriesAS;
+import hellfirepvp.astralsorcery.common.registry.RegistryConstellations;
 import hellfirepvp.astralsorcery.common.tile.altar.TileAltar;
 import hellfirepvp.astralsorcery.common.util.data.ByteBufUtils;
 import net.minecraft.network.FriendlyByteBuf;
@@ -26,6 +27,7 @@ import net.minecraft.util.GsonHelper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+import net.minecraftforge.registries.RegistryManager;
 
 import javax.annotation.Nonnull;
 import java.util.List;
@@ -59,14 +61,18 @@ public class ConstellationItemRecipe extends SimpleAltarRecipe {
 
         if (GsonHelper.isValidNode(recipeObject, KEY_CONSTELLATION_ATTUNE)) {
             ResourceLocation cstName = new ResourceLocation(GsonHelper.getAsString(recipeObject, KEY_CONSTELLATION_ATTUNE));
-            IConstellation cst = RegistriesAS.REGISTRY_CONSTELLATIONS.getValue(cstName);
+            IConstellation cst = RegistryManager.ACTIVE
+                    .getRegistry(RegistryConstellations.KEY_CONSTELLATIONS)
+                    .getValue(cstName);
             if (cst instanceof IWeakConstellation) {
                 this.attunedConstellation = (IWeakConstellation) cst;
             }
         }
         if (GsonHelper.isValidNode(recipeObject, KEY_CONSTELLATION_TRAIT)) {
             ResourceLocation cstName = new ResourceLocation(GsonHelper.getAsString(recipeObject, KEY_CONSTELLATION_TRAIT));
-            IConstellation cst = RegistriesAS.REGISTRY_CONSTELLATIONS.getValue(cstName);
+            IConstellation cst = RegistryManager.ACTIVE
+                    .getRegistry(RegistryConstellations.KEY_CONSTELLATIONS)
+                    .getValue(cstName);
             if (cst instanceof IMinorConstellation) {
                 this.setTraitConstellation((IMinorConstellation) cst);
                 this.traitConstellation = (IMinorConstellation) cst;

@@ -18,6 +18,7 @@ import hellfirepvp.astralsorcery.common.perk.modifier.DynamicAttributeModifier;
 import hellfirepvp.astralsorcery.common.perk.modifier.PerkAttributeModifier;
 import hellfirepvp.astralsorcery.common.perk.source.provider.equipment.EquipmentAttributeModifierProvider;
 import hellfirepvp.astralsorcery.common.perk.type.ModifierType;
+import hellfirepvp.astralsorcery.common.registry.RegistryPerkAttributeTypes;
 import hellfirepvp.astralsorcery.common.util.MiscUtils;
 import hellfirepvp.astralsorcery.common.util.block.BlockDiscoverer;
 import hellfirepvp.astralsorcery.common.util.block.BlockPredicates;
@@ -49,7 +50,11 @@ public class ItemInfusedCrystalPickaxe extends ItemCrystalPickaxe implements Equ
 
     private static final UUID MODIFIER_ID = UUID.fromString("ecf80c60-3da6-4952-90d0-5db5429ea44a");
     private static final CacheReference<DynamicAttributeModifier> MINING_SIZE_MODIFIER =
-            new CacheReference<>(() -> new DynamicAttributeModifier(MODIFIER_ID, PerkAttributeTypesAS.ATTR_TYPE_MINING_SIZE, ModifierType.ADDITION, 1F));
+            new CacheReference<>(() -> new DynamicAttributeModifier(MODIFIER_ID, () -> RegistryPerkAttributeTypes.ATTR_TYPE_MINING_SIZE.get(), ModifierType.ADDITION, 1F));
+
+    public ItemInfusedCrystalPickaxe(Properties properties) {
+        super(properties);
+    }
 
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {

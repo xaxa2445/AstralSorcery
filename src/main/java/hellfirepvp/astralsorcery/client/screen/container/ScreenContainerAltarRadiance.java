@@ -27,10 +27,10 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 
-import java.util.Random;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -41,7 +41,7 @@ import java.util.Random;
  */
 public class ScreenContainerAltarRadiance extends ScreenContainerAltar<ContainerAltarTrait> {
 
-    private static final Random rand = new Random();
+    private static final RandomSource rand = RandomSource.create();
 
     public ScreenContainerAltarRadiance(ContainerAltarTrait screenContainer, Inventory inv, Component name) {
         super(screenContainer, inv, name, 255, 202);

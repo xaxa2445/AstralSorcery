@@ -17,6 +17,7 @@ import hellfirepvp.astralsorcery.common.crafting.helper.CustomRecipeSerializer;
 import hellfirepvp.astralsorcery.common.crafting.recipe.BlockTransmutation;
 import hellfirepvp.astralsorcery.common.lib.RecipeSerializersAS;
 import hellfirepvp.astralsorcery.common.lib.RegistriesAS;
+import hellfirepvp.astralsorcery.common.registry.RegistryConstellations;
 import hellfirepvp.astralsorcery.common.util.block.BlockMatchInformation;
 import hellfirepvp.astralsorcery.common.util.block.BlockStateHelper;
 import hellfirepvp.astralsorcery.common.util.data.ByteBufUtils;
@@ -26,6 +27,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraftforge.registries.RegistryManager;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -67,7 +69,9 @@ public class BlockTransmutationSerializer extends CustomRecipeSerializer<BlockTr
         IWeakConstellation matchConstellation = null;
         if (json.has("constellation")) {
             ResourceLocation cstKey = new ResourceLocation(GsonHelper.getAsString(json, "constellation"));
-            IConstellation cst = RegistriesAS.REGISTRY_CONSTELLATIONS.getValue(cstKey);
+            IConstellation cst = RegistryManager.ACTIVE
+                    .getRegistry(RegistryConstellations.KEY_CONSTELLATIONS)
+                    .getValue(cstKey);
             if (cst == null) {
                 throw new JsonSyntaxException(String.format("Unknown constellation %s!", cstKey.toString()));
             }

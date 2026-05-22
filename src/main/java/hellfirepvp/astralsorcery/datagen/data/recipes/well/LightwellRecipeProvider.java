@@ -11,8 +11,8 @@ package hellfirepvp.astralsorcery.datagen.data.recipes.well;
 import hellfirepvp.astralsorcery.AstralSorcery;
 import hellfirepvp.astralsorcery.common.crafting.builder.WellRecipeBuilder;
 import hellfirepvp.astralsorcery.common.lib.ColorsAS;
-import hellfirepvp.astralsorcery.common.lib.FluidsAS;
 import hellfirepvp.astralsorcery.common.lib.ItemsAS;
+import hellfirepvp.astralsorcery.common.registry.RegistryFluids;
 import net.minecraft.data.recipes.FinishedRecipe; // IFinishedRecipe -> FinishedRecipe
 import net.minecraft.world.level.material.Fluids; // Cambio de paquete para Fluidos
 import net.minecraft.world.item.Items; // Cambio de paquete para Items
@@ -31,48 +31,48 @@ public class LightwellRecipeProvider {
 
     public static void registerLightwellRecipes(Consumer<FinishedRecipe> registrar) {
         WellRecipeBuilder.builder(AstralSorcery.key("starlight_aquamarine"))
-                .setItemInput(ItemsAS.AQUAMARINE)
-                .setLiquidOutput(FluidsAS.LIQUID_STARLIGHT_SOURCE.get())
+                .setItemInput(ItemsAS.AQUAMARINE.get())
+                .setLiquidOutput(RegistryFluids.LIQUID_STARLIGHT_SOURCE.get())
                 .color(new Color(0x00A7FF))
                 .productionMultiplier(0.45F)
                 .shatterMultiplier(9F)
                 .build(registrar);
 
         WellRecipeBuilder.builder(AstralSorcery.key("starlight_resonating_gem"))
-                .setItemInput(ItemsAS.RESONATING_GEM)
-                .setLiquidOutput(FluidsAS.LIQUID_STARLIGHT_SOURCE.get())
+                .setItemInput(ItemsAS.RESONATING_GEM.get())
+                .setLiquidOutput(RegistryFluids.LIQUID_STARLIGHT_SOURCE.get())
                 .color(new Color(0x00A7FF))
                 .productionMultiplier(0.65F)
                 .shatterMultiplier(15F)
                 .build(registrar);
 
         WellRecipeBuilder.builder(AstralSorcery.key("starlight_rock_crystal"))
-                .setItemInput(ItemsAS.ROCK_CRYSTAL)
-                .setLiquidOutput(FluidsAS.LIQUID_STARLIGHT_SOURCE.get())
+                .setItemInput(ItemsAS.ROCK_CRYSTAL.get())
+                .setLiquidOutput(RegistryFluids.LIQUID_STARLIGHT_SOURCE.get())
                 .color(ColorsAS.ROCK_CRYSTAL)
                 .productionMultiplier(0.12F)
                 .shatterMultiplier(3.5F)
                 .build(registrar);
 
         WellRecipeBuilder.builder(AstralSorcery.key("starlight_attuned_rock_crystal"))
-                .setItemInput(ItemsAS.ATTUNED_ROCK_CRYSTAL)
-                .setLiquidOutput(FluidsAS.LIQUID_STARLIGHT_SOURCE.get())
+                .setItemInput(ItemsAS.ATTUNED_ROCK_CRYSTAL.get())
+                .setLiquidOutput(RegistryFluids.LIQUID_STARLIGHT_SOURCE.get())
                 .color(ColorsAS.ROCK_CRYSTAL)
                 .productionMultiplier(0.14F)
                 .shatterMultiplier(5F)
                 .build(registrar);
 
         WellRecipeBuilder.builder(AstralSorcery.key("starlight_celestial_crystal"))
-                .setItemInput(ItemsAS.CELESTIAL_CRYSTAL)
-                .setLiquidOutput(FluidsAS.LIQUID_STARLIGHT_SOURCE.get())
+                .setItemInput(ItemsAS.CELESTIAL_CRYSTAL.get())
+                .setLiquidOutput(RegistryFluids.LIQUID_STARLIGHT_SOURCE.get())
                 .color(ColorsAS.CELESTIAL_CRYSTAL)
                 .productionMultiplier(0.18F)
                 .shatterMultiplier(4F)
                 .build(registrar);
 
         WellRecipeBuilder.builder(AstralSorcery.key("starlight_attuned_celestial_crystal"))
-                .setItemInput(ItemsAS.ATTUNED_CELESTIAL_CRYSTAL)
-                .setLiquidOutput(FluidsAS.LIQUID_STARLIGHT_SOURCE.get())
+                .setItemInput(ItemsAS.ATTUNED_CELESTIAL_CRYSTAL.get())
+                .setLiquidOutput(RegistryFluids.LIQUID_STARLIGHT_SOURCE.get())
                 .color(ColorsAS.CELESTIAL_CRYSTAL)
                 .productionMultiplier(0.2F)
                 .shatterMultiplier(8F)

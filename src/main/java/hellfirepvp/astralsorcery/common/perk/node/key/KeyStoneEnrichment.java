@@ -17,6 +17,7 @@ import hellfirepvp.astralsorcery.common.lib.PerkAttributeTypesAS;
 import hellfirepvp.astralsorcery.common.perk.PerkAttributeHelper;
 import hellfirepvp.astralsorcery.common.perk.node.KeyPerk;
 import hellfirepvp.astralsorcery.common.perk.tick.PlayerTickPerk;
+import hellfirepvp.astralsorcery.common.registry.RegistryPerkAttributeTypes;
 import hellfirepvp.astralsorcery.common.util.data.Vector3;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
@@ -54,12 +55,12 @@ public class KeyStoneEnrichment extends KeyPerk implements PlayerTickPerk {
             PlayerProgress prog = ResearchHelper.getProgress(player, side);
             float modChance = (float) CONFIG.chanceToEnrich.get();
             modChance /= PerkAttributeHelper.getOrCreateMap(player, side)
-                    .getModifier(player, prog, PerkAttributeTypesAS.ATTR_TYPE_INC_PERK_EFFECT);
+                    .getModifier(player, prog, RegistryPerkAttributeTypes.ATTR_TYPE_INC_PERK_EFFECT.get());
             if (rand.nextInt(Math.round(Math.max(modChance, 1))) == 0 &&
                     AlignmentChargeHandler.INSTANCE.drainCharge(player, LogicalSide.SERVER, CONFIG.chargeCost.get(), true)) {
                 float radius = (float) CONFIG.enrichmentRadius.get();
                 radius *= PerkAttributeHelper.getOrCreateMap(player, side)
-                        .getModifier(player, prog, PerkAttributeTypesAS.ATTR_TYPE_INC_PERK_EFFECT);
+                        .getModifier(player, prog, RegistryPerkAttributeTypes.ATTR_TYPE_INC_PERK_EFFECT.get());
 
                 Vector3 vec = Vector3.atEntityCenter(player).add(
                         (rand.nextFloat() * radius * 2) - radius,

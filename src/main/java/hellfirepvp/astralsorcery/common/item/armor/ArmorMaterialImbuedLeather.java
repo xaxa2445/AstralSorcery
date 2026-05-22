@@ -60,7 +60,7 @@ public class ArmorMaterialImbuedLeather implements ArmorMaterial {
 
     @Override
     public Ingredient getRepairIngredient() {
-        return Ingredient.of(ItemsAS.STARDUST);
+        return Ingredient.of(ItemsAS.STARDUST.get());
     }
 
     @Override

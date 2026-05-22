@@ -25,6 +25,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.api.distmarker.Dist;
@@ -50,7 +51,7 @@ import java.util.*;
  */
 public class AbstractPerk implements ModifierSource {
 
-    protected static final Random rand = new Random();
+    protected static final RandomSource rand = RandomSource.create();
 
     public static final PerkCategory CATEGORY_BASE = new PerkCategory("base", ChatFormatting.WHITE);
     public static final PerkCategory CATEGORY_ROOT = new PerkCategory("root", ChatFormatting.WHITE);

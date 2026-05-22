@@ -78,8 +78,8 @@ import java.util.List;
  */
 public class ItemResonator extends Item implements OverrideInteractItem {
 
-    public ItemResonator() {
-        super(new Properties().stacksTo(1));
+    public ItemResonator(Item.Properties properties) {
+        super(properties);
     }
 
     @Override

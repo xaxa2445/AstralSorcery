@@ -62,7 +62,7 @@ public class KeySpawnLights extends KeyPerk implements PlayerTickPerk {
                     if (MiscUtils.executeWithChunk(player.level(), pos, () -> {
                         if (TileIlluminator.ILLUMINATOR_CHECK.test(player.level(), pos, player.level().getBlockState(pos)) &&
                                 AlignmentChargeHandler.INSTANCE.drainCharge(player, LogicalSide.SERVER, CONFIG.chargeCost.get(), true)) {
-                            if (player.level().setBlockAndUpdate(pos, BlocksAS.FLARE_LIGHT.defaultBlockState())) {
+                            if (player.level().setBlockAndUpdate(pos, BlocksAS.FLARE_LIGHT.get().defaultBlockState())) {
                                 AlignmentChargeHandler.INSTANCE.drainCharge(player, LogicalSide.SERVER, CONFIG.chargeCost.get(), false);
                                 return true;
                             }

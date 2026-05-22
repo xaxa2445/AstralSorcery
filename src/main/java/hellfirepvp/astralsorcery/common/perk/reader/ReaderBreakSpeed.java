@@ -32,8 +32,9 @@ import org.apache.commons.lang3.tuple.Pair;
  */
 public class ReaderBreakSpeed extends ReaderFlatAttribute {
 
-    public ReaderBreakSpeed(PerkAttributeType type) {
-        super(type, 1);
+    public ReaderBreakSpeed(String name, java.util.function.Supplier<PerkAttributeType> type) {
+        // Pasamos el nombre, el supplier y el valor base (1.0 suele ser el estándar para velocidad)
+        super(name, type, 1.0);
     }
 
     @Override

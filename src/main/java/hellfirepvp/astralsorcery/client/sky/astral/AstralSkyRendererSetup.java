@@ -13,9 +13,7 @@ import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.util.Mth; // Reemplaza a Math
-import java.util.Random;
-
-import java.util.Random;
+import net.minecraft.util.RandomSource;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -26,7 +24,7 @@ import java.util.Random;
  */
 class AstralSkyRendererSetup {
 
-    private static final Random RAND = new Random();
+    private static final RandomSource RAND = RandomSource.create();
 
     static void generateSky(BufferBuilder skyBuffer) {
         prepareSky(skyBuffer, 16F, false);

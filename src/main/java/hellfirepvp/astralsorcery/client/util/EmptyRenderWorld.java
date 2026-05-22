@@ -23,6 +23,7 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
 import java.util.function.Supplier;
@@ -62,8 +63,7 @@ public class EmptyRenderWorld implements BlockAndTintGetter {
     }
 
     @Override
-    public int getBrightness(LightLayer lightLayer, BlockPos blockPos) {
-        // Usamos el manager de ObserverLib para obtener la luz, igual que en la 1.16
+    public int getBrightness(@NotNull LightLayer lightLayer, @NotNull BlockPos blockPos) {
         return this.lightManager.getLayerListener(lightLayer).getLightValue(blockPos);
     }
 

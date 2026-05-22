@@ -13,12 +13,9 @@ import hellfirepvp.astralsorcery.common.item.base.TypeEnchantableItem;
 import hellfirepvp.astralsorcery.common.lib.CrystalPropertiesAS;
 import net.minecraft.core.NonNullList;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.*;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentCategory;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.PickaxeItem;
-import net.minecraft.world.item.Tiers;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
@@ -30,9 +27,9 @@ import net.minecraft.world.level.block.state.BlockState;
  */
 public class ItemCrystalPickaxe extends ItemCrystalTierItem implements TypeEnchantableItem {
 
-    public ItemCrystalPickaxe() {
+    public ItemCrystalPickaxe(Item.Properties properties) {
         // El padre ItemCrystalTierItem solo acepta Properties
-        super(new Properties());
+        super(properties);
     }
 
     @Override

@@ -32,7 +32,7 @@ public class ContainerTomeProvider extends CustomContainerProvider<ContainerTome
     private final int slotTome;
 
     public ContainerTomeProvider(ItemStack stackTome, int slotTome) {
-        super(ContainerTypesAS.TOME);
+        super(ContainerTypesAS.TOME());
         this.stackTome = stackTome;
         this.slotTome = slotTome;
     }

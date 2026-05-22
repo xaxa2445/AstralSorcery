@@ -54,7 +54,7 @@ public class InfusedWoodRecipe extends LiquidStarlightRecipe {
     @Override
     @OnlyIn(Dist.CLIENT)
     public List<Ingredient> getOutputForRender() {
-        return Collections.singletonList(Ingredient.of(BlocksAS.INFUSED_WOOD));
+        return Collections.singletonList(Ingredient.of(BlocksAS.INFUSED_WOOD.get()));
     }
 
     @Override
@@ -62,7 +62,6 @@ public class InfusedWoodRecipe extends LiquidStarlightRecipe {
         if (!CraftingConfig.CONFIG.liquidStarlightDropInfusedWood.get()) {
             return false;
         }
-        // item.getItem().isIn(...) es la forma correcta en 1.20.1
         return item.is(ItemTags.LOGS);
     }
 
@@ -77,7 +76,7 @@ public class InfusedWoodRecipe extends LiquidStarlightRecipe {
             // Verificamos si el item en el bloque sigue siendo un log
             if (consumeItemEntityInBlock(world, at, 1, (ItemStack stack) -> !stack.isEmpty() && stack.is(ItemTags.LOGS)) != null) {
                 // getPosX() -> getX(), etc.
-                ItemUtils.dropItemNaturally(world, trigger.getX(), trigger.getY(), trigger.getZ(), new ItemStack(BlocksAS.INFUSED_WOOD));
+                ItemUtils.dropItemNaturally(world, trigger.getX(), trigger.getY(), trigger.getZ(), new ItemStack(BlocksAS.INFUSED_WOOD.get()));
             }
         }
     }

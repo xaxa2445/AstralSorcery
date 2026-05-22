@@ -58,7 +58,7 @@ public class FountainEffectVortex extends FountainEffect<VortexContext> {
     @Nonnull
     @Override
     public BlockFountainPrime getAssociatedPrime() {
-        return BlocksAS.FOUNTAIN_PRIME_VORTEX;
+        return BlocksAS.FOUNTAIN_PRIME_VORTEX.get();
     }
 
     @Nonnull

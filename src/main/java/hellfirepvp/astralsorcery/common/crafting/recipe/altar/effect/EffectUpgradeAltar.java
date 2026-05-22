@@ -46,7 +46,7 @@ public class EffectUpgradeAltar extends AltarRecipeEffect {
             if (random.nextInt(8) == 0) {
                 // addBlockDestroyEffects -> destroy
                 // Usamos el bloque de mármol rúnico para las partículas visuales
-                engine.destroy(altar.getBlockPos(), BlocksAS.MARBLE_RUNED.defaultBlockState());
+                engine.destroy(altar.getBlockPos(), BlocksAS.MARBLE_RUNED.get().defaultBlockState());
             }
         }
     }

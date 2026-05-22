@@ -11,6 +11,7 @@ package hellfirepvp.astralsorcery.common.block.blackmarble;
 import hellfirepvp.astralsorcery.common.block.base.template.BlockBlackMarbleTemplate;
 import hellfirepvp.astralsorcery.common.util.VoxelUtils;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.block.SimpleWaterloggedBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -46,7 +47,7 @@ import java.util.Locale;
  * Created by HellFirePvP
  * Date: 20.07.2019 / 19:49
  */
-public class BlockBlackMarblePillar extends BlockBlackMarbleTemplate {
+public class BlockBlackMarblePillar extends BlockBlackMarbleTemplate implements SimpleWaterloggedBlock {
 
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
     public static final EnumProperty<PillarType> PILLAR_TYPE = EnumProperty.create("pillartype", PillarType.class);
@@ -132,10 +133,8 @@ public class BlockBlackMarblePillar extends BlockBlackMarbleTemplate {
     }
 
     @Override
-    public FluidState getFluidState(BlockState state) {  // ✅ FIX 10
-        return state.getValue(WATERLOGGED) ?
-                Fluids.WATER.defaultFluidState().setValue(BlockStateProperties.WATERLOGGED, Boolean.FALSE) :
-                super.getFluidState(state);
+    public FluidState getFluidState(BlockState state) {
+        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
     }
 
     @Override

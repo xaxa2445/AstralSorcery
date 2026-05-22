@@ -42,9 +42,9 @@ import java.util.Set;
  */
 public class ItemCrystalAxe extends ItemCrystalTierItem implements TypeEnchantableItem {
 
-    public ItemCrystalAxe() {
+    public ItemCrystalAxe(Item.Properties properties) {
         // Solo pasamos las propiedades, ya que el padre no acepta más argumentos
-        super(new Item.Properties());
+        super(properties);
     }
 
     @Override

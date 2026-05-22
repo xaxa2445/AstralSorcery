@@ -11,6 +11,7 @@ package hellfirepvp.astralsorcery.common.crystal;
 import hellfirepvp.astralsorcery.common.constellation.IConstellation;
 import hellfirepvp.astralsorcery.common.crystal.property.PropertyConstellation;
 import hellfirepvp.astralsorcery.common.lib.RegistriesAS;
+import hellfirepvp.astralsorcery.common.registry.RegistryCrystalProperties;
 
 import javax.annotation.Nullable;
 
@@ -29,11 +30,14 @@ public class CrystalPropertyRegistry {
 
     @Nullable
     public CrystalProperty getConstellationProperty(IConstellation cst) {
-        return RegistriesAS.REGISTRY_CRYSTAL_PROPERTIES.getValues()
-                .stream()
-                .filter(prop -> prop instanceof PropertyConstellation &&
-                        ((PropertyConstellation) prop).getConstellation().equals(cst))
-                .findFirst().orElse(null);
+        return RegistryCrystalProperties.PROPERTIES_REGISTER.getEntries().stream()
+                .map(net.minecraftforge.registries.RegistryObject::get)
+                .filter(prop -> prop instanceof PropertyConstellation)
+                .map(prop -> (PropertyConstellation) prop)
+                .filter(prop -> prop.getConstellation() == cst)
+                .map(prop -> (CrystalProperty) prop)
+                .findFirst()
+                .orElse(null);
     }
 
 }

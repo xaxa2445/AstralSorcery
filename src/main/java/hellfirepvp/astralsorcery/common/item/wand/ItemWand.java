@@ -57,8 +57,8 @@ import java.util.Random;
  */
 public class ItemWand extends Item implements OverrideInteractItem {
 
-    public ItemWand() {
-        super(new Properties().stacksTo(1));
+    public ItemWand(Item.Properties properties) {
+        super(properties);
     }
 
     @Override

@@ -17,10 +17,12 @@ import hellfirepvp.astralsorcery.common.constellation.effect.ConstellationEffect
 import hellfirepvp.astralsorcery.common.constellation.effect.base.CEffectAbstractList;
 import hellfirepvp.astralsorcery.common.event.PlayerAffectionFlags;
 import hellfirepvp.astralsorcery.common.lib.ColorsAS;
-import hellfirepvp.astralsorcery.common.lib.ConstellationsAS;
+
 import hellfirepvp.astralsorcery.common.lib.EffectsAS;
 import hellfirepvp.astralsorcery.common.network.PacketChannel;
 import hellfirepvp.astralsorcery.common.network.play.server.PktPlayEffect;
+import hellfirepvp.astralsorcery.common.registry.RegistryConstellations;
+import hellfirepvp.astralsorcery.common.registry.RegistryEffects;
 import hellfirepvp.astralsorcery.common.tile.TileRitualPedestal;
 import hellfirepvp.astralsorcery.common.util.MiscUtils;
 import hellfirepvp.astralsorcery.common.util.block.BlockUtils;
@@ -62,7 +64,7 @@ public class CEffectAevitas extends CEffectAbstractList<CropHelper.GrowablePlant
     public static AevitasConfig CONFIG = new AevitasConfig();
 
     public CEffectAevitas(@Nonnull ILocatable origin) {
-        super(origin, ConstellationsAS.aevitas, CONFIG.maxAmount.get(), (world, pos, state) -> CropHelper.wrapPlant(world, pos) != null);
+        super(origin, RegistryConstellations.AEVITAS.get(), CONFIG.maxAmount.get(), (world, pos, state) -> CropHelper.wrapPlant(world, pos) != null);
     }
 
     @Override
@@ -134,7 +136,7 @@ public class CEffectAevitas extends CEffectAbstractList<CropHelper.GrowablePlant
         for (LivingEntity entity : entities) {
             if (entity.isAlive()) {
                 if (properties.isCorrupted()) {
-                    EntityUtils.applyPotionEffectAtHalf(entity, new MobEffectInstance(EffectsAS.EFFECT_BLEED, 120, amplifier * 2));
+                    EntityUtils.applyPotionEffectAtHalf(entity, new MobEffectInstance(RegistryEffects.EFFECT_BLEED.get(), 120, amplifier * 2));
                     EntityUtils.applyPotionEffectAtHalf(entity, new MobEffectInstance(MobEffects.WEAKNESS, 120, amplifier * 3));
                     EntityUtils.applyPotionEffectAtHalf(entity, new MobEffectInstance(MobEffects.HUNGER, 120, amplifier * 4));
                     EntityUtils.applyPotionEffectAtHalf(entity, new MobEffectInstance(MobEffects.DIG_SLOWDOWN, 120, amplifier * 2));

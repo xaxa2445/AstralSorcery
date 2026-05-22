@@ -1,0 +1,36 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "minecraft:block/stone",
+    "stone": "minecraft:block/stone",
+    "starmetal": "astralsorcery:block/ore_starmetal"
+  },
+  "elements": [
+    {
+      "name": "base_stone",
+      "from": [ 0, 0, 0 ],
+      "to": [ 16, 16, 16 ],
+      "faces": {
+        "down":  { "texture": "#stone", "cullface": "down" },
+        "up":    { "texture": "#stone", "cullface": "up" },
+        "north": { "texture": "#stone", "cullface": "north" },
+        "south": { "texture": "#stone", "cullface": "south" },
+        "west":  { "texture": "#stone", "cullface": "west" },
+        "east":  { "texture": "#stone", "cullface": "east" }
+      }
+    },
+    {
+      "name": "starmetal_overlay",
+      "from": [ -0.003, -0.003, -0.003 ],
+      "to": [ 16.003, 16.003, 16.003 ],
+      "faces": {
+        "down":  { "texture": "#starmetal", "cullface": "down" },
+        "up":    { "texture": "#starmetal", "cullface": "up" },
+        "north": { "texture": "#starmetal", "cullface": "north" },
+        "south": { "texture": "#starmetal", "cullface": "south" },
+        "west":  { "texture": "#starmetal", "cullface": "west" },
+        "east":  { "texture": "#starmetal", "cullface": "east" }
+      }
+    }
+  ]
+}

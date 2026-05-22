@@ -14,6 +14,7 @@ import hellfirepvp.astralsorcery.common.data.research.ResearchHelper;
 import hellfirepvp.astralsorcery.common.lib.PerkAttributeTypesAS;
 import hellfirepvp.astralsorcery.common.perk.PerkAttributeHelper;
 import hellfirepvp.astralsorcery.common.perk.node.KeyPerk;
+import hellfirepvp.astralsorcery.common.registry.RegistryPerkAttributeTypes;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -63,7 +64,7 @@ public class KeyNoArmor extends KeyPerk {
             }
             if (eq < 2) {
                 float multiplier = CONFIG.damageTakenMultiplier.get().floatValue();
-                float effMulti = PerkAttributeHelper.getOrCreateMap(player, side).getModifier(player, prog, PerkAttributeTypesAS.ATTR_TYPE_INC_PERK_EFFECT);
+                float effMulti = PerkAttributeHelper.getOrCreateMap(player, side).getModifier(player, prog, RegistryPerkAttributeTypes.ATTR_TYPE_INC_PERK_EFFECT.get());
                 event.setAmount(event.getAmount() * (multiplier * (1F / effMulti)));
             }
         }

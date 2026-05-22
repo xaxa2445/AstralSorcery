@@ -11,6 +11,7 @@ package hellfirepvp.astralsorcery.common.block.tile.altar;
 import hellfirepvp.astralsorcery.common.data.research.ResearchProgression;
 import hellfirepvp.astralsorcery.common.lib.BlocksAS;
 import hellfirepvp.astralsorcery.common.lib.StructureTypesAS;
+import hellfirepvp.astralsorcery.common.registry.RegistryStructureTypes;
 import hellfirepvp.astralsorcery.common.structure.types.StructureType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -33,23 +34,23 @@ public enum AltarType {
 
     DISCOVERY    (ResearchProgression.BASIC_CRAFT,
             100, 1,
-            () -> BlocksAS.ALTAR_DISCOVERY.asItem(),
-            () -> StructureTypesAS.EMPTY,
+            () -> BlocksAS.ALTAR_DISCOVERY.get().asItem(),
+            () -> RegistryStructureTypes.EMPTY.get(),
             6, 7, 8, 11, 12, 13, 16, 17, 18),
     ATTUNEMENT   (ResearchProgression.ATTUNEMENT,
             200, 2,
-            () -> BlocksAS.ALTAR_ATTUNEMENT.asItem(),
-            () -> StructureTypesAS.PTYPE_ALTAR_ATTUNEMENT,
+            () -> BlocksAS.ALTAR_ATTUNEMENT.get().asItem(),
+            () -> RegistryStructureTypes.PTYPE_ALTAR_ATTUNEMENT.get(),
             0, 4, 6, 7, 8, 11, 12, 13, 16, 17, 18, 20, 24),
     CONSTELLATION(ResearchProgression.CONSTELLATION,
             400, 2,
-            () -> BlocksAS.ALTAR_CONSTELLATION.asItem(),
-            () -> StructureTypesAS.PTYPE_ALTAR_CONSTELLATION,
+            () -> BlocksAS.ALTAR_CONSTELLATION.get().asItem(),
+            () -> RegistryStructureTypes.PTYPE_ALTAR_CONSTELLATION.get(),
             (slot) -> slot != 2 && slot != 10 && slot != 14 && slot != 22),
     RADIANCE     (ResearchProgression.RADIANCE,
             600, 3,
-            () -> BlocksAS.ALTAR_RADIANCE.asItem(),
-            () -> StructureTypesAS.PTYPE_ALTAR_TRAIT,
+            () -> BlocksAS.ALTAR_RADIANCE.get().asItem(),
+            () -> RegistryStructureTypes.PTYPE_ALTAR_TRAIT.get(),
             (slot) -> true);
 
     private final ResearchProgression associatedTier;

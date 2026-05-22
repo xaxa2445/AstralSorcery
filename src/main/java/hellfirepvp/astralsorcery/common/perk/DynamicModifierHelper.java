@@ -44,7 +44,7 @@ public class DynamicModifierHelper {
     public static final String KEY_MODIFIERS = "attribute_modifiers";
 
     public static void addModifier(ItemStack stack, UUID uuid, PerkAttributeType type, ModifierType mode, float value) {
-        addModifier(stack, new DynamicAttributeModifier(uuid, type, mode, value));
+        addModifier(stack, new DynamicAttributeModifier(uuid, () -> type, mode, value));
     }
 
     public static void addModifier(ItemStack stack, DynamicAttributeModifier modifier) {

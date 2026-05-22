@@ -11,6 +11,12 @@ package hellfirepvp.astralsorcery.common.registry;
 import hellfirepvp.astralsorcery.AstralSorcery;
 import hellfirepvp.astralsorcery.common.perk.PerkAttributeLimiter;
 import hellfirepvp.astralsorcery.common.perk.type.*;
+import net.minecraft.core.Registry;
+import net.minecraft.resources.ResourceKey;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.RegistryObject;
 
 import static hellfirepvp.astralsorcery.common.lib.PerkAttributeTypesAS.*;
 
@@ -23,55 +29,59 @@ import static hellfirepvp.astralsorcery.common.lib.PerkAttributeTypesAS.*;
  */
 public class RegistryPerkAttributeTypes {
 
-    private RegistryPerkAttributeTypes() {}
+    public static final ResourceKey<Registry<PerkAttributeType>> KEY_PERK_ATTRIBUTE_TYPES =
+            ResourceKey.createRegistryKey(AstralSorcery.key("perk_attribute_types"));
 
-    public static void init() {
-        ATTR_TYPE_INC_ALL_ELEMENTAL_RESIST = register(new AttributeTypeAllElementalResist());
-        ATTR_TYPE_ARMOR = register(new AttributeTypeArmor());
-        ATTR_TYPE_ARMOR_TOUGHNESS = register(new AttributeTypeArmorToughness());
-        ATTR_TYPE_PROJ_SPEED = register(new AttributeTypeArrowSpeed());
-        ATTR_TYPE_ATTACK_SPEED = register(new AttributeTypeAttackSpeed());
-        ATTR_TYPE_INC_HARVEST_SPEED = register(new AttributeTypeBreakSpeed());
-        ATTR_TYPE_INC_CRIT_CHANCE = register(new AttributeTypeCritChance());
-        ATTR_TYPE_INC_CRIT_MULTIPLIER = register(new AttributeTypeCritMultiplier());
-        ATTR_TYPE_INC_DODGE = register(new AttributeTypeDodge());
-        ATTR_TYPE_INC_ENCH_EFFECT = register(new AttributeTypeEnchantmentEffectiveness());
-        ATTR_TYPE_ATTACK_LIFE_LEECH = register(new AttributeTypeLifeLeech());
-        ATTR_TYPE_LIFE_RECOVERY = register(new AttributeTypeLifeRecovery());
-        ATTR_TYPE_HEALTH = register(new AttributeTypeMaxHealth());
-        ATTR_TYPE_REACH = register(new AttributeTypeMaxReach());
-        ATTR_TYPE_MELEE_DAMAGE = register(new AttributeTypeMeleeAttackDamage());
-        ATTR_TYPE_MOVESPEED = register(new AttributeTypeMovementSpeed());
-        ATTR_TYPE_INC_PERK_EFFECT = register(new AttributeTypePerkEffect());
-        ATTR_TYPE_POTION_DURATION = register(new AttributeTypePotionDuration());
-        ATTR_TYPE_PROJ_DAMAGE = register(new AttributeTypeProjectileAttackDamage());
-        ATTR_TYPE_SWIMSPEED = register(new AttributeTypeSwimSpeed());
-        ATTR_TYPE_INC_THORNS = register(new AttributeTypeThorns());
-        ATTR_TYPE_ALIGNMENT_CHARGE_MAXIMUM = register(new AttributeTypeChargeMaximum());
-        ATTR_TYPE_MINING_SIZE = register(new AttributeTypeMiningSize());
-        ATTR_TYPE_COOLDOWN_REDUCTION = register(new AttributeTypeCooldown());
-        ATTR_TYPE_LUCK = register(new AttributeTypeLuck());
+    // 2. Creamos el DeferredRegister maestro
+    public static final DeferredRegister<PerkAttributeType> REGISTER =
+            DeferredRegister.create(KEY_PERK_ATTRIBUTE_TYPES, AstralSorcery.MODID);
 
-        ATTR_TYPE_BLEED_DURATION = register(PerkAttributeType.makeDefault(KEY_ATTR_TYPE_BLEED_DURATION, false));
-        ATTR_TYPE_BLEED_CHANCE = register(PerkAttributeType.makeDefault(KEY_ATTR_TYPE_BLEED_CHANCE, false));
-        ATTR_TYPE_BLEED_STACKS = register(PerkAttributeType.makeDefault(KEY_ATTR_TYPE_BLEED_STACKS, false));
-        ATTR_TYPE_RAMPAGE_DURATION = register(PerkAttributeType.makeDefault(KEY_ATTR_TYPE_RAMPAGE_DURATION, false));
-        ATTR_TYPE_INC_THORNS_RANGED = register(PerkAttributeType.makeDefault(KEY_ATTR_TYPE_INC_THORNS_RANGED, false));
-        ATTR_TYPE_ARC_CHAINS = register(PerkAttributeType.makeDefault(KEY_ATTR_TYPE_ARC_CHAINS, false));
-        ATTR_TYPE_ALIGNMENT_CHARGE_REGENERATION = register(PerkAttributeType.makeDefault(KEY_ATTR_TYPE_ALIGNMENT_CHARGE_REGENERATION, true));
+    public static final RegistryObject<PerkAttributeType> ATTR_TYPE_INC_ALL_ELEMENTAL_RESIST = REGISTER.register("allres", AttributeTypeAllElementalResist::new);
+    public static final RegistryObject<PerkAttributeType> ATTR_TYPE_ARMOR = REGISTER.register("armor", AttributeTypeArmor::new);
+    public static final RegistryObject<PerkAttributeType> ATTR_TYPE_ARMOR_TOUGHNESS = REGISTER.register("armortoughness", AttributeTypeArmorToughness::new);
+    public static final RegistryObject<PerkAttributeType> ATTR_TYPE_PROJ_SPEED = REGISTER.register("projectilespeed", AttributeTypeArrowSpeed::new);
+    public static final RegistryObject<PerkAttributeType> ATTR_TYPE_ATTACK_SPEED = REGISTER.register("attackspeed", AttributeTypeAttackSpeed::new);
+    public static final RegistryObject<PerkAttributeType> ATTR_TYPE_INC_HARVEST_SPEED = REGISTER.register("harvestspeed", AttributeTypeBreakSpeed::new);
+    public static final RegistryObject<PerkAttributeType> ATTR_TYPE_INC_CRIT_CHANCE = REGISTER.register("critchance", AttributeTypeCritChance::new);
+    public static final RegistryObject<PerkAttributeType> ATTR_TYPE_INC_CRIT_MULTIPLIER = REGISTER.register("critmulti", AttributeTypeCritMultiplier::new);
+    public static final RegistryObject<PerkAttributeType> ATTR_TYPE_INC_DODGE = REGISTER.register("dodge", AttributeTypeDodge::new);
+    public static final RegistryObject<PerkAttributeType> ATTR_TYPE_INC_ENCH_EFFECT = REGISTER.register("dynenchantmenteffect", AttributeTypeEnchantmentEffectiveness::new);
+    public static final RegistryObject<PerkAttributeType> ATTR_TYPE_ATTACK_LIFE_LEECH = REGISTER.register("lifeleech", AttributeTypeLifeLeech::new);
+    public static final RegistryObject<PerkAttributeType> ATTR_TYPE_LIFE_RECOVERY = REGISTER.register("liferecovery", AttributeTypeLifeRecovery::new);
+    public static final RegistryObject<PerkAttributeType> ATTR_TYPE_HEALTH = REGISTER.register("maxhealth", AttributeTypeMaxHealth::new);
+    public static final RegistryObject<PerkAttributeType> ATTR_TYPE_REACH = REGISTER.register("reach", AttributeTypeMaxReach::new);
+    public static final RegistryObject<PerkAttributeType> ATTR_TYPE_MELEE_DAMAGE = REGISTER.register("meleeattackdamage", AttributeTypeMeleeAttackDamage::new);
+    public static final RegistryObject<PerkAttributeType> ATTR_TYPE_MOVESPEED = REGISTER.register("movespeed", AttributeTypeMovementSpeed::new);
+    public static final RegistryObject<PerkAttributeType> ATTR_TYPE_INC_PERK_EFFECT = REGISTER.register("perkeffect", AttributeTypePerkEffect::new);
+    public static final RegistryObject<PerkAttributeType> ATTR_TYPE_POTION_DURATION = REGISTER.register("potionduration", AttributeTypePotionDuration::new);
+    public static final RegistryObject<PerkAttributeType> ATTR_TYPE_PROJ_DAMAGE = REGISTER.register("projectileattackdamage", AttributeTypeProjectileAttackDamage::new);
+    public static final RegistryObject<PerkAttributeType> ATTR_TYPE_SWIMSPEED = REGISTER.register("swimspeed", AttributeTypeSwimSpeed::new);
+    public static final RegistryObject<PerkAttributeType> ATTR_TYPE_INC_THORNS = REGISTER.register("thorns", AttributeTypeThorns::new);
+    public static final RegistryObject<PerkAttributeType> ATTR_TYPE_ALIGNMENT_CHARGE_MAXIMUM = REGISTER.register("chargecap", AttributeTypeChargeMaximum::new);
+    public static final RegistryObject<PerkAttributeType> ATTR_TYPE_MINING_SIZE = REGISTER.register("miningsize", AttributeTypeMiningSize::new);
+    public static final RegistryObject<PerkAttributeType> ATTR_TYPE_COOLDOWN_REDUCTION = REGISTER.register("cooldown_reduction", AttributeTypeCooldown::new);
+    public static final RegistryObject<PerkAttributeType> ATTR_TYPE_LUCK = REGISTER.register("luck", AttributeTypeLuck::new);
 
-        ATTR_TYPE_INC_PERK_EXP = register(PerkAttributeType.makeDefault(KEY_ATTR_TYPE_INC_PERK_EXP, true));
+    // 4. Atributos por defecto (Mapeados usando las funciones nativas)
+    public static final RegistryObject<PerkAttributeType> ATTR_TYPE_BLEED_DURATION = REGISTER.register("bleedduration", () -> PerkAttributeType.makeDefault(AstralSorcery.key("bleedduration"), false));
+    public static final RegistryObject<PerkAttributeType> ATTR_TYPE_BLEED_CHANCE = REGISTER.register("bleedchance", () -> PerkAttributeType.makeDefault(AstralSorcery.key("bleedchance"), false));
+    public static final RegistryObject<PerkAttributeType> ATTR_TYPE_BLEED_STACKS = REGISTER.register("bleedamount", () -> PerkAttributeType.makeDefault(AstralSorcery.key("bleedamount"), false));
+    public static final RegistryObject<PerkAttributeType> ATTR_TYPE_RAMPAGE_DURATION = REGISTER.register("rampageduration", () -> PerkAttributeType.makeDefault(AstralSorcery.key("rampageduration"), false));
+    public static final RegistryObject<PerkAttributeType> ATTR_TYPE_INC_THORNS_RANGED = REGISTER.register("rangedthorns", () -> PerkAttributeType.makeDefault(AstralSorcery.key("rangedthorns"), false));
+    public static final RegistryObject<PerkAttributeType> ATTR_TYPE_ARC_CHAINS = REGISTER.register("archops", () -> PerkAttributeType.makeDefault(AstralSorcery.key("archops"), false));
+    public static final RegistryObject<PerkAttributeType> ATTR_TYPE_ALIGNMENT_CHARGE_REGENERATION = REGISTER.register("chargeregeneration", () -> PerkAttributeType.makeDefault(AstralSorcery.key("chargeregeneration"), true));
+    public static final RegistryObject<PerkAttributeType> ATTR_TYPE_INC_PERK_EXP = REGISTER.register("expgain", () -> PerkAttributeType.makeDefault(AstralSorcery.key("expgain"), true));
 
-        PerkAttributeLimiter.limit(ATTR_TYPE_INC_DODGE, () -> 0.0, () -> 0.75);
-        PerkAttributeLimiter.limit(ATTR_TYPE_INC_ALL_ELEMENTAL_RESIST, () -> 0.0, () -> 0.6);
-        PerkAttributeLimiter.limit(ATTR_TYPE_ATTACK_LIFE_LEECH, () -> 0.0, () -> 0.2);
-        PerkAttributeLimiter.limit(ATTR_TYPE_COOLDOWN_REDUCTION, () -> 0.0, () -> 0.8);
+    public static void onCommonSetup(final FMLCommonSetupEvent event) {
+        event.enqueueWork(() -> {
+            PerkAttributeLimiter.limit(ATTR_TYPE_INC_DODGE.get(), () -> 0.0, () -> 0.75);
+            PerkAttributeLimiter.limit(ATTR_TYPE_INC_ALL_ELEMENTAL_RESIST.get(), () -> 0.0, () -> 0.6);
+            PerkAttributeLimiter.limit(ATTR_TYPE_ATTACK_LIFE_LEECH.get(), () -> 0.0, () -> 0.2);
+            PerkAttributeLimiter.limit(ATTR_TYPE_COOLDOWN_REDUCTION.get(), () -> 0.0, () -> 0.8);
+        });
     }
 
-    private static <T extends PerkAttributeType> T register(T type) {
-        // Al igual que con los Conversores y Modificadores, usamos el RegistryPrimer
-        // Asegúrate de que PerkAttributeType tenga el método getID() o getRegistryName()
-        AstralSorcery.getProxy().getRegistryPrimer().register(PerkAttributeType.class, type, type.getID());
-        return type;
+    public static void register(IEventBus modEventBus) {
+        REGISTER.register(modEventBus);
     }
 }

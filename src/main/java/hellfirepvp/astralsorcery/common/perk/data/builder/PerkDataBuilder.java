@@ -22,6 +22,7 @@ import net.minecraft.resources.ResourceLocation;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -52,27 +53,27 @@ public class PerkDataBuilder<T extends AbstractPerk> {
         return this;
     }
 
-    public PerkDataBuilder<T> addModifier(float modifier, ModifierType mode, PerkAttributeType type) {
+    public PerkDataBuilder<T> addModifier(float modifier, ModifierType mode, Supplier<PerkAttributeType> type) {
         if (!(this.perk instanceof AttributeModifierPerk)) {
             throw new IllegalArgumentException("Cannot add modifiers to non-modifier perks!");
         }
-        ((AttributeModifierPerk) this.perk).addModifier(modifier, mode, type);
+        ((AttributeModifierPerk) this.perk).addModifier(modifier, mode, type.get());
         return this;
     }
 
-    public PerkDataBuilder<T> addModifier(PerkAttributeModifier modifier) {
+    public PerkDataBuilder<T> addModifier(Supplier<PerkAttributeModifier> modifier) {
         if (!(this.perk instanceof AttributeModifierPerk)) {
             throw new IllegalArgumentException("Cannot add modifiers to non-modifier perks!");
         }
-        ((AttributeModifierPerk) this.perk).addModifier(modifier);
+        ((AttributeModifierPerk) this.perk).addModifier(modifier.get());
         return this;
     }
 
-    public PerkDataBuilder<T> addConverter(PerkConverter converter) {
+    public PerkDataBuilder<T> addConverter(Supplier<PerkConverter> converter) {
         if (!(this.perk instanceof AttributeConverterPerk)) {
             throw new IllegalArgumentException("Cannot add converter to non-converter perks!");
         }
-        ((AttributeConverterPerk) this.perk).addConverter(converter);
+        ((AttributeConverterPerk) this.perk).addConverter(converter.get());
         return this;
     }
 

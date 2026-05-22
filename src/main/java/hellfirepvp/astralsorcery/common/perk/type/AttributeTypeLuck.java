@@ -8,6 +8,7 @@
 
 package hellfirepvp.astralsorcery.common.perk.type;
 
+import hellfirepvp.astralsorcery.AstralSorcery;
 import hellfirepvp.astralsorcery.common.lib.PerkAttributeTypesAS;
 import hellfirepvp.astralsorcery.common.perk.type.vanilla.VanillaAttributeType;
 import net.minecraft.world.entity.ai.attributes.Attribute;  // 1.20.1
@@ -30,7 +31,7 @@ public class AttributeTypeLuck extends VanillaAttributeType {
     private static final UUID LUCK_STACK_MULTIPLY_ID = UUID.fromString("2de42c15-06be-453d-a2ea-f241ddce3645");
 
     public AttributeTypeLuck() {
-        super(PerkAttributeTypesAS.KEY_ATTR_TYPE_LUCK);
+        super(AstralSorcery.key("luck"));
     }
 
     @Override

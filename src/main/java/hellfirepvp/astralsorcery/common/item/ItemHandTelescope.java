@@ -26,9 +26,8 @@ import net.minecraft.world.level.Level;
  */
 public class ItemHandTelescope extends Item {
 
-    public ItemHandTelescope() {
-        super(new Properties()
-                .stacksTo(1)); // maxStackSize -> stacksTo
+    public ItemHandTelescope(Item.Properties properties) {
+        super(properties);
     }
 
     @Override

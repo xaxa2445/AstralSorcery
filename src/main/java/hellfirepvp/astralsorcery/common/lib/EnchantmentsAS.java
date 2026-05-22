@@ -9,7 +9,12 @@
 package hellfirepvp.astralsorcery.common.lib;
 
 
+import hellfirepvp.astralsorcery.AstralSorcery;
+import hellfirepvp.astralsorcery.common.enchantment.EnchantmentNightVision;
+import hellfirepvp.astralsorcery.common.enchantment.EnchantmentScorchingHeat;
 import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.ForgeRegistries;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -20,9 +25,11 @@ import net.minecraft.world.item.enchantment.Enchantment;
  */
 public class EnchantmentsAS {
 
-    private EnchantmentsAS() {}
+    public static final DeferredRegister<Enchantment> ENCHANTMENTS =
+            DeferredRegister.create(ForgeRegistries.ENCHANTMENTS, AstralSorcery.MODID);
 
-    public static Enchantment NIGHT_VISION;
-    public static Enchantment SCORCHING_HEAT;
+    // Las variables donde guardas los encantamientos
+    public static EnchantmentNightVision NIGHT_VISION;
+    public static EnchantmentScorchingHeat SCORCHING_HEAT;
 
 }

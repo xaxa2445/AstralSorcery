@@ -34,7 +34,6 @@ public class RenderObservatory extends CustomTileEntityRenderer<TileObservatory>
 
     public RenderObservatory(BlockEntityRendererProvider.Context context) {
         super(context);
-        // Horneamos la capa del observatorio (asegúrate de definir OBSERVATORY_LAYER en el modelo)
         this.modelObservatory = new ModelObservatory(context.bakeLayer(ModelObservatory.OBSERVATORY_LAYER));
     }
 

@@ -16,6 +16,7 @@ import hellfirepvp.astralsorcery.common.perk.modifier.PerkAttributeModifier;
 import hellfirepvp.astralsorcery.common.perk.source.ModifierSource;
 import hellfirepvp.astralsorcery.common.perk.type.ModifierType;
 import hellfirepvp.astralsorcery.common.perk.type.PerkAttributeType;
+import hellfirepvp.astralsorcery.common.registry.RegistryPerkAttributeTypes;
 import hellfirepvp.astralsorcery.common.util.ReadWriteLockable;
 import hellfirepvp.astralsorcery.common.util.log.LogCategory;
 import net.minecraft.world.entity.player.Player;
@@ -205,8 +206,8 @@ public class PerkAttributeMap implements ReadWriteLockable {
 
     public float getModifier(Player player, PlayerProgress progress, PerkAttributeType type, Collection<ModifierType> applicableModes) {
         float perkEffectModifier;
-        if (!type.equals(PerkAttributeTypesAS.ATTR_TYPE_INC_PERK_EFFECT)) {
-            perkEffectModifier = getModifier(player, progress, PerkAttributeTypesAS.ATTR_TYPE_INC_PERK_EFFECT);
+        if (!type.equals(RegistryPerkAttributeTypes.ATTR_TYPE_INC_PERK_EFFECT.get())) {
+            perkEffectModifier = getModifier(player, progress, RegistryPerkAttributeTypes.ATTR_TYPE_INC_PERK_EFFECT.get());
         } else {
             perkEffectModifier = 1F;
         }
@@ -235,8 +236,8 @@ public class PerkAttributeMap implements ReadWriteLockable {
 
     public float modifyValue(Player player, PlayerProgress progress, PerkAttributeType type, float value) {
         float perkEffectModifier;
-        if (!type.equals(PerkAttributeTypesAS.ATTR_TYPE_INC_PERK_EFFECT)) {
-            perkEffectModifier = modifyValue(player, progress, PerkAttributeTypesAS.ATTR_TYPE_INC_PERK_EFFECT, 1F);
+        if (!type.equals(RegistryPerkAttributeTypes.ATTR_TYPE_INC_PERK_EFFECT.get())) {
+            perkEffectModifier = modifyValue(player, progress, RegistryPerkAttributeTypes.ATTR_TYPE_INC_PERK_EFFECT.get(), 1F);
         } else {
             perkEffectModifier = 1F;
         }

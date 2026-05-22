@@ -9,11 +9,13 @@
 package hellfirepvp.astralsorcery.common.network.login.server;
 
 import com.google.gson.JsonObject;
+import hellfirepvp.astralsorcery.AstralSorcery;
 import hellfirepvp.astralsorcery.common.network.base.ASLoginPacket;
 import hellfirepvp.astralsorcery.common.perk.PerkLevelManager;
 import hellfirepvp.astralsorcery.common.perk.PerkTree;
 import hellfirepvp.astralsorcery.common.perk.data.PerkTreeData;
 import hellfirepvp.astralsorcery.common.perk.data.PerkTreeLoader;
+import hellfirepvp.astralsorcery.common.perk.data.PreparedPerkTreeData;
 import hellfirepvp.astralsorcery.common.util.data.ByteBufUtils;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
@@ -75,12 +77,23 @@ public class PktLoginSyncPerkInformation extends ASLoginPacket<PktLoginSyncPerkI
             @Override
             @OnlyIn(Dist.CLIENT)
             public void handleClient(PktLoginSyncPerkInformation packet, NetworkEvent.Context context) {
-                context.enqueueWork(() -> {
-                    PerkTreeData treeData = PerkTreeLoader.loadPerkTree(packet.rawPerkTreeData);
-                    PerkTree.PERK_TREE.receivePerkTree(treeData.prepare());
-                    PerkLevelManager.receiveLevelCap(packet.maxLevel);
-                    acknowledge(context);
-                });
+
+                acknowledge(context);
+
+                new Thread(() -> {
+                    try {
+                        PerkTreeData treeData = PerkTreeLoader.loadPerkTree(packet.rawPerkTreeData);
+                        PreparedPerkTreeData preparedData = treeData.prepare();
+
+                        context.enqueueWork(() -> {
+                            PerkTree.PERK_TREE.receivePerkTree(preparedData);
+                            PerkLevelManager.receiveLevelCap(packet.maxLevel);
+                        });
+
+                    } catch (Exception e) {
+                        AstralSorcery.log.error("Error crítico procesando los perks en el login", e);
+                    }
+                }, "AS-Login-Perk-Sync").start();
             }
 
             @Override

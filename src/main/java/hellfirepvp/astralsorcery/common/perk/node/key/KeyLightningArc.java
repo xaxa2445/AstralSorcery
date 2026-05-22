@@ -23,6 +23,7 @@ import hellfirepvp.astralsorcery.common.network.PacketChannel;
 import hellfirepvp.astralsorcery.common.network.play.server.PktPlayEffect;
 import hellfirepvp.astralsorcery.common.perk.PerkAttributeHelper;
 import hellfirepvp.astralsorcery.common.perk.node.KeyPerk;
+import hellfirepvp.astralsorcery.common.registry.RegistryPerkAttributeTypes;
 import hellfirepvp.astralsorcery.common.util.ASDamageTypes;
 import hellfirepvp.astralsorcery.common.util.DamageUtil;
 import hellfirepvp.astralsorcery.common.util.MiscUtils;
@@ -87,7 +88,7 @@ public class KeyLightningArc extends KeyPerk {
             PlayerProgress prog = ResearchHelper.getProgress(player, side);
             if (side.isServer() && prog.getPerkData().hasPerkEffect(this) && prog.doPerkAbilities()) {
                 float chance = PerkAttributeHelper.getOrCreateMap(player, side)
-                        .modifyValue(player, prog, PerkAttributeTypesAS.ATTR_TYPE_INC_PERK_EFFECT, CONFIG.arcChance.get().floatValue());
+                        .modifyValue(player, prog, RegistryPerkAttributeTypes.ATTR_TYPE_INC_PERK_EFFECT.get(), CONFIG.arcChance.get().floatValue());
                 if (rand.nextFloat() < chance && AlignmentChargeHandler.INSTANCE.drainCharge(player, side, CONFIG.chargeCost.get(), false)) {
                     float dmg = event.getAmount();
                     dmg *= CONFIG.arcPercent.get();
@@ -163,7 +164,7 @@ public class KeyLightningArc extends KeyPerk {
             }
 
             int chainTimes = Math.round(PerkAttributeHelper.getOrCreateMap(player, LogicalSide.SERVER)
-                    .modifyValue(player, ResearchHelper.getProgress(player, LogicalSide.SERVER), PerkAttributeTypesAS.ATTR_TYPE_ARC_CHAINS, arcChains));
+                    .modifyValue(player, ResearchHelper.getProgress(player, LogicalSide.SERVER), RegistryPerkAttributeTypes.ATTR_TYPE_ARC_CHAINS.get(), arcChains));
             List<LivingEntity> visitedEntities = Lists.newArrayList();
             Entity start = world.getEntity(entityStartId);
 

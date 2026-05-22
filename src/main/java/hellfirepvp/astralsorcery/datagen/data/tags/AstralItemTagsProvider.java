@@ -42,30 +42,30 @@ public class AstralItemTagsProvider extends ItemTagsProvider {
     @Override
     protected void addTags(HolderLookup.Provider provider) {
         this.tag(ItemTags.LECTERN_BOOKS)
-                .add(ItemsAS.TOME);
+                .add(ItemsAS.TOME.get());
 
         this.tag(CURIOS_NECKLACE)
-                .add(ItemsAS.ENCHANTMENT_AMULET);
+                .add(ItemsAS.ENCHANTMENT_AMULET.get());
 
         this.tag(FORGE_GEM_AQUAMARINE)
-                .add(ItemsAS.AQUAMARINE);
+                .add(ItemsAS.AQUAMARINE.get());
 
         this.tag(COLORED_LENS)
-                .add(ItemsAS.COLORED_LENS_BREAK)
-                .add(ItemsAS.COLORED_LENS_DAMAGE)
-                .add(ItemsAS.COLORED_LENS_FIRE)
-                .add(ItemsAS.COLORED_LENS_GROWTH)
-                .add(ItemsAS.COLORED_LENS_PUSH)
-                .add(ItemsAS.COLORED_LENS_REGENERATION)
-                .add(ItemsAS.COLORED_LENS_SPECTRAL);
+                .add(ItemsAS.COLORED_LENS_BREAK.get())
+                .add(ItemsAS.COLORED_LENS_DAMAGE.get())
+                .add(ItemsAS.COLORED_LENS_FIRE.get())
+                .add(ItemsAS.COLORED_LENS_GROWTH.get())
+                .add(ItemsAS.COLORED_LENS_PUSH.get())
+                .add(ItemsAS.COLORED_LENS_REGENERATION.get())
+                .add(ItemsAS.COLORED_LENS_SPECTRAL.get());
         this.tag(DUSTS_STARDUST)
-                .add(ItemsAS.STARDUST);
+                .add(ItemsAS.STARDUST.get());
         this.tag(INGOTS_STARMETAL)
-                .add(ItemsAS.STARMETAL_INGOT);
+                .add(ItemsAS.STARMETAL_INGOT.get());
 
         this.tag(Tags.Items.ORES)
-                .add(BlocksAS.STARMETAL_ORE.asItem())
-                .add(BlocksAS.AQUAMARINE_SAND_ORE.asItem())
-                .add(BlocksAS.ROCK_CRYSTAL_ORE.asItem());
+                .add(BlocksAS.STARMETAL_ORE.get().asItem())
+                .add(BlocksAS.AQUAMARINE_SAND_ORE.get().asItem())
+                .add(BlocksAS.ROCK_CRYSTAL_ORE.get().asItem());
     }
 }

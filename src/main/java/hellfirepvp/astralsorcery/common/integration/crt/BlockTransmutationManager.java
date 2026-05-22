@@ -20,10 +20,12 @@ import hellfirepvp.astralsorcery.common.constellation.IWeakConstellation;
 import hellfirepvp.astralsorcery.common.crafting.recipe.BlockTransmutation;
 import hellfirepvp.astralsorcery.common.lib.RecipeTypesAS;
 import hellfirepvp.astralsorcery.common.lib.RegistriesAS;
+import hellfirepvp.astralsorcery.common.registry.RegistryConstellations;
 import hellfirepvp.astralsorcery.common.util.block.BlockMatchInformation;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraftforge.registries.RegistryManager;
 import org.openzen.zencode.java.ZenCodeType;
 
 import java.util.function.Consumer;
@@ -72,7 +74,9 @@ public class BlockTransmutationManager implements IRecipeManager<BlockTransmutat
 
         IWeakConstellation weakConstellation = null;
         if (constellationKey != null) {
-            IConstellation constellation = RegistriesAS.REGISTRY_CONSTELLATIONS.getValue(constellationKey);
+            IConstellation constellation = RegistryManager.ACTIVE
+                    .getRegistry(RegistryConstellations.KEY_CONSTELLATIONS)
+                    .getValue(constellationKey);
             if (constellation instanceof IWeakConstellation) {
                 weakConstellation = (IWeakConstellation) constellation;
             }

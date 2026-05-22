@@ -17,6 +17,7 @@ import hellfirepvp.astralsorcery.common.util.data.Vector3;
 import hellfirepvp.astralsorcery.common.util.object.ObjectReference;
 import net.minecraft.client.Minecraft;
 import net.minecraft.server.packs.repository.Pack;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -60,7 +61,7 @@ public class GatewayUI {
         for (PlayerReference playerRef : this.getThisGatewayNode().getAllowedUsers().values()) {
             UUID playerUUID = playerRef.getPlayerUUID();
             long plSeed = playerUUID.getMostSignificantBits() ^ playerUUID.getLeastSignificantBits();
-            Random sRand = new Random(plSeed);
+            RandomSource sRand = RandomSource.create(plSeed);
             for (int i = 0; i < sRand.nextInt(5); i++) {
                 sRand.nextLong();
             }
@@ -133,7 +134,7 @@ public class GatewayUI {
             seed |= ((long) node.getPos().getX()) << 48;
             seed |= ((long) node.getPos().getY()) << 24;
             seed |= ((long) node.getPos().getZ());
-            Random rand = new Random(seed);
+            RandomSource rand = RandomSource.create(seed);
             Vector3 direction = Vector3.positiveYRandom(rand).normalize().multiply(sphereRadius);
             GatewayEntry entry = new GatewayEntry(node, nodeDimType, direction);
 

@@ -61,7 +61,6 @@ public class WorldFilteredPlacement extends PlacementModifier {
 
     @Override
     public PlacementModifierType<?> type() {
-        // Retornar el tipo registrado en tu clase de librerías
-        return WorldGenerationAS.Placements.WORLD_FILTER.type();
+        return WorldGenerationAS.CHANCE_FILTER.get();
     }
 }

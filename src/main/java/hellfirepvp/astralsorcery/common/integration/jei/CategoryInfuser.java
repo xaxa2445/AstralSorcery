@@ -42,7 +42,7 @@ public class CategoryInfuser extends JEICategory<LiquidInfusion> {
     public CategoryInfuser(IGuiHelper guiHelper) {
         super(IntegrationJEI.INFUSER_TYPE);
         this.background = guiHelper.createDrawable(AstralSorcery.key("textures/gui/jei/infuser.png"), 0, 0, 116, 162);
-        this.icon = guiHelper.createDrawableIngredient(VanillaTypes.ITEM_STACK, new ItemStack(BlocksAS.INFUSER));
+        this.icon = guiHelper.createDrawableIngredient(VanillaTypes.ITEM_STACK, new ItemStack(BlocksAS.INFUSER.get()));
     }
 
     @Override

@@ -8,6 +8,7 @@
 
 package hellfirepvp.astralsorcery.common.perk.type;
 
+import hellfirepvp.astralsorcery.AstralSorcery;
 import hellfirepvp.astralsorcery.common.data.research.ResearchHelper;
 import hellfirepvp.astralsorcery.common.enchantment.dynamic.DynamicEnchantment;
 import hellfirepvp.astralsorcery.common.event.AttributeEvent;
@@ -28,7 +29,7 @@ import net.minecraftforge.fml.LogicalSide;
 public class AttributeTypeEnchantmentEffectiveness extends PerkAttributeType {
 
     public AttributeTypeEnchantmentEffectiveness() {
-        super(PerkAttributeTypesAS.KEY_ATTR_TYPE_INC_ENCH_EFFECT, true);
+        super(AstralSorcery.key("rangedthorns"), true);
     }
 
     @Override

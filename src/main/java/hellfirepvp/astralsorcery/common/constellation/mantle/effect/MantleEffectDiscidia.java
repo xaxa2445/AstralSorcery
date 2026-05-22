@@ -13,7 +13,8 @@ import hellfirepvp.astralsorcery.common.auxiliary.charge.AlignmentChargeHandler;
 import hellfirepvp.astralsorcery.common.constellation.mantle.MantleEffect;
 import hellfirepvp.astralsorcery.common.event.EventFlags;
 import hellfirepvp.astralsorcery.common.item.armor.ItemMantle;
-import hellfirepvp.astralsorcery.common.lib.ConstellationsAS;
+
+import hellfirepvp.astralsorcery.common.registry.RegistryConstellations;
 import hellfirepvp.astralsorcery.common.util.ASDamageTypes;
 import hellfirepvp.astralsorcery.common.util.DamageUtil;
 import hellfirepvp.astralsorcery.common.util.MiscUtils;
@@ -45,7 +46,7 @@ public class MantleEffectDiscidia extends MantleEffect {
     public static DiscidiaConfig CONFIG = new DiscidiaConfig();
 
     public MantleEffectDiscidia() {
-        super(ConstellationsAS.discidia);
+        super(RegistryConstellations.DISCIDIA);
     }
 
     @Override
@@ -88,7 +89,7 @@ public class MantleEffectDiscidia extends MantleEffect {
             }
             Player player = (Player) attacker;
 
-            MantleEffectDiscidia eff = ItemMantle.getEffect(player, ConstellationsAS.discidia);
+            MantleEffectDiscidia eff = ItemMantle.getEffect(player, RegistryConstellations.DISCIDIA.get());
             if (eff != null) {
                 EventFlags.MANTLE_DISCIDIA_ADDED.executeWithFlag(() -> {
                     float added = this.getLastAttackDamage(player);
@@ -114,7 +115,7 @@ public class MantleEffectDiscidia extends MantleEffect {
         if (world.isClientSide) {
             return;
         }
-        MantleEffectDiscidia armara = ItemMantle.getEffect(hurt, ConstellationsAS.discidia);
+        MantleEffectDiscidia armara = ItemMantle.getEffect(hurt, RegistryConstellations.DISCIDIA.get());
         if (armara != null) {
             this.writeLastAttackDamage(hurt, event.getAmount());
         }

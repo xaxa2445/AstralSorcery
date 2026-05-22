@@ -14,6 +14,7 @@ import hellfirepvp.astralsorcery.common.data.research.ResearchHelper;
 import hellfirepvp.astralsorcery.common.lib.PerkAttributeTypesAS;
 import hellfirepvp.astralsorcery.common.perk.PerkAttributeHelper;
 import hellfirepvp.astralsorcery.common.perk.node.KeyPerk;
+import hellfirepvp.astralsorcery.common.registry.RegistryPerkAttributeTypes;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -70,7 +71,7 @@ public class KeyDamageArmor extends KeyPerk {
                 double dmgArmor = CONFIG.damagePerArmor.get();
                 float dmg = event.getAmount();
                 dmg *= ((dmgArmor * armorPieces) * PerkAttributeHelper.getOrCreateMap(player, side)
-                        .getModifier(player, prog, PerkAttributeTypesAS.ATTR_TYPE_INC_PERK_EFFECT));
+                        .getModifier(player, prog, RegistryPerkAttributeTypes.ATTR_TYPE_INC_PERK_EFFECT.get()));
                 event.setAmount(Math.max(event.getAmount() - dmg, 0));
 
                 int armorDmg = Mth.ceil(dmg * 1.3F);

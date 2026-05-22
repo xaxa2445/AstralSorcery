@@ -64,7 +64,9 @@ public class BaseConfiguration {
         String fileName = this.configType == ModConfig.Type.SERVER ?
                 String.format("%s.toml", file) :
                 String.format("%s-%s.toml", file, this.configType.extension());
-        ModContainer ct = AstralSorcery.getModContainer();
+        ModContainer ct = net.minecraftforge.fml.ModList.get()
+                .getModContainerById(AstralSorcery.MODID)
+                .orElseThrow(() -> new IllegalStateException("¡No se pudo encontrar el ModContainer de Astral Sorcery en la ModList!"));
         ModConfig cfg = new ModConfig(this.configType, spec, ct, fileName);
         ct.addConfig(cfg);
 

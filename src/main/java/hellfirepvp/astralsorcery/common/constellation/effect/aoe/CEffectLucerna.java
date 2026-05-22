@@ -19,7 +19,8 @@ import hellfirepvp.astralsorcery.common.constellation.effect.ConstellationEffect
 import hellfirepvp.astralsorcery.common.constellation.world.DayTimeHelper;
 import hellfirepvp.astralsorcery.common.event.PlayerAffectionFlags;
 import hellfirepvp.astralsorcery.common.event.helper.EventHelperSpawnDeny;
-import hellfirepvp.astralsorcery.common.lib.ConstellationsAS;
+
+import hellfirepvp.astralsorcery.common.registry.RegistryConstellations;
 import hellfirepvp.astralsorcery.common.tile.TileRitualPedestal;
 import hellfirepvp.astralsorcery.common.util.block.ILocatable;
 import hellfirepvp.astralsorcery.common.util.block.WorldBlockPos;
@@ -50,7 +51,7 @@ public class CEffectLucerna extends ConstellationEffect implements Constellation
     private int rememberedTimeout = 0;
 
     public CEffectLucerna(@Nonnull ILocatable origin) {
-        super(origin, ConstellationsAS.lucerna);
+        super(origin, RegistryConstellations.LUCERNA.get());
     }
 
     @Override

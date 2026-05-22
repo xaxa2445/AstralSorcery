@@ -19,6 +19,7 @@ import java.io.InputStreamReader;
 import java.net.URL;
 import java.net.URLConnection;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -58,6 +59,10 @@ public class PatreonDataManager {
             }
 
             int skipped = 0;
+            // 1. Lista temporal para construir los efectos de forma segura en segundo plano
+            java.util.List<PatreonData.EffectEntry> validEntries = new ArrayList<>();
+            java.util.List<PatreonEffect> loadedEffects = new ArrayList<>();
+
             for (PatreonData.EffectEntry entry : data.getEffectList()) {
                 UUID plUuid;
                 PatreonEffectType type;
@@ -70,17 +75,40 @@ public class PatreonDataManager {
                 }
 
                 try {
+                    // Construir el objeto en el hilo de red es 100% seguro
                     PatreonEffect pe = type.getProvider().buildEffect(plUuid, entry.getParameters());
 
-                    pe.initialize();
-                    pe.attachEventListeners(MinecraftForge.EVENT_BUS);
-                    pe.attachTickListeners(AstralSorcery.getProxy().getTickManager()::register);
-                    PatreonEffectHelper.playerEffectMap.computeIfAbsent(plUuid, uuid -> new ArrayList<>()).add(pe);
-                    PatreonEffectHelper.effectMap.put(pe.getEffectUUID(), pe);
+                    loadedEffects.add(pe);
+                    validEntries.add(entry); // Guardamos la entrada para recordar a qué jugador pertenece
                 } catch (Exception exc) {
                     skipped++;
                 }
             }
+
+            // 2. ✨ PASO SEGURO A OPENGL: Registramos los efectos visuales en el hilo principal del cliente
+            net.minecraft.client.Minecraft.getInstance().execute(() -> {
+                for (int i = 0; i < loadedEffects.size(); i++) {
+                    PatreonEffect pe = loadedEffects.get(i);
+                    PatreonData.EffectEntry entry = validEntries.get(i);
+
+                    try {
+                        UUID plUuid = UUID.fromString(entry.getUuid());
+
+                        // Ejecutamos la inicialización y el enganche de ticks gráficos de forma síncrona
+                        pe.initialize();
+                        pe.attachEventListeners(MinecraftForge.EVENT_BUS);
+                        pe.attachTickListeners(AstralSorcery.getProxy().getTickManager()::register);
+
+                        // Mapeamos los efectos en las colecciones globales
+                        PatreonEffectHelper.playerEffectMap.computeIfAbsent(plUuid, uuid -> new ArrayList<>()).add(pe);
+                        PatreonEffectHelper.effectMap.put(pe.getEffectUUID(), pe);
+                    } catch (Exception e) {
+                        AstralSorcery.log.error("Error al registrar efecto cosmético en el hilo gráfico principal: " + e.getMessage());
+                    }
+                }
+                // Declaramos el final de la carga una vez que todo está mapeado en la RAM principal
+                PatreonEffectHelper.loadingFinished = true;
+            });
 
             if (skipped > 0) {
                 AstralSorcery.log.warn("Skipped " + skipped + " patreon effects during loading due to malformed data!");
@@ -89,14 +117,6 @@ public class PatreonDataManager {
 
             UUID hellfire = UUID.fromString("7f6971c5-fb58-4519-a975-b1b5766e92d1");
             try {
-                /*PatreonEffect effect = PatreonEffectType.STAR_HALO.getProvider().buildEffect(hellfire,
-                        Arrays.asList("777971c5-fb58-4519-a975-b1b5766e44d1",
-                                "null"));
-                effect.initialize();
-                effect.attachEventListeners(MinecraftForge.EVENT_BUS);
-                effect.attachTickListeners(AstralSorcery.getProxy().getTickManager()::register);
-                PatreonEffectHelper.playerEffectMap.computeIfAbsent(hellfire, uuid -> new ArrayList<>()).add(effect);
-                PatreonEffectHelper.effectMap.put(effect.getEffectUUID(), effect);*/
             } catch (Exception e) {
                 e.printStackTrace();
             }

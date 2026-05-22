@@ -11,6 +11,13 @@ package hellfirepvp.astralsorcery.common.registry;
 import hellfirepvp.astralsorcery.AstralSorcery;
 import hellfirepvp.astralsorcery.common.constellation.mantle.MantleEffect;
 import hellfirepvp.astralsorcery.common.constellation.mantle.effect.*;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.IForgeRegistry;
+import net.minecraftforge.registries.RegistryObject;
 
 import static hellfirepvp.astralsorcery.common.lib.MantleEffectsAS.*;
 
@@ -23,28 +30,60 @@ import static hellfirepvp.astralsorcery.common.lib.MantleEffectsAS.*;
  */
 public class RegistryMantleEffects {
 
-    private RegistryMantleEffects() {}
+    public static final ResourceKey<Registry<MantleEffect>> KEY_CONSTELLATION_MANTLE_EFFECTS =
+            ResourceKey.createRegistryKey(AstralSorcery.key("constellation_mantle_effects"));
 
-    public static void init() {
-        AEVITAS = register(new MantleEffectAevitas());
-        ARMARA = register(new MantleEffectArmara());
-        BOOTES = register(new MantleEffectBootes());
-        DISCIDIA = register(new MantleEffectDiscidia());
-        EVORSIO = register(new MantleEffectEvorsio());
-        FORNAX = register(new MantleEffectFornax());
-        HOROLOGIUM = register(new MantleEffectHorologium());
-        LUCERNA = register(new MantleEffectLucerna());
-        MINERALIS = register(new MantleEffectMineralis());
-        OCTANS = register(new MantleEffectOctans());
-        PELOTRIO = register(new MantleEffectPelotrio());
-        VICIO = register(new MantleEffectVicio());
+    // 2. Creamos el DeferredRegister usando la ResourceKey anterior
+    public static final DeferredRegister<MantleEffect> REGISTER =
+            DeferredRegister.create(KEY_CONSTELLATION_MANTLE_EFFECTS, AstralSorcery.MODID);
+
+    public static IForgeRegistry<MantleEffect> getRegistry() {
+        // 1. Accedemos al registro a través del RegistryAccess de Minecraft
+        // 2. No necesitamos casts peligrosos si lo hacemos bien
+        return (IForgeRegistry<MantleEffect>) BuiltInRegistries.REGISTRY.get(KEY_CONSTELLATION_MANTLE_EFFECTS.location());
     }
 
-    private static <T extends MantleEffect> T register(T effect) {
-        // Al igual que en los registros anteriores, usamos el RegistryPrimer con 3 argumentos.
-        // Se asume que MantleEffect tiene un método getID() o getRegistryName().
-        AstralSorcery.getProxy().getRegistryPrimer().register(MantleEffect.class, effect, effect.getID());
-        return effect;
+    public static final RegistryObject<MantleEffect> AEVITAS = REGISTER.register("aevitas",
+            MantleEffectAevitas::new);
+
+    public static final RegistryObject<MantleEffect> ARMARA = REGISTER.register("armara",
+            MantleEffectArmara::new);
+
+    public static final RegistryObject<MantleEffect> BOOTES = REGISTER.register("bootes",
+            MantleEffectBootes::new);
+
+    public static final RegistryObject<MantleEffect> DISCIDIA = REGISTER.register("discidia",
+            MantleEffectDiscidia::new);
+
+    public static final RegistryObject<MantleEffect> EVORSIO = REGISTER.register("evorsio",
+            MantleEffectEvorsio::new);
+
+    public static final RegistryObject<MantleEffect> FORNAX = REGISTER.register("fornax",
+            MantleEffectFornax::new);
+
+    public static final RegistryObject<MantleEffect> HOROLOGIUM = REGISTER.register("horologium",
+            MantleEffectHorologium::new);
+
+    public static final RegistryObject<MantleEffect> LUCERNA = REGISTER.register("lucerna",
+            MantleEffectLucerna::new);
+
+    public static final RegistryObject<MantleEffect> MINERALIS = REGISTER.register("mineralis",
+            MantleEffectMineralis::new);
+
+    public static final RegistryObject<MantleEffect> OCTANS = REGISTER.register("octans",
+            MantleEffectOctans::new);
+
+    public static final RegistryObject<MantleEffect> PELOTRIO = REGISTER.register("pelotrio",
+            MantleEffectPelotrio::new);
+
+    public static final RegistryObject<MantleEffect> VICIO = REGISTER.register("vicio",
+            MantleEffectVicio::new);
+
+    private RegistryMantleEffects() {}
+
+    // 4. Conectamos este DeferredRegister al bus de eventos de Forge
+    public static void register(IEventBus modEventBus) {
+        REGISTER.register(modEventBus);
     }
 }
 

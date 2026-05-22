@@ -15,8 +15,9 @@ import hellfirepvp.astralsorcery.client.effect.vfx.FXFacingParticle;
 import hellfirepvp.astralsorcery.client.lib.EffectTemplatesAS;
 import hellfirepvp.astralsorcery.common.item.armor.ItemMantle;
 import hellfirepvp.astralsorcery.common.lib.ColorsAS;
-import hellfirepvp.astralsorcery.common.lib.ConstellationsAS;
+
 import hellfirepvp.astralsorcery.common.lib.TileEntityTypesAS;
+import hellfirepvp.astralsorcery.common.registry.RegistryConstellations;
 import hellfirepvp.astralsorcery.common.tile.base.TileEntityTick;
 import hellfirepvp.astralsorcery.common.util.data.Vector3;
 import net.minecraft.core.BlockPos;
@@ -52,7 +53,7 @@ public class TileVanishing extends TileEntityTick {
 
             List<Player> players = getLevel().getEntitiesOfClass(Player.class, SEARCH_BOX.move(getBlockPos()));
             for (Player player : players) {
-                if (ItemMantle.getEffect(player, ConstellationsAS.aevitas) != null) {
+                if (ItemMantle.getEffect(player, RegistryConstellations.AEVITAS.get()) != null) {
                     double yDiff = player.getY() - this.getBlockPos().getY();
 
                     //Standing on top of this block

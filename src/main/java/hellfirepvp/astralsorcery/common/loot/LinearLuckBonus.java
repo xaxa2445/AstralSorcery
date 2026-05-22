@@ -26,7 +26,6 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
-import java.util.Random;
 import java.util.Set;
 
 /**
@@ -50,7 +49,7 @@ public class LinearLuckBonus extends LootItemConditionalFunction {
 
     @Override
     public LootItemFunctionType getType() {
-        return LootAS.Functions.LINEAR_LUCK_BONUS;
+        return LootAS.Functions.LINEAR_LUCK_BONUS();
     }
 
     @Override

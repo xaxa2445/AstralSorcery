@@ -15,6 +15,7 @@ import hellfirepvp.astralsorcery.client.screen.ScreenTelescope;
 import hellfirepvp.astralsorcery.client.screen.journal.ScreenJournalProgression;
 import hellfirepvp.astralsorcery.common.constellation.IConstellation;
 import hellfirepvp.astralsorcery.common.lib.RegistriesAS;
+import hellfirepvp.astralsorcery.common.registry.RegistryConstellations;
 import hellfirepvp.astralsorcery.common.tile.TileRefractionTable;
 import hellfirepvp.astralsorcery.common.tile.TileTelescope;
 import hellfirepvp.astralsorcery.common.util.MiscUtils;
@@ -28,6 +29,9 @@ import net.minecraft.core.BlockPos; // util.math -> core
 import net.minecraft.world.level.Level;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.IForgeRegistry;
+import net.minecraftforge.registries.RegistryManager;
 
 import javax.annotation.Nullable;
 
@@ -79,7 +83,10 @@ public enum GuiType {
         try {
             switch (this) {
                 case CONSTELLATION_PAPER:
-                    return new ScreenConstellationPaper(RegistriesAS.REGISTRY_CONSTELLATIONS.getValue(new ResourceLocation(data.getString("cst"))));
+                    ResourceLocation loc = new ResourceLocation(data.getString("cst"));
+                    IForgeRegistry<IConstellation> registry = RegistryManager.ACTIVE.getRegistry(RegistryConstellations.KEY_CONSTELLATIONS);
+                    IConstellation c = registry.getValue(loc);
+                    return new ScreenConstellationPaper(c);
                 case TOME:
                     return ScreenJournalProgression.getOpenJournalInstance();
                 case REFRACTION_TABLE:

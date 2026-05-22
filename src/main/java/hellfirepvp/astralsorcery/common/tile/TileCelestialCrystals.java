@@ -132,7 +132,7 @@ public class TileCelestialCrystals extends TileEntityTick implements CrystalAttr
     }
 
     public void setGrowth(int stage) {
-        BlockState next = BlocksAS.CELESTIAL_CRYSTAL_CLUSTER.defaultBlockState().setValue(BlockCelestialCrystalCluster.STAGE, stage);
+        BlockState next = BlocksAS.CELESTIAL_CRYSTAL_CLUSTER.get().defaultBlockState().setValue(BlockCelestialCrystalCluster.STAGE, stage);
         getLevel().setBlock(getBlockPos(), next, 3);
     }
 

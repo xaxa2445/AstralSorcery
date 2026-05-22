@@ -18,13 +18,16 @@ import hellfirepvp.astralsorcery.common.constellation.mantle.MantleEffect;
 import hellfirepvp.astralsorcery.common.constellation.mantle.effect.MantleEffectVicio;
 import hellfirepvp.astralsorcery.common.item.base.AlignmentChargeConsumer;
 import hellfirepvp.astralsorcery.common.item.base.client.ItemDynamicColor;
-import hellfirepvp.astralsorcery.common.lib.ConstellationsAS;
+import hellfirepvp.astralsorcery.common.lib.ArmorMaterialsAS;
+
 import hellfirepvp.astralsorcery.common.lib.PerkAttributeTypesAS;
 import hellfirepvp.astralsorcery.common.lib.RegistriesAS;
 import hellfirepvp.astralsorcery.common.perk.modifier.DynamicAttributeModifier;
 import hellfirepvp.astralsorcery.common.perk.modifier.PerkAttributeModifier;
 import hellfirepvp.astralsorcery.common.perk.source.provider.equipment.EquipmentAttributeModifierProvider;
 import hellfirepvp.astralsorcery.common.perk.type.ModifierType;
+import hellfirepvp.astralsorcery.common.registry.RegistryConstellations;
+import hellfirepvp.astralsorcery.common.registry.RegistryPerkAttributeTypes;
 import hellfirepvp.astralsorcery.common.util.nbt.NBTHelper;
 import hellfirepvp.astralsorcery.common.util.object.CacheReference;
 import net.minecraft.client.model.HumanoidModel;
@@ -61,17 +64,17 @@ public class ItemMantle extends ArmorItem implements ItemDynamicColor, Constella
     private static final CacheReference<DynamicAttributeModifier> MINING_SIZE_MODIFIER =
             new CacheReference<>(() -> new DynamicAttributeModifier(
                     MODIFIER_ID,
-                    PerkAttributeTypesAS.ATTR_TYPE_MINING_SIZE,
+                    () -> RegistryPerkAttributeTypes.ATTR_TYPE_MINING_SIZE.get(),
                     ModifierType.ADDITION,
                     2F
             ));
 
     private static HumanoidModel<?> modelArmor = null;
 
-    public ItemMantle() {
-        super(CommonProxy.ARMOR_MATERIAL_IMBUED_LEATHER,
+    public ItemMantle(Item.Properties properties) {
+        super(ArmorMaterialsAS.IMBUED_LEATHER,
                 ArmorItem.Type.CHESTPLATE,
-                new Item.Properties().stacksTo(1));
+                properties);
     }
 
     @Override
@@ -100,7 +103,7 @@ public class ItemMantle extends ArmorItem implements ItemDynamicColor, Constella
 
     @Override
     public Collection<PerkAttributeModifier> getModifiers(ItemStack stack, Player player, LogicalSide side, boolean ignoreRequirements) {
-        if (ItemMantle.getEffect(stack, ConstellationsAS.evorsio) == null) {
+        if (ItemMantle.getEffect(stack, RegistryConstellations.EVORSIO.get()) == null) {
             return Collections.emptyList();
         }
         return Collections.singletonList(MINING_SIZE_MODIFIER.get());
@@ -147,7 +150,7 @@ public class ItemMantle extends ArmorItem implements ItemDynamicColor, Constella
     }
 
     @Nullable
-    public static <V extends MantleEffect> V getEffect(@Nullable LivingEntity entity, @Nullable IWeakConstellation expected) {
+    public static <V extends MantleEffect> V getEffect(@Nullable LivingEntity entity, @Nullable IConstellation expected) {
         if (entity == null) {
             return null;
         }
@@ -159,7 +162,7 @@ public class ItemMantle extends ArmorItem implements ItemDynamicColor, Constella
     }
 
     @Nullable
-    public static <V extends MantleEffect> V getEffect(@Nonnull ItemStack stack, @Nullable IWeakConstellation expected) {
+    public static <V extends MantleEffect> V getEffect(@Nonnull ItemStack stack, @Nullable IConstellation expected) {
         if (stack.isEmpty() || !(stack.getItem() instanceof ItemMantle)) {
             return null;
         }

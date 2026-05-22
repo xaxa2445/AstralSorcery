@@ -32,7 +32,8 @@ public abstract class FluidLiquidStarlight extends ForgeFlowingFluid {
 
         public Flowing(Properties properties) {
             super(properties);
-            this.registerDefaultState(this.getStateDefinition().any().setValue(LEVEL, 7));
+            // CORRECCIÓN: Definición segura del estado inicial para 1.20.1
+            this.registerDefaultState(this.stateDefinition.any().setValue(LEVEL, 7));
         }
 
         @Override
@@ -50,6 +51,7 @@ public abstract class FluidLiquidStarlight extends ForgeFlowingFluid {
         public boolean isSource(FluidState state) {
             return false;
         }
+
         public static class Source extends FluidLiquidStarlight {
 
             public Source(Properties properties) {
@@ -66,6 +68,7 @@ public abstract class FluidLiquidStarlight extends ForgeFlowingFluid {
                 return true;
             }
         }
+
     }
 }
 

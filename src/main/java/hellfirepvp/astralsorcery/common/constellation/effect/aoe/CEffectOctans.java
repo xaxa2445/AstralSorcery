@@ -19,7 +19,8 @@ import hellfirepvp.astralsorcery.common.constellation.effect.base.CEffectAbstrac
 import hellfirepvp.astralsorcery.common.constellation.effect.base.ListEntries;
 import hellfirepvp.astralsorcery.common.event.PlayerAffectionFlags;
 import hellfirepvp.astralsorcery.common.lib.ColorsAS;
-import hellfirepvp.astralsorcery.common.lib.ConstellationsAS;
+
+import hellfirepvp.astralsorcery.common.registry.RegistryConstellations;
 import hellfirepvp.astralsorcery.common.tile.TileRitualPedestal;
 import hellfirepvp.astralsorcery.common.util.MiscUtils;
 import hellfirepvp.astralsorcery.common.util.block.BlockUtils;
@@ -69,7 +70,7 @@ public class CEffectOctans extends CEffectAbstractList<ListEntries.CounterMaxEnt
     private static boolean corruptedSkipWaterCheck = false;
 
     public CEffectOctans(@Nonnull ILocatable origin) {
-        super(origin, ConstellationsAS.octans, CONFIG.maxAmount.get(), (world, pos, state) -> {
+        super(origin, RegistryConstellations.OCTANS.get(), CONFIG.maxAmount.get(), (world, pos, state) -> {
             if (!corruptedSkipWaterCheck) {
                 int surfaceY = world.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos.getX(), pos.getZ());
                 pos = new BlockPos(pos.getX(), surfaceY - 1, pos.getZ());

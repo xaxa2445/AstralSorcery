@@ -22,6 +22,9 @@ import hellfirepvp.astralsorcery.common.crafting.recipe.altar.AltarRecipeTypeHan
 import hellfirepvp.astralsorcery.common.crafting.recipe.altar.effect.AltarRecipeEffect;
 import hellfirepvp.astralsorcery.common.lib.RecipeSerializersAS;
 import hellfirepvp.astralsorcery.common.lib.RegistriesAS;
+import hellfirepvp.astralsorcery.common.registry.RegistryConstellations;
+import hellfirepvp.astralsorcery.common.registry.RegistryRecipeSerializers;
+import hellfirepvp.astralsorcery.common.registry.RegistryRecipeTypes;
 import hellfirepvp.astralsorcery.common.util.MiscUtils;
 import hellfirepvp.astralsorcery.common.util.data.JsonHelper;
 import net.minecraft.network.FriendlyByteBuf;
@@ -29,6 +32,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraftforge.registries.RegistryManager;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -77,7 +81,9 @@ public class SimpleAltarRecipeSerializer extends CustomRecipeSerializer<SimpleAl
 
         if (json.has("focus_constellation")) {
             ResourceLocation key = new ResourceLocation(GsonHelper.getAsString(json, "focus_constellation"));
-            IConstellation cst = RegistriesAS.REGISTRY_CONSTELLATIONS.getValue(key);
+            IConstellation cst = RegistryManager.ACTIVE
+                    .getRegistry(RegistryConstellations.KEY_CONSTELLATIONS)
+                    .getValue(key);
             if (cst == null) {
                 throw new JsonSyntaxException("Unknown constellation " + key.toString());
             }
@@ -102,9 +108,37 @@ public class SimpleAltarRecipeSerializer extends CustomRecipeSerializer<SimpleAl
             for (int i = 0; i < effectNames.size(); i++) {
                 JsonElement element = effectNames.get(i);
                 ResourceLocation effectKey = new ResourceLocation(GsonHelper.convertToString(element, "effects[" + i + "]"));
-                AltarRecipeEffect effect = RegistriesAS.REGISTRY_ALTAR_EFFECTS.getValue(effectKey);
+
+                // --- BLOQUE DE TRADUCCIÓN OPTIMIZADO ---
+                if (effectKey.getNamespace().equals("astralsorcery")) {
+                    String path = effectKey.getPath();
+
+                    // 1. Corrección de prefijos largos (built_in_effect_ -> builtin_)
+                    if (path.startsWith("built_in_effect_")) {
+                        path = path.replace("built_in_effect_", "builtin_");
+                    }
+
+                    // 2. Corrección del plural específico del haz de luz (lightbeams -> lightbeam)
+                    if (path.equals("altar_default_lightbeams")) {
+                        path = "altar_default_lightbeam";
+                    }
+
+                    // Reconstruimos el ResourceLocation con el path ya homogeneizado
+                    effectKey = new ResourceLocation("astralsorcery", path);
+                }
+                // ----------------------------------------
+
+                final ResourceLocation finalKey = effectKey;
+
+                // Buscamos el efecto del altar barriendo las entradas de tu DeferredRegister moderno
+                AltarRecipeEffect effect = RegistryRecipeTypes.getEffects().stream()
+                        .filter(ro -> ro.getId().equals(finalKey))
+                        .map(net.minecraftforge.registries.RegistryObject::get)
+                        .findFirst()
+                        .orElse(null);
+
                 if (effect == null) {
-                    throw new JsonSyntaxException("No altar effect for name " + effectKey + "! (Found at: effects[" + i + "])");
+                    throw new com.google.gson.JsonSyntaxException("No altar effect for name " + effectKey + "! (Found at: effects[" + i + "])");
                 }
                 recipe.addAltarEffect(effect);
             }

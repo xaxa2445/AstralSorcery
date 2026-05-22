@@ -21,6 +21,7 @@ import hellfirepvp.astralsorcery.common.entity.item.EntityItemExplosionResistant
 import hellfirepvp.astralsorcery.common.item.base.client.ItemDynamicColor;
 import hellfirepvp.astralsorcery.common.lib.EntityTypesAS;
 import hellfirepvp.astralsorcery.common.lib.SoundsAS;
+import hellfirepvp.astralsorcery.common.registry.RegistryEntities;
 import hellfirepvp.astralsorcery.common.util.MiscUtils;
 import hellfirepvp.astralsorcery.common.util.nbt.NBTHelper;
 import hellfirepvp.astralsorcery.common.util.sound.SoundHelper;
@@ -57,8 +58,8 @@ import java.util.List;
  */
 public class ItemConstellationPaper extends Item implements ItemDynamicColor, ConstellationBaseItem {
 
-    public ItemConstellationPaper() {
-        super(new Properties().stacksTo(1));
+    public ItemConstellationPaper(Item.Properties properties) {
+        super(properties);
     }
 
     @Override
@@ -95,7 +96,7 @@ public class ItemConstellationPaper extends Item implements ItemDynamicColor, Co
     @Override
     public Entity createEntity(Level world, Entity location, ItemStack itemstack) {
         // En 1.20.1 usamos las coordenadas directamente
-        EntityItemExplosionResistant res = new EntityItemExplosionResistant(EntityTypesAS.ITEM_EXPLOSION_RESISTANT.get(), world, location.getX(), location.getY(), location.getZ(), itemstack);
+        EntityItemExplosionResistant res = new EntityItemExplosionResistant(RegistryEntities.ITEM_EXPLOSION_RESISTANT.get(), world, location.getX(), location.getY(), location.getZ(), itemstack);
 
         // writeWithoutTypeId -> saveWithoutId
         res.load(location.saveWithoutId(new CompoundTag()));

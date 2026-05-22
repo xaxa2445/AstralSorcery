@@ -10,7 +10,10 @@ package hellfirepvp.astralsorcery.common.constellation;
 
 import hellfirepvp.astralsorcery.AstralSorcery;
 import hellfirepvp.astralsorcery.common.lib.RegistriesAS;
+import hellfirepvp.astralsorcery.common.registry.RegistryConstellations;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraftforge.registries.IForgeRegistry;
+import net.minecraftforge.registries.RegistryManager;
 
 import javax.annotation.Nullable;
 import java.util.*;
@@ -30,6 +33,10 @@ public class ConstellationRegistry {
     private static final SortedSet<IConstellationSpecialShowup> specialShowupConstellations = new TreeSet<>();
 
     public static <T extends IConstellation> void addConstellation(T constellation) {
+        if (constellation == null) {
+            AstralSorcery.log.warn("ConstellationRegistry.addConstellation called with null constellation! Skipping registration to avoid NPE.");
+            return;
+        }
         if (constellation instanceof IWeakConstellation) {
             if (constellation instanceof IMajorConstellation) {
                 majorConstellations.add((IMajorConstellation) constellation);
@@ -49,7 +56,8 @@ public class ConstellationRegistry {
 
     @Nullable
     public static IConstellation getConstellation(ResourceLocation name) {
-        return RegistriesAS.REGISTRY_CONSTELLATIONS.getValue(name);
+        IForgeRegistry<IConstellation> registry = RegistryManager.ACTIVE.getRegistry(RegistryConstellations.KEY_CONSTELLATIONS);
+        return (registry != null) ? registry.getValue(name) : null;
     }
 
     public static Collection<IConstellationSpecialShowup> getSpecialShowupConstellations() {
@@ -69,7 +77,8 @@ public class ConstellationRegistry {
     }
 
     public static Collection<IConstellation> getAllConstellations() {
-        List<IConstellation> all = new ArrayList<>(RegistriesAS.REGISTRY_CONSTELLATIONS.getValues());
+        IForgeRegistry<IConstellation> registry = RegistryManager.ACTIVE.getRegistry(RegistryConstellations.KEY_CONSTELLATIONS);
+        List<IConstellation> all = new ArrayList<>(registry.getValues());
         Collections.sort(all);
         return all;
     }

@@ -17,6 +17,7 @@ import hellfirepvp.astralsorcery.common.network.PacketChannel;
 import hellfirepvp.astralsorcery.common.network.play.server.PktSyncCharge;
 import hellfirepvp.astralsorcery.common.perk.PerkAttributeHelper;
 import hellfirepvp.astralsorcery.common.perk.node.key.KeyChargeBalancing;
+import hellfirepvp.astralsorcery.common.registry.RegistryPerkAttributeTypes;
 import hellfirepvp.observerlib.common.util.tick.ITickHandler;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.util.Mth; // MathHelper -> Mth
@@ -50,8 +51,8 @@ public class AlignmentChargeHandler implements ITickHandler {
 
     public void updateMaximum(Player player, LogicalSide side) {
         float cap = PerkAttributeHelper.getOrCreateMap(player, side)
-                .modifyValue(player, ResearchHelper.getProgress(player, side), PerkAttributeTypesAS.ATTR_TYPE_ALIGNMENT_CHARGE_MAXIMUM, MAX_CHARGE);
-        cap = AttributeEvent.postProcessModded(player, PerkAttributeTypesAS.ATTR_TYPE_ALIGNMENT_CHARGE_MAXIMUM, cap);
+                .modifyValue(player, ResearchHelper.getProgress(player, side), RegistryPerkAttributeTypes.ATTR_TYPE_ALIGNMENT_CHARGE_MAXIMUM.get(), MAX_CHARGE);
+        cap = AttributeEvent.postProcessModded(player, RegistryPerkAttributeTypes.ATTR_TYPE_ALIGNMENT_CHARGE_MAXIMUM.get(), cap);
         cap = Math.max(0, cap);
 
         maximumCharge.computeIfAbsent(side, s -> new HashMap<>()).put(player.getUUID(), cap);
@@ -142,8 +143,8 @@ public class AlignmentChargeHandler implements ITickHandler {
         regenPerTick *= caveMultiplier;
 
         regenPerTick = PerkAttributeHelper.getOrCreateMap(player, side)
-                .modifyValue(player, progress, PerkAttributeTypesAS.ATTR_TYPE_ALIGNMENT_CHARGE_REGENERATION, regenPerTick);
-        regenPerTick = AttributeEvent.postProcessModded(player, PerkAttributeTypesAS.ATTR_TYPE_ALIGNMENT_CHARGE_REGENERATION, regenPerTick);
+                .modifyValue(player, progress, RegistryPerkAttributeTypes.ATTR_TYPE_ALIGNMENT_CHARGE_REGENERATION.get(), regenPerTick);
+        regenPerTick = AttributeEvent.postProcessModded(player, RegistryPerkAttributeTypes.ATTR_TYPE_ALIGNMENT_CHARGE_REGENERATION.get(), regenPerTick);
 
         charge += regenPerTick;
         currentCharge.computeIfAbsent(side, s -> new HashMap<>()).put(player.getUUID(), Math.min(charge, max));

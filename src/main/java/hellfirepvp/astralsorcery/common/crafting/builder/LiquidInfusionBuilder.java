@@ -135,8 +135,10 @@ public class LiquidInfusionBuilder extends CustomRecipeBuilder<LiquidInfusion> {
         return new LiquidInfusion(this.id, craftingTickTime, liquidInput, itemInput, output, consumptionChance, consumeMultipleFluids, acceptChaliceInput, copyNBTToOutputs);
     }
 
+    @SuppressWarnings("unchecked")
     @Override
     protected CustomRecipeSerializer<LiquidInfusion> getSerializer() {
-        return RecipeSerializersAS.LIQUID_INFUSION_SERIALIZER;
+        // Agregamos los paréntesis () y el cast al tipo específico de esta receta
+        return (CustomRecipeSerializer<LiquidInfusion>) RecipeSerializersAS.LIQUID_INFUSION_SERIALIZER();
     }
 }

@@ -20,7 +20,7 @@ import net.minecraft.world.item.Item;
  */
 public class ItemGlassLens extends Item {
 
-    public ItemGlassLens() {
-        super(new Properties());
+    public ItemGlassLens(Item.Properties properties) {
+        super(properties);
     }
 }

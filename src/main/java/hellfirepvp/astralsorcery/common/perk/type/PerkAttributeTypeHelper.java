@@ -10,6 +10,7 @@ package hellfirepvp.astralsorcery.common.perk.type;
 
 import hellfirepvp.astralsorcery.common.lib.RegistriesAS;
 import hellfirepvp.astralsorcery.common.perk.type.vanilla.VanillaPerkAttributeType;
+import hellfirepvp.astralsorcery.common.registry.RegistryPerkAttributeTypes;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 
 import javax.annotation.Nullable;
@@ -26,13 +27,14 @@ import java.util.Map;
 public class PerkAttributeTypeHelper {
 
     @Nullable
-    public static PerkAttributeType findVanillaType(Attribute attribute) {
-        return RegistriesAS.REGISTRY_PERK_ATTRIBUTE_TYPES.getValues().stream()
+    public static PerkAttributeType findVanillaType(net.minecraft.world.entity.ai.attributes.Attribute attribute) {
+        return RegistryPerkAttributeTypes.REGISTER.getEntries().stream()
+                .map(net.minecraftforge.registries.RegistryObject::get)
                 .filter(type -> type instanceof VanillaPerkAttributeType)
                 .map(type -> (VanillaPerkAttributeType) type)
                 .filter(type -> type.getAttribute() == attribute)
-                .findFirst()
                 .map(type -> (PerkAttributeType) type)
+                .findFirst()
                 .orElse(null);
     }
 }

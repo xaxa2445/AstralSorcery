@@ -12,6 +12,7 @@ import com.google.common.collect.Lists;
 import hellfirepvp.astralsorcery.common.data.config.base.ConfigDataAdapter;
 import hellfirepvp.astralsorcery.common.data.config.registry.sets.PerkAttributeEntry;
 import hellfirepvp.astralsorcery.common.lib.PerkAttributeTypesAS;
+import hellfirepvp.astralsorcery.common.registry.RegistryPerkAttributeTypes;
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -33,22 +34,22 @@ public class WeightedPerkAttributeRegistry extends ConfigDataAdapter<PerkAttribu
     @Override
     public List<PerkAttributeEntry> getDefaultValues() {
         return Lists.newArrayList(
-                new PerkAttributeEntry(PerkAttributeTypesAS.ATTR_TYPE_HEALTH,                        2),
-                new PerkAttributeEntry(PerkAttributeTypesAS.ATTR_TYPE_MOVESPEED,                     8),
-                new PerkAttributeEntry(PerkAttributeTypesAS.ATTR_TYPE_ARMOR,                         8),
-                new PerkAttributeEntry(PerkAttributeTypesAS.ATTR_TYPE_REACH,                         4),
-                new PerkAttributeEntry(PerkAttributeTypesAS.ATTR_TYPE_ATTACK_SPEED,                  2),
-                new PerkAttributeEntry(PerkAttributeTypesAS.ATTR_TYPE_MELEE_DAMAGE,                  8),
-                new PerkAttributeEntry(PerkAttributeTypesAS.ATTR_TYPE_PROJ_DAMAGE,                   8),
-                new PerkAttributeEntry(PerkAttributeTypesAS.ATTR_TYPE_INC_HARVEST_SPEED,             2),
-                new PerkAttributeEntry(PerkAttributeTypesAS.ATTR_TYPE_INC_CRIT_CHANCE,               4),
-                new PerkAttributeEntry(PerkAttributeTypesAS.ATTR_TYPE_INC_CRIT_MULTIPLIER,           4),
-                new PerkAttributeEntry(PerkAttributeTypesAS.ATTR_TYPE_INC_ALL_ELEMENTAL_RESIST,      2),
-                new PerkAttributeEntry(PerkAttributeTypesAS.ATTR_TYPE_INC_DODGE,                     2),
-                new PerkAttributeEntry(PerkAttributeTypesAS.ATTR_TYPE_LIFE_RECOVERY,                 2),
-                new PerkAttributeEntry(PerkAttributeTypesAS.ATTR_TYPE_ALIGNMENT_CHARGE_MAXIMUM,      3),
-                new PerkAttributeEntry(PerkAttributeTypesAS.ATTR_TYPE_ALIGNMENT_CHARGE_REGENERATION, 3),
-                new PerkAttributeEntry(PerkAttributeTypesAS.ATTR_TYPE_INC_PERK_EXP,                  1)
+                new PerkAttributeEntry(RegistryPerkAttributeTypes.ATTR_TYPE_HEALTH.get(),                        2),
+                new PerkAttributeEntry(RegistryPerkAttributeTypes.ATTR_TYPE_MOVESPEED.get(),                     8),
+                new PerkAttributeEntry(RegistryPerkAttributeTypes.ATTR_TYPE_ARMOR.get(),                         8),
+                new PerkAttributeEntry(RegistryPerkAttributeTypes.ATTR_TYPE_REACH.get(),                         4),
+                new PerkAttributeEntry(RegistryPerkAttributeTypes.ATTR_TYPE_ATTACK_SPEED.get(),                  2),
+                new PerkAttributeEntry(RegistryPerkAttributeTypes.ATTR_TYPE_MELEE_DAMAGE.get(),                  8),
+                new PerkAttributeEntry(RegistryPerkAttributeTypes.ATTR_TYPE_PROJ_DAMAGE.get(),                   8),
+                new PerkAttributeEntry(RegistryPerkAttributeTypes.ATTR_TYPE_INC_HARVEST_SPEED.get(),             2),
+                new PerkAttributeEntry(RegistryPerkAttributeTypes.ATTR_TYPE_INC_CRIT_CHANCE.get(),               4),
+                new PerkAttributeEntry(RegistryPerkAttributeTypes.ATTR_TYPE_INC_CRIT_MULTIPLIER.get(),           4),
+                new PerkAttributeEntry(RegistryPerkAttributeTypes.ATTR_TYPE_INC_ALL_ELEMENTAL_RESIST.get(),      2),
+                new PerkAttributeEntry(RegistryPerkAttributeTypes.ATTR_TYPE_INC_DODGE.get(),                     2),
+                new PerkAttributeEntry(RegistryPerkAttributeTypes.ATTR_TYPE_LIFE_RECOVERY.get(),                 2),
+                new PerkAttributeEntry(RegistryPerkAttributeTypes.ATTR_TYPE_ALIGNMENT_CHARGE_MAXIMUM.get(),      3),
+                new PerkAttributeEntry(RegistryPerkAttributeTypes.ATTR_TYPE_ALIGNMENT_CHARGE_REGENERATION.get(), 3),
+                new PerkAttributeEntry(RegistryPerkAttributeTypes.ATTR_TYPE_INC_PERK_EXP.get(),                  1)
         );
     }
 

@@ -91,7 +91,7 @@ public class TileGemCrystals extends TileEntityTick {
     }
 
     public void setGrowth(BlockGemCrystalCluster.GrowthStageType stage) {
-        BlockState next = BlocksAS.GEM_CRYSTAL_CLUSTER.defaultBlockState().setValue(BlockGemCrystalCluster.STAGE, stage);
+        BlockState next = BlocksAS.GEM_CRYSTAL_CLUSTER.get().defaultBlockState().setValue(BlockGemCrystalCluster.STAGE, stage);
         this.level.setBlock(this.worldPosition, next, 3);
     }
 }

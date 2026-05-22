@@ -11,6 +11,7 @@ package hellfirepvp.astralsorcery.common.data.config.registry.sets;
 import hellfirepvp.astralsorcery.common.data.config.base.ConfigDataSet;
 import hellfirepvp.astralsorcery.common.lib.RegistriesAS;
 import hellfirepvp.astralsorcery.common.perk.type.PerkAttributeType;
+import hellfirepvp.astralsorcery.common.registry.RegistryPerkAttributeTypes;
 import net.minecraft.resources.ResourceLocation;
 
 import javax.annotation.Nonnull;
@@ -48,7 +49,11 @@ public class PerkAttributeEntry implements ConfigDataSet {
             return null;
         }
         ResourceLocation keyAttributeType = new ResourceLocation(split[0]);
-        PerkAttributeType type = RegistriesAS.REGISTRY_PERK_ATTRIBUTE_TYPES.getValue(keyAttributeType);
+        PerkAttributeType type = RegistryPerkAttributeTypes.REGISTER.getEntries().stream()
+                .filter(ro -> ro.getId().equals(keyAttributeType))
+                .map(net.minecraftforge.registries.RegistryObject::get)
+                .findFirst()
+                .orElse(null);
         if (type == null) {
             return null;
         }

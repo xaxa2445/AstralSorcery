@@ -20,7 +20,7 @@ import net.minecraft.world.item.Item;
  */
 public class ItemResonatingGem extends Item {
 
-    public ItemResonatingGem() {
-        super(new Properties());
+    public ItemResonatingGem(Item.Properties properties) {
+        super(properties);
     }
 }

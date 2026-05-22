@@ -1,5 +1,9 @@
 {
-  "parent": "forge:item/bucket_drip",
-  "loader": "forge:bucket",
-  "fluid": "astralsorcery:liquid_starlight"
+  "parent": "forge:item/bucket",
+  "loader": "forge:fluid_container",
+  "fluid": "astralsorcery:liquid_starlight",
+  "textures": {
+    "layer0": "minecraft:item/bucket",
+    "mask": "astralsorcery:item/bucket_mask"
+  }
 }

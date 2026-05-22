@@ -11,10 +11,10 @@ package hellfirepvp.astralsorcery.client.effect.function;
 import hellfirepvp.astralsorcery.client.ClientScheduler;
 import hellfirepvp.astralsorcery.client.effect.EntityVisualFX;
 import hellfirepvp.astralsorcery.client.util.RenderingVectorUtils;
+import net.minecraft.util.RandomSource;
 
 import javax.annotation.Nonnull;
 import java.awt.*;
-import java.util.Random;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -25,7 +25,7 @@ import java.util.Random;
  */
 public interface VFXColorFunction<T extends EntityVisualFX> {
 
-    static final Random rand = new Random();
+    static final RandomSource rand = RandomSource.create();
 
     public static VFXColorFunction<? extends EntityVisualFX> WHITE = constant(Color.WHITE);
     public static VFXColorFunction<? extends EntityVisualFX> BLACK = constant(Color.BLACK);

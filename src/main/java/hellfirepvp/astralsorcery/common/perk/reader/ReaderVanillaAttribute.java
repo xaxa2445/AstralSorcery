@@ -35,8 +35,8 @@ public class ReaderVanillaAttribute extends PerkAttributeReader {
     protected final Attribute attribute;
     protected boolean formatAsDecimal = false;
 
-    public ReaderVanillaAttribute(PerkAttributeType type, Attribute reference) {
-        super(type);
+    public ReaderVanillaAttribute(String name, java.util.function.Supplier<PerkAttributeType> type, Attribute reference) {
+        super(name, type);
         this.attribute = reference;
     }
 
@@ -47,14 +47,13 @@ public class ReaderVanillaAttribute extends PerkAttributeReader {
 
     @Override
     public double getDefaultValue(PerkAttributeMap statMap, Player player, LogicalSide side) {
-        // En 1.20.1, getAttribute puede devolver null, usamos una comprobación segura
         var instance = player.getAttribute(this.attribute);
         return instance != null ? instance.getBaseValue() : 0;
     }
 
     @Override
     public double getModifierValueForMode(PerkAttributeMap statMap, Player player, LogicalSide side, ModifierType mode) {
-        return statMap.getModifier(player, ResearchHelper.getProgress(player, side), this.getType(), mode);
+        return statMap.getModifier(player, ResearchHelper.getProgress(player, side), this.getAttributeType(), mode);
     }
 
     @Override

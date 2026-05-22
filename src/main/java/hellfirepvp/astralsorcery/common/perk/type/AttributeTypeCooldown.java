@@ -8,6 +8,7 @@
 
 package hellfirepvp.astralsorcery.common.perk.type;
 
+import hellfirepvp.astralsorcery.AstralSorcery;
 import hellfirepvp.astralsorcery.common.data.research.PlayerProgress;
 import hellfirepvp.astralsorcery.common.data.research.ResearchHelper;
 import hellfirepvp.astralsorcery.common.event.AttributeEvent;
@@ -32,7 +33,7 @@ import net.minecraftforge.fml.LogicalSide;
 public class AttributeTypeCooldown extends PerkAttributeType {
 
     public AttributeTypeCooldown() {
-        super(PerkAttributeTypesAS.KEY_ATTR_TYPE_COOLDOWN_REDUCTION, true);
+        super(AstralSorcery.key("cooldown_reduction"), true);
     }
 
     @Override

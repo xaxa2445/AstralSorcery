@@ -34,6 +34,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.fml.LogicalSide;
 import org.joml.Matrix4f;
@@ -141,7 +142,7 @@ public abstract class ConstellationDiscoveryScreen<D extends ConstellationDiscov
         super.render(renderStack, mouseX, mouseY, partialTicks);
     }
 
-    protected void renderDrawnLines(GuiGraphics renderStack, Random rand, float pTicks) {
+    protected void renderDrawnLines(GuiGraphics renderStack, RandomSource rand, float pTicks) {
         if (!canDraw()) {
             this.clearDrawing();
             return;

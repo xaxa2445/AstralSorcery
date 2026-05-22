@@ -12,7 +12,8 @@ import hellfirepvp.astralsorcery.common.auxiliary.charge.AlignmentChargeHandler;
 import hellfirepvp.astralsorcery.common.constellation.mantle.MantleEffect;
 import hellfirepvp.astralsorcery.common.event.EventFlags;
 import hellfirepvp.astralsorcery.common.item.armor.ItemMantle;
-import hellfirepvp.astralsorcery.common.lib.ConstellationsAS;
+
+import hellfirepvp.astralsorcery.common.registry.RegistryConstellations;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -41,7 +42,7 @@ public class MantleEffectOctans extends MantleEffect {
     public static OctansConfig CONFIG = new OctansConfig();
 
     public MantleEffectOctans() {
-        super(ConstellationsAS.octans);
+        super(RegistryConstellations.OCTANS);
     }
 
     @Override
@@ -81,7 +82,7 @@ public class MantleEffectOctans extends MantleEffect {
         Player player = event.getEntity();
         if (player.isEyeInFluid(FluidTags.WATER) && !EnchantmentHelper.hasAquaAffinity(player)) {
             LogicalSide side = player.level().isClientSide() ? LogicalSide.CLIENT : LogicalSide.SERVER;
-            MantleEffectOctans octans = ItemMantle.getEffect(player, ConstellationsAS.octans);
+            MantleEffectOctans octans = ItemMantle.getEffect(player, RegistryConstellations.OCTANS.get());
             if (octans != null && AlignmentChargeHandler.INSTANCE.hasCharge(player, side, CONFIG.chargeCostPerBreakSpeed.get())) {
                 //Grab helmet
                 ItemStack existing = player.getItemBySlot(EquipmentSlot.HEAD);
@@ -105,7 +106,7 @@ public class MantleEffectOctans extends MantleEffect {
 
     private void handleUnderwaterUnwavering(LivingKnockBackEvent event) {
         if (event.getEntity().isEyeInFluid(FluidTags.WATER)) {
-            MantleEffectOctans octans = ItemMantle.getEffect(event.getEntity(), ConstellationsAS.octans);
+            MantleEffectOctans octans = ItemMantle.getEffect(event.getEntity(), RegistryConstellations.OCTANS.get());
             if (octans != null) {
                 event.setCanceled(true);
             }
@@ -114,7 +115,7 @@ public class MantleEffectOctans extends MantleEffect {
 
     public static boolean shouldPreventWaterSlowdown(ItemStack elytraStack, LivingEntity wearingEntity) {
         if (elytraStack.getItem() instanceof ItemMantle) {
-            MantleEffect effect = ItemMantle.getEffect(wearingEntity, ConstellationsAS.octans);
+            MantleEffect effect = ItemMantle.getEffect(wearingEntity, RegistryConstellations.OCTANS.get());
             return effect != null;
         }
         return false;

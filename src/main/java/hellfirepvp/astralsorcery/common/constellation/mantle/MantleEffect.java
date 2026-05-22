@@ -14,6 +14,7 @@ import hellfirepvp.astralsorcery.client.effect.function.VFXColorFunction;
 import hellfirepvp.astralsorcery.client.effect.handler.EffectHelper;
 import hellfirepvp.astralsorcery.client.effect.vfx.FXFacingParticle;
 import hellfirepvp.astralsorcery.client.lib.EffectTemplatesAS;
+import hellfirepvp.astralsorcery.common.constellation.IConstellation;
 import hellfirepvp.astralsorcery.common.constellation.IWeakConstellation;
 import hellfirepvp.astralsorcery.common.data.config.base.ConfigEntry;
 import hellfirepvp.astralsorcery.common.event.PlayerAffectionFlags;
@@ -43,6 +44,7 @@ import java.awt.*;
 import java.util.EnumSet;
 import java.util.Random;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -55,30 +57,55 @@ public abstract class MantleEffect implements ITickHandler {
 
     protected static final Random rand = new Random();
 
-    private final PlayerAffectionFlags.AffectionFlag playerAffectionFlag;
-    private final IWeakConstellation constellation;
+    // 1. Cambiamos el campo a un Supplier diferido
+    private final Supplier<? extends IConstellation> constellationSupplier;
+
+    // Estos campos ya no pueden ser finales estáticos porque se resuelven dinámicamente
+    private PlayerAffectionFlags.AffectionFlag playerAffectionFlag;
     private ResourceLocation registryName;
+    private boolean initialized = false;
 
-    public MantleEffect(IWeakConstellation constellation) {
-        this.constellation = constellation;
-        this.registryName = this.constellation.getRegistryName();
-        this.playerAffectionFlag = new PlayerAffectionFlags.NoOpAffectionFlag(AstralSorcery.key("mantle_effect_" + constellation.getSimpleName()));
+    // 2. El constructor ahora recibe el Supplier de forma segura sin evaluar
+    public MantleEffect(Supplier<? extends IConstellation> constellationSupplier) {
+        this.constellationSupplier = constellationSupplier;
 
+        // Adjuntar escuchas es seguro en el constructor ya que no requiere el objeto de la constelación
         this.attachEventListeners(MinecraftForge.EVENT_BUS);
         this.attachTickHandlers(AstralSorcery.getProxy().getTickManager()::register);
     }
 
+    /**
+     * Inicializa las variables internas la primera vez que se requiere la constelación en runtime.
+     */
+    private void ensureInitialized() {
+        if (this.initialized) return;
+
+        IConstellation constellation = this.constellationSupplier.get();
+        if (constellation != null) {
+            this.registryName = constellation.getRegistryName();
+            this.playerAffectionFlag = new PlayerAffectionFlags.NoOpAffectionFlag(
+                    AstralSorcery.key("mantle_effect_" + constellation.getSimpleName())
+            );
+        } else {
+            this.registryName = AstralSorcery.key("none");
+            this.playerAffectionFlag = null;
+        }
+        this.initialized = true;
+    }
+
     public ResourceLocation getID() {
+        ensureInitialized();
         return this.registryName;
     }
 
-    public final IWeakConstellation getAssociatedConstellation() {
-        return this.constellation;
+    public final IConstellation getAssociatedConstellation() {
+        return this.constellationSupplier.get();
     }
 
     public abstract Config getConfig();
 
     public final PlayerAffectionFlags.AffectionFlag getPlayerAffectionFlag() {
+        ensureInitialized();
         return playerAffectionFlag;
     }
 
@@ -104,7 +131,7 @@ public abstract class MantleEffect implements ITickHandler {
         if (player == Minecraft.getInstance().player && Minecraft.getInstance().options.getCameraType().isFirstPerson()) {
             chance *= 0.1F;
         }
-        if (rand.nextFloat() < chance) {
+        if (rand.nextFloat() < chance && this.getAssociatedConstellation() != null) {
             Color c = this.getAssociatedConstellation().getConstellationColor();
             if (c != null) {
                 float width = player.getBbWidth() * 0.8F;
@@ -143,7 +170,7 @@ public abstract class MantleEffect implements ITickHandler {
 
     @Override
     public final void tick(TickEvent.Type type, Object... context) {
-        if (!this.getConfig().enabled.get()) {
+        if (!this.getConfig().enabled.get() || this.getAssociatedConstellation() == null) {
             return;
         }
 
@@ -158,7 +185,9 @@ public abstract class MantleEffect implements ITickHandler {
             if (!(pl instanceof ServerPlayer) || MiscUtils.isPlayerFakeMP((ServerPlayer) pl)) {
                 return;
             }
-            PlayerAffectionFlags.markPlayerAffected(pl, this.playerAffectionFlag);
+            if (this.getPlayerAffectionFlag() != null) {
+                PlayerAffectionFlags.markPlayerAffected(pl, this.getPlayerAffectionFlag());
+            }
             this.tickServer(pl);
         } else {
             this.tickClient(pl);
@@ -193,9 +222,7 @@ public abstract class MantleEffect implements ITickHandler {
     }
 
     public static class Config extends ConfigEntry {
-
         private final boolean defaultEnabled = true;
-
         public ForgeConfigSpec.BooleanValue enabled;
 
         public Config(String constellationName) {
@@ -208,6 +235,28 @@ public abstract class MantleEffect implements ITickHandler {
                     .comment("Set this to false to disable this mantle effect")
                     .translation(translationKey("enabled"))
                     .define("enabled", this.defaultEnabled);
+        }
+    }
+
+    public static final class Empty extends MantleEffect {
+        // Para la instancia vacía pasamos una lambda que devuelva null siempre de forma segura
+        public Empty() {
+            super(() -> null);
+        }
+
+        @Override
+        public Config getConfig() {
+            return new Config("none") {
+                @Override
+                public void createEntries(ForgeConfigSpec.Builder cfgBuilder) {
+                    this.enabled = cfgBuilder.define("enabled", false);
+                }
+            };
+        }
+
+        @Override
+        protected boolean usesTickMethods() {
+            return false;
         }
     }
 }

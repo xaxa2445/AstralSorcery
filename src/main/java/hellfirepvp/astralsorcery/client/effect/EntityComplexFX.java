@@ -11,12 +11,12 @@ package hellfirepvp.astralsorcery.client.effect;
 import hellfirepvp.astralsorcery.client.effect.function.RefreshFunction;
 import hellfirepvp.astralsorcery.client.util.RenderingUtils;
 import hellfirepvp.astralsorcery.common.util.data.Vector3;
+import net.minecraft.util.RandomSource;
 
 import javax.annotation.Nullable;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Random;
 import java.util.function.Supplier;
 
 /**
@@ -28,7 +28,7 @@ import java.util.function.Supplier;
  */
 public abstract class EntityComplexFX {
 
-    protected static final Random rand = new Random();
+    protected static final RandomSource rand = RandomSource.create();
     private static long counter = 0;
 
     private final long id;

@@ -13,9 +13,9 @@ import hellfirepvp.astralsorcery.client.effect.EntityVisualFX;
 import hellfirepvp.astralsorcery.client.effect.function.VFXRenderOffsetFunction;
 import hellfirepvp.astralsorcery.common.util.data.Vector3;
 import net.minecraft.util.Mth; // Reemplaza MathHelper
+import net.minecraft.util.RandomSource;
 
 import javax.annotation.Nonnull;
-import java.util.Random;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -31,7 +31,7 @@ public class RenderOffsetFornax implements VFXRenderOffsetFunction<EntityVisualF
     public Vector3 changeRenderPosition(@Nonnull EntityVisualFX fx, Vector3 interpolatedPos, float pTicks) {
         Vector3 currentMotion = fx.getMotion();
         Vector3 perp = currentMotion.clone().perpendicular().normalize().multiply(0.05);
-        Random r = new Random(fx.getId()); //LUL tho...
+        RandomSource r = RandomSource.create(fx.getId()); //LUL tho...
 
         int interv = (int) ((r.nextInt() + ClientScheduler.getClientTick()) % 9);
         float part = interv + pTicks;

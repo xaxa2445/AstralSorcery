@@ -39,7 +39,7 @@ import java.util.*;
  */
 public interface ItemBlockStorage {
 
-    Random random = new Random();
+    RandomSource random = RandomSource.create();
 
     static boolean storeBlockState(ItemStack stack, Level world, BlockPos pos) {
         if (MiscUtils.getTileAt(world, pos, BlockEntity.class, true) != null) {
@@ -119,9 +119,9 @@ public interface ItemBlockStorage {
         return states;
     }
 
-    static Random getPreviewRandomFromWorld(Level world) {
+    static RandomSource getPreviewRandomFromWorld(Level world) {
         long tempSeed = 0x6834F10A91B03F15L;
         tempSeed *= (world.getGameTime() / 40) << 8;
-        return new Random(tempSeed);
+        return RandomSource.create(tempSeed);
     }
 }

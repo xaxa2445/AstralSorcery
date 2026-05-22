@@ -187,7 +187,7 @@ public class TileIlluminator extends TileEntityTick {
             MiscUtils.executeWithChunk(level, at, at, (pos) -> {
                 if (this.doesSeeSky() && TileIlluminator.ILLUMINATOR_CHECK.test(level, pos, level.getBlockState(pos))) {
                     DyeColor color = this.getColor();
-                    BlockState toPlace = BlocksAS.FLARE_LIGHT.defaultBlockState().setValue(BlockFlareLight.COLOR, color);
+                    BlockState toPlace = BlocksAS.FLARE_LIGHT.get().defaultBlockState().setValue(BlockFlareLight.COLOR, color);
                     if (level.setBlock(pos, toPlace, 3)) {
                         EntityFlare.spawnAmbientFlare(level, this.getBlockPos());
                     }

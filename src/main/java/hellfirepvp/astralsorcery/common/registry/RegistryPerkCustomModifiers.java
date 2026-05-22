@@ -13,8 +13,13 @@ import hellfirepvp.astralsorcery.common.data.research.PlayerProgress;
 import hellfirepvp.astralsorcery.common.lib.PerkAttributeTypesAS;
 import hellfirepvp.astralsorcery.common.perk.modifier.PerkAttributeModifier;
 import hellfirepvp.astralsorcery.common.perk.type.ModifierType;
+import net.minecraft.core.Registry;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.player.Player;
+import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.LogicalSide;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.RegistryObject;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -32,71 +37,79 @@ public class RegistryPerkCustomModifiers {
 
     private RegistryPerkCustomModifiers() {}
 
-    private static final List<Runnable> QUEUE = new ArrayList<>();
+    // 1. ResourceKey de la base de datos de nuestros modificadores personalizados
+    public static final ResourceKey<Registry<PerkAttributeModifier>> KEY_PERK_ATTRIBUTE_MODIFIERS =
+            ResourceKey.createRegistryKey(AstralSorcery.key("perk_attribute_modifiers"));
 
-    public static void init() {
-        FOCUS_GELU = register(new PerkAttributeModifier(AstralSorcery.key("focus_gelu"),
-                PerkAttributeTypesAS.ATTR_TYPE_INC_PERK_EFFECT, ModifierType.ADDED_MULTIPLY, 0.02F) {
-            @Override
-            protected void initModifier() {
-                super.initModifier();
+    // 2. El DeferredRegister maestro enganchado al bus de Forge
+    public static final DeferredRegister<PerkAttributeModifier> REGISTER =
+            DeferredRegister.create(KEY_PERK_ATTRIBUTE_MODIFIERS, AstralSorcery.MODID);
 
-                this.setAbsolute();
-            }
+    public static final RegistryObject<PerkAttributeModifier> FOCUS_GELU = REGISTER.register("focus_gelu", () ->
+            new PerkAttributeModifier(AstralSorcery.key("focus_gelu"),
+                    () -> RegistryPerkAttributeTypes.ATTR_TYPE_INC_PERK_EFFECT.get(), ModifierType.ADDED_MULTIPLY, 0.02F) {
+                @Override
+                protected void initModifier() {
+                    super.initModifier();
+                    this.setAbsolute();
+                }
 
-            @Override
-            public float getValue(Player player, PlayerProgress progress) {
-                return getRawValue() * progress.getPerkData().getEffectGrantingPerks().size();
-            }
+                @Override
+                public float getValue(Player player, PlayerProgress progress) {
+                    return getRawValue() * progress.getPerkData().getEffectGrantingPerks().size();
+                }
 
-            @Override
-            public boolean hasDisplayString() {
-                return false;
-            }
-        });
-        FOCUS_ULTERIA = register(new PerkAttributeModifier(AstralSorcery.key("focus_ulteria"),
-                PerkAttributeTypesAS.ATTR_TYPE_INC_PERK_EXP, ModifierType.STACKING_MULTIPLY, 1F + 0.05F) {
-            @Override
-            protected void initModifier() {
-                super.initModifier();
+                @Override
+                public boolean hasDisplayString() {
+                    return false;
+                }
+            });
 
-                this.setAbsolute();
-            }
+    // Foco Ulteria: Incrementa la experiencia ganada basado en tus puntos de perks disponibles sin gastar
+    public static final RegistryObject<PerkAttributeModifier> FOCUS_ULTERIA = REGISTER.register("focus_ulteria", () ->
+            new PerkAttributeModifier(AstralSorcery.key("focus_ulteria"),
+                    () -> RegistryPerkAttributeTypes.ATTR_TYPE_INC_PERK_EXP.get(), ModifierType.STACKING_MULTIPLY, 1F + 0.05F) {
+                @Override
+                protected void initModifier() {
+                    super.initModifier();
+                    this.setAbsolute();
+                }
 
-            @Override
-            public float getValue(Player player, PlayerProgress progress) {
-                LogicalSide side = player.level().isClientSide() ? LogicalSide.CLIENT : LogicalSide.SERVER;
-                return 1F + (0.05F * progress.getPerkData().getAvailablePerkPoints(player, side));
-            }
+                @Override
+                public float getValue(Player player, PlayerProgress progress) {
+                    // 1.20.1: Usamos player.level().isClientSide() en sustitución de accesos antiguos de mundos
+                    LogicalSide side = player.level().isClientSide() ? LogicalSide.CLIENT : LogicalSide.SERVER;
+                    return 1F + (0.05F * progress.getPerkData().getAvailablePerkPoints(player, side));
+                }
 
-            @Override
-            public boolean hasDisplayString() {
-                return false;
-            }
-        });
-        FOCUS_VORUX = register(new PerkAttributeModifier(AstralSorcery.key("focus_vorux"),
-                PerkAttributeTypesAS.ATTR_TYPE_INC_PERK_EFFECT, ModifierType.ADDED_MULTIPLY, 0.01F) {
-            @Override
-            protected void initModifier() {
-                super.initModifier();
+                @Override
+                public boolean hasDisplayString() {
+                    return false;
+                }
+            });
 
-                this.setAbsolute();
-            }
+    // Foco Vorux: Variante matemática del incremento de efecto estelar
+    public static final RegistryObject<PerkAttributeModifier> FOCUS_VORUX = REGISTER.register("focus_vorux", () ->
+            new PerkAttributeModifier(AstralSorcery.key("focus_vorux"),
+                    () -> RegistryPerkAttributeTypes.ATTR_TYPE_INC_PERK_EFFECT.get(), ModifierType.ADDED_MULTIPLY, 0.01F) {
+                @Override
+                protected void initModifier() {
+                    super.initModifier();
+                    this.setAbsolute();
+                }
 
-            @Override
-            public float getValue(Player player, PlayerProgress progress) {
-                return getRawValue() * progress.getPerkData().getEffectGrantingPerks().size();
-            }
+                @Override
+                public float getValue(Player player, PlayerProgress progress) {
+                    return getRawValue() * progress.getPerkData().getEffectGrantingPerks().size();
+                }
 
-            @Override
-            public boolean hasDisplayString() {
-                return false;
-            }
-        });
-    }
+                @Override
+                public boolean hasDisplayString() {
+                    return false;
+                }
+            });
 
-    private static <T extends PerkAttributeModifier> T register(T modifier) {
-        AstralSorcery.getProxy().getRegistryPrimer().register(PerkAttributeModifier.class, modifier, modifier.getRegistryName());
-        return modifier;
+    public static void register(IEventBus modEventBus) {
+        REGISTER.register(modEventBus);
     }
 }

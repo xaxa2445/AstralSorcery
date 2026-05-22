@@ -183,8 +183,10 @@ public class LiquidInfusion extends CustomMatcherRecipe implements GatedRecipe.P
         return true;
     }
 
+    @SuppressWarnings("unchecked")
     @Override
     public CustomRecipeSerializer<?> getSerializer() {
-        return RecipeSerializersAS.LIQUID_INFUSION_SERIALIZER;
+        // Paréntesis para invocar el método y cast con comodín
+        return (CustomRecipeSerializer<?>) RecipeSerializersAS.LIQUID_INFUSION_SERIALIZER();
     }
 }

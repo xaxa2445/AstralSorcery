@@ -14,7 +14,8 @@ import hellfirepvp.astralsorcery.client.effect.handler.EffectHelper;
 import hellfirepvp.astralsorcery.client.lib.EffectTemplatesAS;
 import hellfirepvp.astralsorcery.common.constellation.mantle.MantleEffect;
 import hellfirepvp.astralsorcery.common.lib.ColorsAS;
-import hellfirepvp.astralsorcery.common.lib.ConstellationsAS;
+
+import hellfirepvp.astralsorcery.common.registry.RegistryConstellations;
 import hellfirepvp.astralsorcery.common.util.block.BlockDiscoverer;
 import hellfirepvp.astralsorcery.common.util.data.Vector3;
 import net.minecraft.core.BlockPos;
@@ -47,7 +48,7 @@ public class MantleEffectLucerna extends MantleEffect {
     public static LucernaConfig CONFIG = new LucernaConfig();
 
     public MantleEffectLucerna() {
-        super(ConstellationsAS.lucerna);
+        super(RegistryConstellations.LUCERNA);
     }
 
     @Override

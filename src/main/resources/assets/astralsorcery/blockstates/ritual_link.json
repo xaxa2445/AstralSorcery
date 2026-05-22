@@ -1,7 +1,7 @@
 {
   "variants": {
     "": {
-      "model": "astralsorcery:block/multilayer/ritual_link"
+      "model": "astralsorcery:block/ritual_link"
     }
   }
 }

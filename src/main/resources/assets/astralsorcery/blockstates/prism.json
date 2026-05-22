@@ -2,46 +2,46 @@
   "multipart": [
     {
       "when": {
-        "against": "up"
+        "facing": "up"
       },
       "apply": {
-        "model": "astralsorcery:block/multilayer/prism",
+        "model": "astralsorcery:block/prism",
         "x": 180
       }
     },
     {
       "when": {
         "has_lens": "true",
-        "against": "up"
+        "facing": "up"
       },
       "apply": {
-        "model": "astralsorcery:block/multilayer/prism_colored",
+        "model": "astralsorcery:block/prism_colored",
         "x": 180
       }
     },
     {
       "when": {
-        "against": "down"
+        "facing": "down"
       },
       "apply": {
-        "model": "astralsorcery:block/multilayer/prism"
+        "model": "astralsorcery:block/prism"
       }
     },
     {
       "when": {
         "has_lens": "true",
-        "against": "down"
+        "facing": "down"
       },
       "apply": {
-        "model": "astralsorcery:block/multilayer/prism_colored"
+        "model": "astralsorcery:block/prism_colored"
       }
     },
     {
       "when": {
-        "against": "north"
+        "facing": "north"
       },
       "apply": {
-        "model": "astralsorcery:block/multilayer/prism",
+        "model": "astralsorcery:block/prism",
         "x": 90,
         "y": 180
       }
@@ -49,39 +49,39 @@
     {
       "when": {
         "has_lens": "true",
-        "against": "north"
+        "facing": "north"
       },
       "apply": {
-        "model": "astralsorcery:block/multilayer/prism_colored",
+        "model": "astralsorcery:block/prism_colored",
         "x": 90,
         "y": 180
       }
     },
     {
       "when": {
-        "against": "south"
+        "facing": "south"
       },
       "apply": {
-        "model": "astralsorcery:block/multilayer/prism",
+        "model": "astralsorcery:block/prism",
         "x": 90
       }
     },
     {
       "when": {
         "has_lens": "true",
-        "against": "south"
+        "facing": "south"
       },
       "apply": {
-        "model": "astralsorcery:block/multilayer/prism_colored",
+        "model": "astralsorcery:block/prism_colored",
         "x": 90
       }
     },
     {
       "when": {
-        "against": "east"
+        "facing": "east"
       },
       "apply": {
-        "model": "astralsorcery:block/multilayer/prism",
+        "model": "astralsorcery:block/prism",
         "x": 90,
         "y": 270
       }
@@ -89,20 +89,20 @@
     {
       "when": {
         "has_lens": "true",
-        "against": "east"
+        "facing": "east"
       },
       "apply": {
-        "model": "astralsorcery:block/multilayer/prism_colored",
+        "model": "astralsorcery:block/prism_colored",
         "x": 90,
         "y": 270
       }
     },
     {
       "when": {
-        "against": "west"
+        "facing": "west"
       },
       "apply": {
-        "model": "astralsorcery:block/multilayer/prism",
+        "model": "astralsorcery:block/prism",
         "x": 90,
         "y": 90
       }
@@ -110,10 +110,10 @@
     {
       "when": {
         "has_lens": "true",
-        "against": "west"
+        "facing": "west"
       },
       "apply": {
-        "model": "astralsorcery:block/multilayer/prism_colored",
+        "model": "astralsorcery:block/prism_colored",
         "x": 90,
         "y": 90
       }

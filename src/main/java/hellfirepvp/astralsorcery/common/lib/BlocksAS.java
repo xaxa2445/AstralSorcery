@@ -42,74 +42,80 @@ public class BlocksAS {
 
     private BlocksAS() {}
 
-    public static final RegistryObject<LiquidBlock> FLUID_LIQUID_STARLIGHT = RegistryFluids.LIQUID_STARLIGHT_BLOCK;
+    // Mármol Blanco
+    public static RegistryObject<BlockMarbleArch>          MARBLE_ARCH;
+    public static RegistryObject<BlockMarbleBricks>        MARBLE_BRICKS;
+    public static RegistryObject<BlockMarbleChiseled>      MARBLE_CHISELED;
+    public static RegistryObject<BlockMarbleEngraved>      MARBLE_ENGRAVED;
+    public static RegistryObject<BlockMarblePillar>        MARBLE_PILLAR;
+    public static RegistryObject<BlockMarbleRaw>           MARBLE_RAW;
+    public static RegistryObject<BlockMarbleRuned>         MARBLE_RUNED;
+    public static RegistryObject<BlockSlabTemplate>        MARBLE_SLAB;
+    public static RegistryObject<BlockStairsTemplate>      MARBLE_STAIRS;
 
-    public static BlockMarbleArch          MARBLE_ARCH;
-    public static BlockMarbleBricks        MARBLE_BRICKS;
-    public static BlockMarbleChiseled      MARBLE_CHISELED;
-    public static BlockMarbleEngraved      MARBLE_ENGRAVED;
-    public static BlockMarblePillar        MARBLE_PILLAR;
-    public static BlockMarbleRaw           MARBLE_RAW;
-    public static BlockMarbleRuned         MARBLE_RUNED;
-    public static BlockSlabTemplate        MARBLE_SLAB;
-    public static BlockStairsTemplate      MARBLE_STAIRS;
-    public static BlockBlackMarbleArch     BLACK_MARBLE_ARCH;
-    public static BlockBlackMarbleBricks   BLACK_MARBLE_BRICKS;
-    public static BlockBlackMarbleChiseled BLACK_MARBLE_CHISELED;
-    public static BlockBlackMarbleEngraved BLACK_MARBLE_ENGRAVED;
-    public static BlockBlackMarblePillar   BLACK_MARBLE_PILLAR;
-    public static BlockBlackMarbleRaw      BLACK_MARBLE_RAW;
-    public static BlockBlackMarbleRuned    BLACK_MARBLE_RUNED;
-    public static BlockSlabTemplate        BLACK_MARBLE_SLAB;
-    public static BlockStairsTemplate      BLACK_MARBLE_STAIRS;
-    public static BlockInfusedWood         INFUSED_WOOD;
-    public static BlockInfusedWoodArch     INFUSED_WOOD_ARCH;
-    public static BlockInfusedWoodColumn   INFUSED_WOOD_COLUMN;
-    public static BlockInfusedWoodEngraved INFUSED_WOOD_ENGRAVED;
-    public static BlockInfusedWoodEnriched INFUSED_WOOD_ENRICHED;
-    public static BlockInfusedWoodInfused  INFUSED_WOOD_INFUSED;
-    public static BlockInfusedWoodPlanks   INFUSED_WOOD_PLANKS;
-    public static BlockStairsTemplate      INFUSED_WOOD_STAIRS;
-    public static BlockSlabTemplate        INFUSED_WOOD_SLAB;
+    // Mármol Negro
+    public static RegistryObject<BlockBlackMarbleArch>     BLACK_MARBLE_ARCH;
+    public static RegistryObject<BlockBlackMarbleBricks>   BLACK_MARBLE_BRICKS;
+    public static RegistryObject<BlockBlackMarbleChiseled> BLACK_MARBLE_CHISELED;
+    public static RegistryObject<BlockBlackMarbleEngraved> BLACK_MARBLE_ENGRAVED;
+    public static RegistryObject<BlockBlackMarblePillar>   BLACK_MARBLE_PILLAR;
+    public static RegistryObject<BlockBlackMarbleRaw>     BLACK_MARBLE_RAW;
+    public static RegistryObject<BlockBlackMarbleRuned>    BLACK_MARBLE_RUNED;
+    public static RegistryObject<BlockSlabTemplate>        BLACK_MARBLE_SLAB;
+    public static RegistryObject<BlockStairsTemplate>      BLACK_MARBLE_STAIRS;
 
-    public static BlockAquamarineSandOre AQUAMARINE_SAND_ORE;
-    public static BlockRockCrystalOre    ROCK_CRYSTAL_ORE;
-    public static BlockStarmetalOre      STARMETAL_ORE;
-    public static BlockStarmetal         STARMETAL;
-    public static BlockGlowFlower        GLOW_FLOWER;
+    // Madera Imbuida
+    public static RegistryObject<BlockInfusedWood>         INFUSED_WOOD;
+    public static RegistryObject<BlockInfusedWoodArch>     INFUSED_WOOD_ARCH;
+    public static RegistryObject<BlockInfusedWoodColumn>   INFUSED_WOOD_COLUMN;
+    public static RegistryObject<BlockInfusedWoodEngraved> INFUSED_WOOD_ENGRAVED;
+    public static RegistryObject<BlockInfusedWoodEnriched> INFUSED_WOOD_ENRICHED;
+    public static RegistryObject<BlockInfusedWoodInfused>  INFUSED_WOOD_INFUSED;
+    public static RegistryObject<BlockInfusedWoodPlanks>   INFUSED_WOOD_PLANKS;
+    public static RegistryObject<BlockStairsTemplate>      INFUSED_WOOD_STAIRS;
+    public static RegistryObject<BlockSlabTemplate>        INFUSED_WOOD_SLAB;
 
-    public static BlockSpectralRelay             SPECTRAL_RELAY;
-    public static BlockAltarDiscovery            ALTAR_DISCOVERY;
-    public static BlockAltarAttunement           ALTAR_ATTUNEMENT;
-    public static BlockAltarConstellation        ALTAR_CONSTELLATION;
-    public static BlockAltarRadiance             ALTAR_RADIANCE;
-    public static BlockAttunementAltar           ATTUNEMENT_ALTAR;
-    public static BlockCelestialCrystalCluster   CELESTIAL_CRYSTAL_CLUSTER;
-    public static BlockGemCrystalCluster         GEM_CRYSTAL_CLUSTER;
-    public static BlockRockCollectorCrystal      ROCK_COLLECTOR_CRYSTAL;
-    public static BlockCelestialCollectorCrystal CELESTIAL_COLLECTOR_CRYSTAL;
-    public static BlockLens                      LENS;
-    public static BlockPrism                     PRISM;
-    public static BlockRitualLink                RITUAL_LINK;
-    public static BlockRitualPedestal            RITUAL_PEDESTAL;
-    public static BlockInfuser                   INFUSER;
-    public static BlockChalice                   CHALICE;
-    public static BlockWell                      WELL;
-    public static BlockIlluminator               ILLUMINATOR;
-    public static BlockTelescope                 TELESCOPE;
-    public static BlockObservatory               OBSERVATORY;
-    public static BlockRefractionTable           REFRACTION_TABLE;
-    public static BlockTreeBeacon                TREE_BEACON;
-    public static BlockTreeBeaconComponent       TREE_BEACON_COMPONENT;
-    public static BlockCelestialGateway          GATEWAY;
-    public static BlockFountain                  FOUNTAIN;
-    public static BlockFountainPrime             FOUNTAIN_PRIME_LIQUID;
-    public static BlockFountainPrime             FOUNTAIN_PRIME_VORTEX;
-    public static BlockFountainPrime             FOUNTAIN_PRIME_ORE;
+    // Minerales
+    public static RegistryObject<BlockAquamarineSandOre> AQUAMARINE_SAND_ORE;
+    public static RegistryObject<BlockRockCrystalOre>    ROCK_CRYSTAL_ORE;
+    public static RegistryObject<BlockStarmetalOre>      STARMETAL_ORE;
+    public static RegistryObject<BlockStarmetal>         STARMETAL;
+    public static RegistryObject<BlockGlowFlower>        GLOW_FLOWER;
 
-    public static BlockFlareLight                FLARE_LIGHT;
-    public static BlockTranslucentBlock          TRANSLUCENT_BLOCK;
-    public static BlockVanishing                 VANISHING;
-    public static BlockStructural                STRUCTURAL;
+    // Máquinas y Tiles
+    public static RegistryObject<BlockSpectralRelay>             SPECTRAL_RELAY;
+    public static RegistryObject<BlockAltarDiscovery>            ALTAR_DISCOVERY;
+    public static RegistryObject<BlockAltarAttunement>           ALTAR_ATTUNEMENT;
+    public static RegistryObject<BlockAltarConstellation>        ALTAR_CONSTELLATION;
+    public static RegistryObject<BlockAltarRadiance>             ALTAR_RADIANCE;
+    public static RegistryObject<BlockAttunementAltar>           ATTUNEMENT_ALTAR;
+    public static RegistryObject<BlockCelestialCrystalCluster>   CELESTIAL_CRYSTAL_CLUSTER;
+    public static RegistryObject<BlockGemCrystalCluster>         GEM_CRYSTAL_CLUSTER;
+    public static RegistryObject<BlockRockCollectorCrystal>      ROCK_COLLECTOR_CRYSTAL;
+    public static RegistryObject<BlockCelestialCollectorCrystal> CELESTIAL_COLLECTOR_CRYSTAL;
+    public static RegistryObject<BlockLens>                      LENS;
+    public static RegistryObject<BlockPrism>                     PRISM;
+    public static RegistryObject<BlockRitualLink>                RITUAL_LINK;
+    public static RegistryObject<BlockRitualPedestal>            RITUAL_PEDESTAL;
+    public static RegistryObject<BlockInfuser>                   INFUSER;
+    public static RegistryObject<BlockChalice>                   CHALICE;
+    public static RegistryObject<BlockWell>                      WELL;
+    public static RegistryObject<BlockIlluminator>               ILLUMINATOR;
+    public static RegistryObject<BlockTelescope>                 TELESCOPE;
+    public static RegistryObject<BlockObservatory>               OBSERVATORY;
+    public static RegistryObject<BlockRefractionTable>           REFRACTION_TABLE;
+    public static RegistryObject<BlockTreeBeacon>                TREE_BEACON;
+    public static RegistryObject<BlockTreeBeaconComponent>       TREE_BEACON_COMPONENT;
+    public static RegistryObject<BlockCelestialGateway>          CELESTIAL_GATEWAY;
+    public static RegistryObject<BlockFountain>                  FOUNTAIN;
+    public static RegistryObject<BlockFountainPrime>             FOUNTAIN_PRIME_LIQUID;
+    public static RegistryObject<BlockFountainPrime>             FOUNTAIN_PRIME_VORTEX;
+    public static RegistryObject<BlockFountainPrime>             FOUNTAIN_PRIME_ORE;
+
+    // Bloques Técnicos
+    public static RegistryObject<BlockFlareLight>                FLARE_LIGHT;
+    public static RegistryObject<BlockTranslucentBlock>          TRANSLUCENT_BLOCK;
+    public static RegistryObject<BlockVanishing>                 VANISHING;
+    public static RegistryObject<BlockStructural>                STRUCTURAL;
 
 }

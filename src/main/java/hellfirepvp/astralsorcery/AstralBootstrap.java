@@ -7,27 +7,6 @@ import hellfirepvp.astralsorcery.common.starlight.transmission.registry.Transmis
 public class AstralBootstrap {
 
     public static void init() {
-        RegistryConstellationEffects.init();
-        RegistryMantleEffects.init();
-        RegistryEngravingEffects.init();
 
-        RegistryStructures.init();
-        RegistryWorldGeneration.init();
-
-        RegistryCrystalPropertyUsages.init();
-        RegistryCrystalProperties.init();
-        RegistryCrystalProperties.initDefaultAttributes();
-
-        RegistryRecipeTypes.init();
-        RegistryRecipeSerializers.init();
-        RegistryResearch.init();
-
-        TransmissionClassRegistry.setupRegistry();
-        SourceClassRegistry.setupRegistry();
-
-        RegistryPerkAttributeTypes.init();
-        RegistryPerkConverters.init();
-        RegistryPerkCustomModifiers.init();
-        RegistryPerkAttributeReaders.init();
     }
 }

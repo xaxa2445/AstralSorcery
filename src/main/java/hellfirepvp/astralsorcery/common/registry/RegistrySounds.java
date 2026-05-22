@@ -13,6 +13,9 @@ import hellfirepvp.astralsorcery.common.util.sound.CategorizedSoundEvent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.ForgeRegistries;
 
 import static hellfirepvp.astralsorcery.common.lib.SoundsAS.*;
 
@@ -25,7 +28,15 @@ import static hellfirepvp.astralsorcery.common.lib.SoundsAS.*;
  */
 public class RegistrySounds {
 
+    public static final DeferredRegister<SoundEvent> SOUNDS =
+            DeferredRegister.create(ForgeRegistries.SOUND_EVENTS, AstralSorcery.MODID);
+
     private RegistrySounds() {}
+
+    // Este método lo llamarás en el constructor de tu Mod
+    public static void register(IEventBus eventBus) {
+        SOUNDS.register(eventBus);
+    }
 
     public static void init() {
         BLOCK_COLOREDLENS_ATTACH = registerSound("block_coloredlens_attach", SoundSource.BLOCKS);
@@ -67,8 +78,9 @@ public class RegistrySounds {
         ResourceLocation id = AstralSorcery.key(jsonName);
         CategorizedSoundEvent se = new CategorizedSoundEvent(id, category);
 
-        AstralSorcery.getProxy().getRegistryPrimer()
-                .register((Class) SoundEvent.class, se, id);
+        // Registramos el SoundEvent que está DENTRO de tu clase personalizada
+        // Usamos el ID (jsonName) y un Supplier que devuelve el sound interno
+        SOUNDS.register(jsonName, se::getSoundEvent);
 
         return se;
     }

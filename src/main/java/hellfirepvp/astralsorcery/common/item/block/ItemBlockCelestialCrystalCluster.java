@@ -22,7 +22,6 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
 import javax.annotation.Nullable;
@@ -73,25 +72,14 @@ public class ItemBlockCelestialCrystalCluster extends ItemBlockCustom implements
         return null;
     }
 
-    @SubscribeEvent
-    public static void addItems(BuildCreativeModeTabContentsEvent event) {
-        if (event.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) {
-            for (int stage : BlockCelestialCrystalCluster.STAGE.getPossibleValues()) {
-                ItemStack stack = new ItemStack(BlocksAS.CELESTIAL_CRYSTAL_CLUSTER);
-                stack.setDamageValue(stage);
-                event.accept(stack);
-            }
-        }
-    }
-
     @Override
     public int getGeneratedPropertyTiers() {
-        return ItemsAS.CELESTIAL_CRYSTAL.getGeneratedPropertyTiers();
+        return ItemsAS.CELESTIAL_CRYSTAL.get().getGeneratedPropertyTiers();
     }
 
     @Override
     public int getMaxPropertyTiers() {
-        return ItemsAS.CELESTIAL_CRYSTAL.getMaxPropertyTiers();
+        return ItemsAS.CELESTIAL_CRYSTAL.get().getMaxPropertyTiers();
     }
 
     @Nullable

@@ -44,48 +44,36 @@ public abstract class TemplateStructure extends TemplateStructurePiece {
                              StructureTemplateManager templateManager,
                              BlockPos templatePosition,
                              ResourceLocation structureId) {
-
         super(
                 pieceType,
                 0,
                 templateManager,
                 structureId,
                 structureId.toString(),
-                getPlaceSettings(),
+                makeSettings(),
                 templatePosition
         );
-
-        this.templatePosition = templatePosition;
+        // En 1.20.1 la superclase ya guarda la posición, pero si necesitas el offset:
     }
 
     public TemplateStructure(StructurePieceType pieceType,
                              StructureTemplateManager templateManager,
                              CompoundTag tag) {
-
         super(
                 pieceType,
                 tag,
                 templateManager,
-                (id) -> getPlaceSettings()
+                (id) -> makeSettings()
         );
-
         if (tag.contains("yOffset")) {
             this.yOffset = tag.getInt("yOffset");
         }
     }
 
-    private static StructurePlaceSettings getPlaceSettings() {
+    private static StructurePlaceSettings makeSettings() {
         return new StructurePlaceSettings()
                 .setIgnoreEntities(true)
                 .addProcessor(BlockIgnoreProcessor.STRUCTURE_BLOCK);
-    }
-
-    /**
-     * Dummy placeholder requerido por el ctor super.
-     * El template real se carga luego mediante getStructureName().
-     */
-    private static ResourceLocation getStructureLocationStatic() {
-        return new ResourceLocation("astralsorcery", "empty");
     }
 
     @Override
@@ -94,6 +82,7 @@ public abstract class TemplateStructure extends TemplateStructurePiece {
         tag.putInt("yOffset", this.yOffset);
     }
 
+    @SuppressWarnings("unchecked")
     public <T extends TemplateStructure> T setYOffset(int offset) {
         this.yOffset = offset;
         return (T) this;
@@ -103,29 +92,22 @@ public abstract class TemplateStructure extends TemplateStructurePiece {
 
     @Override
     public void postProcess(WorldGenLevel level,
-                               StructureManager structureManager,
-                               ChunkGenerator generator,
-                               RandomSource random,
-                               BoundingBox boundingBox,
-                               ChunkPos chunkPos,
-                               BlockPos centerPos) {
+                            StructureManager structureManager,
+                            ChunkGenerator generator,
+                            RandomSource random,
+                            BoundingBox boundingBox,
+                            ChunkPos chunkPos,
+                            BlockPos centerPos) {
 
-        BlockPos oldPos = this.templatePosition;
-
-        this.templatePosition = this.templatePosition.offset(0, this.yOffset, 0);
+        // IMPORTANTE: En 1.20.1 es mejor aplicar el offset ANTES de llamar al super
+        // para que el BoundingBox se calcule correctamente en el espacio del mundo.
+        BlockPos originalPos = this.templatePosition;
+        this.templatePosition = originalPos.offset(0, this.yOffset, 0);
 
         try {
-            super.postProcess(
-                    level,
-                    structureManager,
-                    generator,
-                    random,
-                    boundingBox,
-                    chunkPos,
-                    centerPos
-            );
+            super.postProcess(level, structureManager, generator, random, boundingBox, chunkPos, centerPos);
         } finally {
-            this.templatePosition = oldPos;
+            this.templatePosition = originalPos; // Restauramos para no romper el guardado
         }
     }
 
@@ -135,15 +117,8 @@ public abstract class TemplateStructure extends TemplateStructurePiece {
                                     ServerLevelAccessor level,
                                     RandomSource random,
                                     BoundingBox box) {
-
-        if (box.isInside(pos)) {
-            MarkerManagerAS.handleMarker(
-                    function,
-                    pos,
-                    level,
-                    random,
-                    box
-            );
-        }
+        // No es necesario verificar box.isInside(pos) aquí, super ya lo hace,
+        // pero lo mantenemos si MarkerManagerAS requiere lógica extra.
+        MarkerManagerAS.handleMarker(function, pos, level, random, box);
     }
 }

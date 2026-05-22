@@ -85,8 +85,8 @@ public class ItemArchitectWand extends Item implements ItemBlockStorage, ItemOve
 
     private static final float COST_PER_PLACEMENT = 8F;
 
-    public ItemArchitectWand() {
-        super(new Properties().stacksTo(1));
+    public ItemArchitectWand(Item.Properties properties) {
+        super(properties);
     }
 
     @Override
@@ -279,10 +279,10 @@ public class ItemArchitectWand extends Item implements ItemBlockStorage, ItemOve
             placeAmounts.put(state, placer.isCreative() ? Integer.MAX_VALUE : tplStates.get(state).getB());
         }
         List<BlockState> placeableStates = Lists.newArrayList(placeAmounts.keySet());
-        Random rand = ItemBlockStorage.getPreviewRandomFromWorld(world);
+        RandomSource rand = ItemBlockStorage.getPreviewRandomFromWorld(world);
 
         for (BlockPos pos : foundPositions) {
-            Collections.shuffle(placeableStates, rand);
+            Collections.shuffle(placeableStates, new java.util.Random());
             BlockState toPlace = Iterables.getFirst(placeableStates, null);
 
             if (toPlace == null) {

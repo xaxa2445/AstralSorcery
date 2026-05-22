@@ -69,24 +69,24 @@ public class IntegrationJEI implements IModPlugin {
     @Override
     public void registerItemSubtypes(ISubtypeRegistration registry) {
         registry.useNbtForSubtypes(
-                ItemsAS.ATTUNED_ROCK_CRYSTAL,
-                ItemsAS.ATTUNED_CELESTIAL_CRYSTAL
+                ItemsAS.ATTUNED_ROCK_CRYSTAL.get(),
+                ItemsAS.ATTUNED_CELESTIAL_CRYSTAL.get()
         );
 
         registry.useNbtForSubtypes(
-                BlocksAS.ROCK_COLLECTOR_CRYSTAL.asItem(),
-                BlocksAS.CELESTIAL_COLLECTOR_CRYSTAL.asItem(),
-                BlocksAS.CELESTIAL_CRYSTAL_CLUSTER.asItem(),
-                BlocksAS.GEM_CRYSTAL_CLUSTER.asItem()
+                BlocksAS.ROCK_COLLECTOR_CRYSTAL.get().asItem(),
+                BlocksAS.CELESTIAL_COLLECTOR_CRYSTAL.get().asItem(),
+                BlocksAS.CELESTIAL_CRYSTAL_CLUSTER.get().asItem(),
+                BlocksAS.GEM_CRYSTAL_CLUSTER.get().asItem()
         );
 
-        registry.registerSubtypeInterpreter(VanillaTypes.ITEM_STACK, ItemsAS.RESONATOR, (stack, context) ->
+        registry.registerSubtypeInterpreter(VanillaTypes.ITEM_STACK, ItemsAS.RESONATOR.get(), (stack, context) ->
                 ItemResonator.getUpgrades(stack).stream()
                         .map(upgrade -> upgrade.getAppendix())
                         .collect(Collectors.joining(",")));
 
-        registry.registerSubtypeInterpreter(VanillaTypes.ITEM_STACK, ItemsAS.MANTLE, (stack, context) ->
-                Optional.ofNullable(ItemsAS.MANTLE.getConstellation(stack))
+        registry.registerSubtypeInterpreter(VanillaTypes.ITEM_STACK, ItemsAS.MANTLE.get(), (stack, context) ->
+                Optional.ofNullable(ItemsAS.MANTLE.get().getConstellation(stack))
                         .map(c -> c.getSimpleName())
                         .orElse("none"));
     }
@@ -96,10 +96,10 @@ public class IntegrationJEI implements IModPlugin {
         IGuiHelper guiHelper = registry.getJeiHelpers().getGuiHelper();
 
         if (CATEGORIES.isEmpty()) {
-            CATEGORIES.add(new CategoryAltar(ALTAR_DISCOVERY_TYPE, "altar_discovery", BlocksAS.ALTAR_DISCOVERY, guiHelper));
-            CATEGORIES.add(new CategoryAltar(ALTAR_ATTUNEMENT_TYPE, "altar_attunement", BlocksAS.ALTAR_ATTUNEMENT, guiHelper));
-            CATEGORIES.add(new CategoryAltar(ALTAR_CONSTELLATION_TYPE, "altar_constellation", BlocksAS.ALTAR_CONSTELLATION, guiHelper));
-            CATEGORIES.add(new CategoryAltar(ALTAR_TRAIT_TYPE, "altar_trait", BlocksAS.ALTAR_RADIANCE, guiHelper));
+            CATEGORIES.add(new CategoryAltar(ALTAR_DISCOVERY_TYPE, "altar_discovery", BlocksAS.ALTAR_DISCOVERY.get(), guiHelper));
+            CATEGORIES.add(new CategoryAltar(ALTAR_ATTUNEMENT_TYPE, "altar_attunement", BlocksAS.ALTAR_ATTUNEMENT.get(), guiHelper));
+            CATEGORIES.add(new CategoryAltar(ALTAR_CONSTELLATION_TYPE, "altar_constellation", BlocksAS.ALTAR_CONSTELLATION.get(), guiHelper));
+            CATEGORIES.add(new CategoryAltar(ALTAR_TRAIT_TYPE, "altar_trait", BlocksAS.ALTAR_RADIANCE.get(), guiHelper));
             CATEGORIES.add(new CategoryInfuser(guiHelper));
             CATEGORIES.add(new CategoryLiquidInteraction(guiHelper));
             CATEGORIES.add(new CategoryTransmutation(guiHelper));
@@ -128,14 +128,14 @@ public class IntegrationJEI implements IModPlugin {
 
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registry) {
-        registry.addRecipeCatalyst(new ItemStack(BlocksAS.ALTAR_DISCOVERY), ALTAR_DISCOVERY_TYPE);
-        registry.addRecipeCatalyst(new ItemStack(BlocksAS.ALTAR_ATTUNEMENT), ALTAR_ATTUNEMENT_TYPE);
-        registry.addRecipeCatalyst(new ItemStack(BlocksAS.ALTAR_CONSTELLATION), ALTAR_CONSTELLATION_TYPE);
-        registry.addRecipeCatalyst(new ItemStack(BlocksAS.ALTAR_RADIANCE), ALTAR_TRAIT_TYPE);
-        registry.addRecipeCatalyst(new ItemStack(BlocksAS.INFUSER), INFUSER_TYPE);
-        registry.addRecipeCatalyst(new ItemStack(BlocksAS.CHALICE), LIQUID_INTERACTION_TYPE);
-        registry.addRecipeCatalyst(new ItemStack(BlocksAS.LENS), TRANSMUTATION_TYPE);
-        registry.addRecipeCatalyst(new ItemStack(BlocksAS.WELL), WELL_TYPE);
+        registry.addRecipeCatalyst(new ItemStack(BlocksAS.ALTAR_DISCOVERY.get()), ALTAR_DISCOVERY_TYPE);
+        registry.addRecipeCatalyst(new ItemStack(BlocksAS.ALTAR_ATTUNEMENT.get()), ALTAR_ATTUNEMENT_TYPE);
+        registry.addRecipeCatalyst(new ItemStack(BlocksAS.ALTAR_CONSTELLATION.get()), ALTAR_CONSTELLATION_TYPE);
+        registry.addRecipeCatalyst(new ItemStack(BlocksAS.ALTAR_RADIANCE.get()), ALTAR_TRAIT_TYPE);
+        registry.addRecipeCatalyst(new ItemStack(BlocksAS.INFUSER.get()), INFUSER_TYPE);
+        registry.addRecipeCatalyst(new ItemStack(BlocksAS.CHALICE.get()), LIQUID_INTERACTION_TYPE);
+        registry.addRecipeCatalyst(new ItemStack(BlocksAS.LENS.get()), TRANSMUTATION_TYPE);
+        registry.addRecipeCatalyst(new ItemStack(BlocksAS.WELL.get()), WELL_TYPE);
     }
 
     @Override

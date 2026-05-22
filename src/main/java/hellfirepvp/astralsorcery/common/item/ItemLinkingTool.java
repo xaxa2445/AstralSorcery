@@ -30,9 +30,8 @@ import net.minecraftforge.fml.LogicalSide;
  */
 public class ItemLinkingTool extends Item implements IItemLinkingTool {
 
-    public ItemLinkingTool() {
-        super(new Properties()
-                .stacksTo(1));
+    public ItemLinkingTool(Item.Properties properties) {
+        super(properties);
     }
 
     @Override

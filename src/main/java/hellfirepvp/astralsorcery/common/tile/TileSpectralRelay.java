@@ -19,6 +19,7 @@ import hellfirepvp.astralsorcery.common.constellation.world.DayTimeHelper;
 import hellfirepvp.astralsorcery.common.item.ItemGlassLens;
 import hellfirepvp.astralsorcery.common.lib.StructureTypesAS;
 import hellfirepvp.astralsorcery.common.lib.TileEntityTypesAS;
+import hellfirepvp.astralsorcery.common.registry.RegistryStructureTypes;
 import hellfirepvp.astralsorcery.common.structure.types.StructureType;
 import hellfirepvp.astralsorcery.common.tile.altar.AltarCollectionCategory;
 import hellfirepvp.astralsorcery.common.tile.altar.TileAltar;
@@ -216,7 +217,7 @@ public class TileSpectralRelay extends TileEntityTick {
     @Override
     public StructureType getRequiredStructureType() {
         if (hasGlassLens()) {
-            return StructureTypesAS.PTYPE_SPECTRAL_RELAY;
+            return RegistryStructureTypes.PTYPE_SPECTRAL_RELAY.get();
         }
         return null;
     }

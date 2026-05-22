@@ -11,6 +11,7 @@ package hellfirepvp.astralsorcery.common.item;
 import hellfirepvp.astralsorcery.common.CommonProxy;
 import hellfirepvp.astralsorcery.common.entity.item.EntityStarmetal;
 import hellfirepvp.astralsorcery.common.lib.EntityTypesAS;
+import hellfirepvp.astralsorcery.common.registry.RegistryEntities;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -28,8 +29,8 @@ import org.jetbrains.annotations.Nullable;
  */
 public class ItemStarmetalIngot extends Item {
 
-    public ItemStarmetalIngot() {
-        super(new Properties()); // ❌ group eliminado en 1.20
+    public ItemStarmetalIngot(Item.Properties properties) {
+        super(properties);
     }
 
     @Override
@@ -42,7 +43,7 @@ public class ItemStarmetalIngot extends Item {
     public Entity createEntity(Level level, Entity location, ItemStack stack) {
 
         EntityStarmetal entity = new EntityStarmetal(
-                EntityTypesAS.ITEM_STARMETAL_INGOT.get(), // 🔥 IMPORTANTE
+                RegistryEntities.ITEM_STARMETAL_INGOT.get(), // 🔥 IMPORTANTE
                 level,
                 location.getX(),
                 location.getY(),

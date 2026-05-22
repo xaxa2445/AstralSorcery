@@ -29,7 +29,7 @@ import java.util.Optional;
 public class ContainerAltarAttunement extends ContainerAltarBase {
 
     public ContainerAltarAttunement(TileAltar altar, Inventory inv, int windowId) {
-        super(altar, ContainerTypesAS.ALTAR_ATTUNEMENT, inv, windowId);
+        super(altar, ContainerTypesAS.ALTAR_ATTUNEMENT(), inv, windowId);
     }
 
     @Override

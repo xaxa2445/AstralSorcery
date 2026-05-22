@@ -10,6 +10,7 @@ package hellfirepvp.astralsorcery.common.structure;
 
 import hellfirepvp.astralsorcery.common.lib.BlocksAS;
 import hellfirepvp.astralsorcery.common.lib.StructureTypesAS;
+import hellfirepvp.astralsorcery.common.registry.RegistryStructureTypes;
 import hellfirepvp.observerlib.api.util.PatternBlockArray;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
@@ -24,18 +25,18 @@ import net.minecraft.world.level.block.state.BlockState;
 public class PatternCelestialGateway extends PatternBlockArray {
 
     public PatternCelestialGateway() {
-        super(StructureTypesAS.PTYPE_CELESTIAL_GATEWAY.getRegistryName());
+        super(RegistryStructureTypes.PTYPE_CELESTIAL_GATEWAY.get().getRegistryName());
 
         makeStructure();
     }
 
     private void makeStructure() {
-        BlockState arch = BlocksAS.MARBLE_ARCH.defaultBlockState();
-        BlockState runed = BlocksAS.MARBLE_RUNED.defaultBlockState();
-        BlockState engraved = BlocksAS.MARBLE_ENGRAVED.defaultBlockState();
-        BlockState sooty = BlocksAS.BLACK_MARBLE_RAW.defaultBlockState();
+        BlockState arch = BlocksAS.MARBLE_ARCH.get().defaultBlockState();
+        BlockState runed = BlocksAS.MARBLE_RUNED.get().defaultBlockState();
+        BlockState engraved = BlocksAS.MARBLE_ENGRAVED.get().defaultBlockState();
+        BlockState sooty = BlocksAS.BLACK_MARBLE_RAW.get().defaultBlockState();
 
-        addBlock(BlocksAS.GATEWAY, BlockPos.ZERO);
+        addBlock(BlocksAS.CELESTIAL_GATEWAY.get(), BlockPos.ZERO);
 
         addBlockCube(arch, -3, -1, -3, 3, -1, 3);
         addBlockCube(sooty, -2, -1, -2, 2, -1, 2);

@@ -11,11 +11,11 @@ package hellfirepvp.astralsorcery.client.data.config.entry;
 import com.google.common.base.Predicates;
 import com.google.common.collect.Lists;
 import hellfirepvp.astralsorcery.common.data.config.base.ConfigEntry;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.common.ForgeConfigSpec;
 
 import java.util.List;
-import java.util.Random;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -82,7 +82,7 @@ public class RenderingConfig extends ConfigEntry {
 
         NONE(455) {
             @Override
-            public boolean shouldSpawn(Random r) {
+            public boolean shouldSpawn(RandomSource r) {
                 return false;
             }
         },
@@ -96,7 +96,7 @@ public class RenderingConfig extends ConfigEntry {
             this.rChance = rChance;
         }
 
-        public boolean shouldSpawn(Random r) {
+        public boolean shouldSpawn(RandomSource r) {
             return r.nextInt(this.rChance) == 0;
         }
 

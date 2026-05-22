@@ -80,7 +80,14 @@ public class BlockTransmutationBuilder extends CustomRecipeBuilder<BlockTransmut
         return this.addInputCheck(matchState, false);
     }
 
-    // ITag -> TagKey
+    // CORRECCIÓN 1.20.1: Sobrecarga para registrar un Tag directo sin obligar a pasar un display en el código del Provider
+    public BlockTransmutationBuilder addInputCheck(TagKey<Block> matchTag) {
+        // Le pasamos ItemStack.EMPTY, ya que nuestro nuevo BlockMatchInformation
+        // se encargará de asignarle una barrera temporal y resolverlo perezosamente en el render
+        this.stateCheck.add(new BlockMatchInformation(matchTag, ItemStack.EMPTY));
+        return this;
+    }
+
     public BlockTransmutationBuilder addInputCheck(TagKey<Block> matchTag, ItemStack display) {
         this.stateCheck.add(new BlockMatchInformation(matchTag, display));
         return this;
@@ -137,8 +144,9 @@ public class BlockTransmutationBuilder extends CustomRecipeBuilder<BlockTransmut
         return tr;
     }
 
+    @SuppressWarnings("unchecked")
     @Override
     protected CustomRecipeSerializer<BlockTransmutation> getSerializer() {
-        return RecipeSerializersAS.BLOCK_TRANSMUTATION_SERIALIZER;
+        return (CustomRecipeSerializer<BlockTransmutation>) RecipeSerializersAS.BLOCK_TRANSMUTATION_SERIALIZER();
     }
 }

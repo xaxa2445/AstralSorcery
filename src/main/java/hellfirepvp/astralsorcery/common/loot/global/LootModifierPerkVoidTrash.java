@@ -17,6 +17,7 @@ import hellfirepvp.astralsorcery.common.lib.PerkAttributeTypesAS;
 import hellfirepvp.astralsorcery.common.perk.PerkAttributeHelper;
 import hellfirepvp.astralsorcery.common.perk.PerkTree;
 import hellfirepvp.astralsorcery.common.perk.node.key.KeyVoidTrash;
+import hellfirepvp.astralsorcery.common.registry.RegistryPerkAttributeTypes;
 import hellfirepvp.astralsorcery.common.util.loot.LootUtil;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
@@ -74,7 +75,7 @@ public class LootModifierPerkVoidTrash extends LootModifier {
         }
 
         double chance = KeyVoidTrash.CONFIG.getOreChance() *
-                PerkAttributeHelper.getOrCreateMap(player, LogicalSide.SERVER).getModifier(player, prog, PerkAttributeTypesAS.ATTR_TYPE_INC_PERK_EFFECT);
+                PerkAttributeHelper.getOrCreateMap(player, LogicalSide.SERVER).getModifier(player, prog, RegistryPerkAttributeTypes.ATTR_TYPE_INC_PERK_EFFECT.get());
 
         // Al trabajar con ObjectArrayList, procesamos la lista de forma eficiente
         ObjectArrayList<ItemStack> newLoot = new ObjectArrayList<>();

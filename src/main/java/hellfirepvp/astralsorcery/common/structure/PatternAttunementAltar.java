@@ -11,6 +11,7 @@ package hellfirepvp.astralsorcery.common.structure;
 import hellfirepvp.astralsorcery.common.block.marble.BlockMarblePillar;
 import hellfirepvp.astralsorcery.common.lib.BlocksAS;
 import hellfirepvp.astralsorcery.common.lib.StructureTypesAS;
+import hellfirepvp.astralsorcery.common.registry.RegistryStructureTypes;
 import hellfirepvp.observerlib.api.block.MatchableState;
 import hellfirepvp.observerlib.api.block.SimpleMatchableBlock;
 import hellfirepvp.observerlib.api.util.PatternBlockArray;
@@ -29,16 +30,16 @@ import javax.annotation.Nonnull;
 public class PatternAttunementAltar extends PatternBlockArray {
 
     public PatternAttunementAltar() {
-        super(StructureTypesAS.PTYPE_ATTUNEMENT_ALTAR.getRegistryName());
+        super(RegistryStructureTypes.PTYPE_ATTUNEMENT_ALTAR.get().getRegistryName());
 
         makeStructure();
     }
 
     private void makeStructure() {
-        BlockState arch = BlocksAS.MARBLE_ARCH.defaultBlockState();
-        BlockState sooty = BlocksAS.BLACK_MARBLE_RAW.defaultBlockState();
+        BlockState arch = BlocksAS.MARBLE_ARCH.get().defaultBlockState();
+        BlockState sooty = BlocksAS.BLACK_MARBLE_RAW.get().defaultBlockState();
 
-        addBlock(BlocksAS.ATTUNEMENT_ALTAR, BlockPos.ZERO);
+        addBlock(BlocksAS.ATTUNEMENT_ALTAR.get(), BlockPos.ZERO);
 
         addBlockCube(arch, -7, -1, -8,  7, -1, -8);
         addBlockCube(arch, -7, -1,  8,  7, -1,  8);
@@ -78,19 +79,19 @@ public class PatternAttunementAltar extends PatternBlockArray {
     }
 
     private void pillar(int x, int y, int z) {
-        addBlock(BlocksAS.MARBLE_RUNED.defaultBlockState(), x, y,     z);
+        addBlock(BlocksAS.MARBLE_RUNED.get().defaultBlockState(), x, y,     z);
         addBlock(getPillarState(BlockMarblePillar.PillarType.BOTTOM), x, y + 1, z);
         addBlock(getPillarState(BlockMarblePillar.PillarType.MIDDLE), x, y + 2, z);
         addBlock(getPillarState(BlockMarblePillar.PillarType.TOP), x, y + 3, z);
-        addBlock(BlocksAS.MARBLE_CHISELED.defaultBlockState(), x, y + 4, z);
+        addBlock(BlocksAS.MARBLE_CHISELED.get().defaultBlockState(), x, y + 4, z);
     }
 
     private MatchableState getPillarState(BlockMarblePillar.PillarType type) {
-        return new SimpleMatchableBlock(BlocksAS.MARBLE_PILLAR) {
+        return new SimpleMatchableBlock(BlocksAS.MARBLE_PILLAR.get()) {
             @Nonnull
             @Override
             public BlockState getDescriptiveState(long tick) {
-                return BlocksAS.MARBLE_PILLAR.defaultBlockState().setValue(BlockMarblePillar.PILLAR_TYPE, type);
+                return BlocksAS.MARBLE_PILLAR.get().defaultBlockState().setValue(BlockMarblePillar.PILLAR_TYPE, type);
             }
         };
     }

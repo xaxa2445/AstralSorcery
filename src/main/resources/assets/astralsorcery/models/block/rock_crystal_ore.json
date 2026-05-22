@@ -1,0 +1,36 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "minecraft:block/stone",
+    "stone": "minecraft:block/stone",
+    "crystal": "astralsorcery:block/ore_rockcrystal"
+  },
+  "elements": [
+    {
+      "name": "base_stone",
+      "from": [ 0, 0, 0 ],
+      "to": [ 16, 16, 16 ],
+      "faces": {
+        "down":  { "texture": "#stone", "cullface": "down" },
+        "up":    { "texture": "#stone", "cullface": "up" },
+        "north": { "texture": "#stone", "cullface": "north" },
+        "south": { "texture": "#stone", "cullface": "south" },
+        "west":  { "texture": "#stone", "cullface": "west" },
+        "east":  { "texture": "#stone", "cullface": "east" }
+      }
+    },
+    {
+      "name": "crystal_overlay",
+      "from": [ -0.002, -0.002, -0.002 ],
+      "to": [ 16.002, 16.002, 16.002 ],
+      "faces": {
+        "down":  { "texture": "#crystal", "cullface": "down" },
+        "up":    { "texture": "#crystal", "cullface": "up" },
+        "north": { "texture": "#crystal", "cullface": "north" },
+        "south": { "texture": "#crystal", "cullface": "south" },
+        "west":  { "texture": "#crystal", "cullface": "west" },
+        "east":  { "texture": "#crystal", "cullface": "east" }
+      }
+    }
+  ]
+}

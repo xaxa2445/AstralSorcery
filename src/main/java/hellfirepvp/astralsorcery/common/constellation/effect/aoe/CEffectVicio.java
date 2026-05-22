@@ -18,7 +18,8 @@ import hellfirepvp.astralsorcery.common.constellation.effect.ConstellationEffect
 import hellfirepvp.astralsorcery.common.event.PlayerAffectionFlags;
 import hellfirepvp.astralsorcery.common.event.helper.EventHelperTemporaryFlight;
 import hellfirepvp.astralsorcery.common.lib.ColorsAS;
-import hellfirepvp.astralsorcery.common.lib.ConstellationsAS;
+
+import hellfirepvp.astralsorcery.common.registry.RegistryConstellations;
 import hellfirepvp.astralsorcery.common.tile.TileRitualPedestal;
 import hellfirepvp.astralsorcery.common.util.block.ILocatable;
 import hellfirepvp.astralsorcery.common.util.data.Vector3;
@@ -48,7 +49,7 @@ public class CEffectVicio extends ConstellationEffect implements ConstellationEf
     public static VicioConfig CONFIG = new VicioConfig();
 
     public CEffectVicio(@Nonnull ILocatable origin) {
-        super(origin, ConstellationsAS.vicio);
+        super(origin, RegistryConstellations.VICIO.get());
     }
 
     @Override

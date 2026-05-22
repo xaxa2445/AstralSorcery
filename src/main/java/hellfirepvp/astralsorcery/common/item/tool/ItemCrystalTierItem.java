@@ -16,6 +16,7 @@ import hellfirepvp.astralsorcery.common.crystal.CrystalAttributeItem;
 import hellfirepvp.astralsorcery.common.crystal.CrystalAttributes;
 import hellfirepvp.astralsorcery.common.crystal.CrystalCalculations;
 import hellfirepvp.astralsorcery.common.lib.CrystalPropertiesAS;
+import hellfirepvp.astralsorcery.common.registry.RegistryCrystalPropertyUsages;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.BlockTags;
@@ -64,8 +65,8 @@ public abstract class ItemCrystalTierItem extends Item implements CrystalAttribu
         CrystalAttributes attr = getAttributes(stack);
         if (attr != null) {
             attr.addTooltip(tooltip, CalculationContext.Builder.newBuilder()
-                    .addUsage(CrystalPropertiesAS.Usages.USE_TOOL_DURABILITY)
-                    .addUsage(CrystalPropertiesAS.Usages.USE_TOOL_EFFECTIVENESS)
+                    .addUsage(RegistryCrystalPropertyUsages.USE_TOOL_DURABILITY.get())
+                    .addUsage(RegistryCrystalPropertyUsages.USE_TOOL_EFFECTIVENESS.get())
                     .build());
         }
         super.appendHoverText(stack, world, tooltip, flag);

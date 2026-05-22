@@ -13,6 +13,7 @@ import hellfirepvp.astralsorcery.common.data.research.ResearchHelper;
 import hellfirepvp.astralsorcery.common.event.EventFlags;
 import hellfirepvp.astralsorcery.common.lib.PerkAttributeTypesAS;
 import hellfirepvp.astralsorcery.common.perk.PerkAttributeHelper;
+import hellfirepvp.astralsorcery.common.registry.RegistryPerkAttributeTypes;
 import hellfirepvp.astralsorcery.common.util.DamageUtil;
 import hellfirepvp.astralsorcery.common.util.MiscUtils;
 import net.minecraft.resources.ResourceLocation;
@@ -74,10 +75,10 @@ public class KeyAreaOfEffect extends KeyAddEnchantment {
                 }
                 if (sweepingPercentage > 0) {
                     sweepingPercentage = PerkAttributeHelper.getOrCreateMap(player, side)
-                            .modifyValue(player, prog, PerkAttributeTypesAS.ATTR_TYPE_INC_PERK_EFFECT, sweepingPercentage);
+                            .modifyValue(player, prog, RegistryPerkAttributeTypes.ATTR_TYPE_INC_PERK_EFFECT.get(), sweepingPercentage);
                     float toApply = event.getAmount() * sweepingPercentage;
 
-                    float range = 2.5F * PerkAttributeHelper.getOrCreateMap(player, side).getModifier(player, prog, PerkAttributeTypesAS.ATTR_TYPE_INC_PERK_EFFECT);
+                    float range = 2.5F * PerkAttributeHelper.getOrCreateMap(player, side).getModifier(player, prog, RegistryPerkAttributeTypes.ATTR_TYPE_INC_PERK_EFFECT.get());
                     EventFlags.SWEEP_ATTACK.executeWithFlag(() -> {
                         for (LivingEntity target : attacked.level().getEntitiesOfClass(LivingEntity.class,
                                 attacked.getBoundingBox().inflate(range, range / 2F, range))) {

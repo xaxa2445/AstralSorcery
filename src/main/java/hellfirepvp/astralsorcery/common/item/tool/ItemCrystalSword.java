@@ -17,6 +17,7 @@ import hellfirepvp.astralsorcery.common.crystal.CrystalAttributes;
 import hellfirepvp.astralsorcery.common.crystal.CrystalCalculations;
 import hellfirepvp.astralsorcery.common.item.base.TypeEnchantableItem;
 import hellfirepvp.astralsorcery.common.lib.CrystalPropertiesAS;
+import hellfirepvp.astralsorcery.common.registry.RegistryCrystalPropertyUsages;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -45,13 +46,9 @@ import java.util.List;
  */
 public class ItemCrystalSword extends SwordItem implements CrystalAttributeItem, TypeEnchantableItem {
 
-    public ItemCrystalSword() {
-        super(
-                CrystalToolTier.getInstance(),
-                3,
-                -2.4F,
-                new  Properties().durability(CrystalToolTier.getInstance().getUses()).setNoRepair()
-        );
+    public ItemCrystalSword(Properties properties) {
+        // Pasamos el Tier, el daño base (3) y la velocidad (-2.4F)
+        super(CrystalToolTier.getInstance(), 3, -2.4F, properties.setNoRepair());
     }
 
     @Override
@@ -67,8 +64,8 @@ public class ItemCrystalSword extends SwordItem implements CrystalAttributeItem,
         CrystalAttributes attr = getAttributes(stack);
         if (attr != null) {
             attr.addTooltip(tooltip, CalculationContext.Builder.newBuilder()
-                    .addUsage(CrystalPropertiesAS.Usages.USE_TOOL_DURABILITY)
-                    .addUsage(CrystalPropertiesAS.Usages.USE_TOOL_EFFECTIVENESS)
+                    .addUsage(RegistryCrystalPropertyUsages.USE_TOOL_DURABILITY.get())
+                    .addUsage(RegistryCrystalPropertyUsages.USE_TOOL_EFFECTIVENESS.get())
                     .build());
         }
 

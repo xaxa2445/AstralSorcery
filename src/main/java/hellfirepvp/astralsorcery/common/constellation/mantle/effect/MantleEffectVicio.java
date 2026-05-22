@@ -17,8 +17,9 @@ import hellfirepvp.astralsorcery.common.data.research.ResearchHelper;
 import hellfirepvp.astralsorcery.common.event.PlayerAffectionFlags;
 import hellfirepvp.astralsorcery.common.event.helper.EventHelperTemporaryFlight;
 import hellfirepvp.astralsorcery.common.item.armor.ItemMantle;
-import hellfirepvp.astralsorcery.common.lib.ConstellationsAS;
+
 import hellfirepvp.astralsorcery.common.perk.node.key.KeyMantleFlight;
+import hellfirepvp.astralsorcery.common.registry.RegistryConstellations;
 import hellfirepvp.astralsorcery.common.util.data.Vector3;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.player.Player;
@@ -42,7 +43,7 @@ public class MantleEffectVicio extends MantleEffect {
     public static VicioConfig CONFIG = new VicioConfig();
 
     public MantleEffectVicio() {
-        super(ConstellationsAS.vicio);
+        super(RegistryConstellations.VICIO);
     }
 
     @Override
@@ -95,7 +96,7 @@ public class MantleEffectVicio extends MantleEffect {
 
     public static boolean isUsableElytra(ItemStack elytraStack, Player wearingEntity) {
         if (elytraStack.getItem() instanceof ItemMantle) {
-            MantleEffect effect = ItemMantle.getEffect(wearingEntity, ConstellationsAS.vicio);
+            MantleEffect effect = ItemMantle.getEffect(wearingEntity, RegistryConstellations.VICIO.get());
             PlayerProgress progress;
             if (wearingEntity.level().isClientSide()) {
                 progress = ResearchHelper.getClientProgress();

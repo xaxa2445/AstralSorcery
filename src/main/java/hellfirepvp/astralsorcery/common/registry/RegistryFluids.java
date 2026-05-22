@@ -20,8 +20,11 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.LiquidBlock;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fluids.ForgeFlowingFluid;
 import net.minecraftforge.registries.DeferredRegister;
@@ -33,8 +36,6 @@ import java.util.List;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
-import static hellfirepvp.astralsorcery.common.lib.FluidsAS.*;
-
 /**
  * This class is part of the Astral Sorcery Mod
  * The complete source code for this mod can be found on github.
@@ -42,7 +43,7 @@ import static hellfirepvp.astralsorcery.common.lib.FluidsAS.*;
  * Created by HellFirePvP
  * Date: 20.09.2019 / 21:53
  */
-    public class RegistryFluids {
+public class RegistryFluids {
 
     public static final DeferredRegister<Fluid> FLUIDS =
             DeferredRegister.create(ForgeRegistries.FLUIDS, AstralSorcery.MODID);
@@ -53,32 +54,39 @@ import static hellfirepvp.astralsorcery.common.lib.FluidsAS.*;
     public static final DeferredRegister<Item> ITEMS =
             DeferredRegister.create(ForgeRegistries.ITEMS, AstralSorcery.MODID);
 
+    // Fuente (Source)
+    public static final RegistryObject<FlowingFluid> LIQUID_STARLIGHT_SOURCE = FLUIDS.register("liquid_starlight",
+            () -> new FluidLiquidStarlight.Source(RegistryFluids.makeProperties()));
+
+    // Fluyendo (Flowing) - El fluido cuando se esparce
+    public static final RegistryObject<FlowingFluid> LIQUID_STARLIGHT_FLOWING = FLUIDS.register("liquid_starlight_flowing",
+            () -> new FluidLiquidStarlight.Flowing(RegistryFluids.makeProperties()));
+
+    // Bloque del fluido en el mundo físico
+    public static final RegistryObject<BlockLiquidStarlight> LIQUID_STARLIGHT_BLOCK = BLOCKS.register("liquid_starlight",
+            () -> new BlockLiquidStarlight(() -> LIQUID_STARLIGHT_SOURCE.get()));
+
+    // Cubeta (Bucket)
+    public static final RegistryObject<Item> LIQUID_STARLIGHT_BUCKET = ITEMS.register("liquid_starlight_bucket",
+            () -> new BucketItem(LIQUID_STARLIGHT_SOURCE, new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)));
+
     public static void register(IEventBus bus) {
         FLUIDS.register(bus);
         BLOCKS.register(bus);
         ITEMS.register(bus);
-
     }
 
-    public static final RegistryObject<FlowingFluid> LIQUID_STARLIGHT_SOURCE = FLUIDS.register("liquid_starlight",
-            () -> new FluidLiquidStarlight.Source(makeProperties()));
-
-    public static final RegistryObject<FlowingFluid> LIQUID_STARLIGHT_FLOWING = FLUIDS.register("liquid_starlight_flowing",
-            () -> new FluidLiquidStarlight.Flowing(makeProperties()));
-
-    public static final RegistryObject<LiquidBlock> LIQUID_STARLIGHT_BLOCK = BLOCKS.register("liquid_starlight",
-            () -> new LiquidBlock(LIQUID_STARLIGHT_SOURCE, Block.Properties.of()));
-
-    public static final RegistryObject<Item> LIQUID_STARLIGHT_BUCKET = ITEMS.register("liquid_starlight_bucket",
-            () -> new BucketItem(LIQUID_STARLIGHT_SOURCE, new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)));
-
     private static ForgeFlowingFluid.Properties makeProperties() {
+        // CORRECCIÓN CRÍTICA: Envolver el bloque y la cubeta en suppliers de ejecución diferida (() ->)
+        // Esto evita pasar referencias "null" durante el ciclo de inicialización estática de los campos superiores.
         return new ForgeFlowingFluid.Properties(
-                () -> ASFluidTypes.LIQUID_STARLIGHT_TYPE.get(), // Usar lambda para retrasar la carga de la clase
-                LIQUID_STARLIGHT_SOURCE,
-                LIQUID_STARLIGHT_FLOWING
+                () -> ASFluidTypes.LIQUID_STARLIGHT_TYPE_INSTANCE,
+                () -> LIQUID_STARLIGHT_SOURCE.get(),
+                () -> LIQUID_STARLIGHT_FLOWING.get()
         )
-                .bucket(LIQUID_STARLIGHT_BUCKET)
-                .block(LIQUID_STARLIGHT_BLOCK);
+                .bucket(() -> LIQUID_STARLIGHT_BUCKET.get())
+                .block(() -> LIQUID_STARLIGHT_BLOCK.get())
+                .slopeFindDistance(4)
+                .levelDecreasePerBlock(1);
     }
 }

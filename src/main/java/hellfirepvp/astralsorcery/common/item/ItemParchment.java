@@ -20,7 +20,7 @@ import net.minecraft.world.item.Item;
  */
 public class ItemParchment extends Item {
 
-    public ItemParchment() {
-        super(new Properties());
+    public ItemParchment(Item.Properties properties) {
+        super(properties);
     }
 }

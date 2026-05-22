@@ -32,6 +32,8 @@ public class InternalRegistryPrimer {
     public static class Entry<T> {
         public final ResourceLocation id;
         public final T obj;
+        // Capture the calling stack at the time an entry is primed so we can trace
+        // who primed invalid or null entries later during registry forwarding.
 
         public Entry(ResourceLocation id, T obj) {
             this.id = id;
@@ -40,6 +42,14 @@ public class InternalRegistryPrimer {
     }
 
     public <T> void register(Class<T> type, T obj, ResourceLocation id) {
+        // Si el ID es nulo o el objeto es nulo, lanzamos un error que nos diga el nombre
+        if (id == null || id.getPath() == null || id.getPath().isEmpty()) {
+            throw new RuntimeException("ERROR EN PORT: Se intento registrar un objeto de tipo " + type.getSimpleName() + " con un ID nulo!");
+        }
+        if (obj == null) {
+            throw new RuntimeException("ERROR EN PORT: El objeto para " + id.toString() + " es nulo!");
+        }
+
         List<Entry<?>> entries = primed.computeIfAbsent(type, k -> new ArrayList<>());
         entries.add(new Entry<>(id, obj));
     }

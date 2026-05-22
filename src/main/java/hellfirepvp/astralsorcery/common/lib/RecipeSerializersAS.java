@@ -11,7 +11,9 @@ package hellfirepvp.astralsorcery.common.lib;
 import hellfirepvp.astralsorcery.AstralSorcery;
 import hellfirepvp.astralsorcery.common.crafting.custom.RecipeDyeableChangeColor;
 import hellfirepvp.astralsorcery.common.crafting.serializer.*;
+import hellfirepvp.astralsorcery.common.registry.RegistryRecipeSerializers;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.crafting.RecipeSerializer;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -33,13 +35,32 @@ public class RecipeSerializersAS {
     public static final ResourceLocation CUSTOM_CHANGE_WAND_COLOR = AstralSorcery.key("change_wand_color");
     public static final ResourceLocation CUSTOM_CHANGE_GATEWAY_COLOR = AstralSorcery.key("change_gateway_color");
 
-    public static WellRecipeSerializer WELL_LIQUEFACTION_SERIALIZER;
-    public static LiquidInfusionSerializer LIQUID_INFUSION_SERIALIZER;
-    public static BlockTransmutationSerializer BLOCK_TRANSMUTATION_SERIALIZER;
-    public static SimpleAltarRecipeSerializer ALTAR_RECIPE_SERIALIZER;
-    public static LiquidInteractionSerializer LIQUID_INTERACTION_SERIALIZER;
+    public static RecipeSerializer<?> WELL_LIQUEFACTION_SERIALIZER() {
+        return RegistryRecipeSerializers.WELL_LIQUEFACTION_SERIALIZER.get();
+    }
 
-    public static RecipeDyeableChangeColor.IlluminationWandColorSerializer CUSTOM_CHANGE_WAND_COLOR_SERIALIZER;
-    public static RecipeDyeableChangeColor.CelestialGatewayColorSerializer CUSTOM_CHANGE_GATEWAY_COLOR_SERIALIZER;
+    public static RecipeSerializer<?> LIQUID_INFUSION_SERIALIZER() {
+        return RegistryRecipeSerializers.LIQUID_INFUSION_SERIALIZER.get();
+    }
+
+    public static RecipeSerializer<?> BLOCK_TRANSMUTATION_SERIALIZER() {
+        return RegistryRecipeSerializers.BLOCK_TRANSMUTATION_SERIALIZER.get();
+    }
+
+    public static RecipeSerializer<?> ALTAR_RECIPE_SERIALIZER() {
+        return RegistryRecipeSerializers.ALTAR_RECIPE_SERIALIZER.get();
+    }
+
+    public static RecipeSerializer<?> LIQUID_INTERACTION_SERIALIZER() {
+        return RegistryRecipeSerializers.LIQUID_INTERACTION_SERIALIZER.get();
+    }
+
+    public static RecipeSerializer<?> CUSTOM_CHANGE_WAND_COLOR_SERIALIZER() {
+        return RegistryRecipeSerializers.CUSTOM_CHANGE_WAND_COLOR_SERIALIZER.get();
+    }
+
+    public static RecipeSerializer<?> CUSTOM_CHANGE_GATEWAY_COLOR_SERIALIZER() {
+        return RegistryRecipeSerializers.CUSTOM_CHANGE_GATEWAY_COLOR_SERIALIZER.get();
+    }
 
 }

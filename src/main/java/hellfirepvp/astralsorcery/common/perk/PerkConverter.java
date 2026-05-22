@@ -37,7 +37,8 @@ public abstract class PerkConverter {
     private final ResourceLocation registryName;
 
     public PerkConverter(ResourceLocation id) {
-        this.registryName = id;
+        // --- PROTECCIÓN PARA EL CONSTRUCTOR ---
+        this.registryName = id != null ? id : hellfirepvp.astralsorcery.AstralSorcery.key("none");
     }
 
     public ResourceLocation getRegistryName() {
@@ -164,5 +165,17 @@ public abstract class PerkConverter {
         @Nonnull
         public abstract Collection<PerkAttributeModifier> gainExtraModifiersInRange(Player player, PlayerProgress progress, PerkAttributeModifier modifier, AbstractPerk owningPerk);
 
+    }
+
+    public static final class Empty extends PerkConverter {
+        public Empty() {
+            super(null);
+        }
+
+        @Nonnull
+        @Override
+        public PerkAttributeModifier convertModifier(Player player, PlayerProgress progress, PerkAttributeModifier modifier, @Nullable ModifierSource owningSource) {
+            return modifier; // No convierte nada
+        }
     }
 }

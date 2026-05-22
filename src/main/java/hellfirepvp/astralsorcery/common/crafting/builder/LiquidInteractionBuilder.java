@@ -99,8 +99,10 @@ public class LiquidInteractionBuilder extends CustomRecipeBuilder<LiquidInteract
                 this.weight, this.result);
     }
 
+    @SuppressWarnings("unchecked")
     @Override
     protected CustomRecipeSerializer<LiquidInteraction> getSerializer() {
-        return RecipeSerializersAS.LIQUID_INTERACTION_SERIALIZER;
+        // Paréntesis para invocar el método y cast al tipo de interacción de líquidos
+        return (CustomRecipeSerializer<LiquidInteraction>) RecipeSerializersAS.LIQUID_INTERACTION_SERIALIZER();
     }
 }

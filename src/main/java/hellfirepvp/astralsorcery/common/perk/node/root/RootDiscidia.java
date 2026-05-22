@@ -12,10 +12,12 @@ import hellfirepvp.astralsorcery.common.data.research.PlayerProgress;
 import hellfirepvp.astralsorcery.common.data.research.ResearchHelper;
 import hellfirepvp.astralsorcery.common.data.research.ResearchManager;
 import hellfirepvp.astralsorcery.common.event.AttributeEvent;
-import hellfirepvp.astralsorcery.common.lib.ConstellationsAS;
+
 import hellfirepvp.astralsorcery.common.lib.PerkAttributeTypesAS;
 import hellfirepvp.astralsorcery.common.perk.PerkAttributeHelper;
 import hellfirepvp.astralsorcery.common.perk.node.RootPerk;
+import hellfirepvp.astralsorcery.common.registry.RegistryConstellations;
+import hellfirepvp.astralsorcery.common.registry.RegistryPerkAttributeTypes;
 import hellfirepvp.astralsorcery.common.util.DiminishingMultiplier;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.damagesource.DamageSource;
@@ -41,7 +43,7 @@ public class RootDiscidia extends RootPerk {
     public static final Config CONFIG = new Config("root.discidia");
 
     public RootDiscidia(ResourceLocation name, float x, float y) {
-        super(name, CONFIG, ConstellationsAS.discidia, x, y);
+        super(name, CONFIG, RegistryConstellations.DISCIDIA.get(), x, y);
     }
 
     @Nonnull
@@ -95,9 +97,9 @@ public class RootDiscidia extends RootPerk {
         float expGain = Math.min(event.getAmount() * mul, 100F);
         expGain *= this.getExpMultiplier();
         expGain *= this.getDiminishingReturns(player);
-        expGain *= PerkAttributeHelper.getOrCreateMap(player, side).getModifier(player, prog, PerkAttributeTypesAS.ATTR_TYPE_INC_PERK_EFFECT);
-        expGain *= PerkAttributeHelper.getOrCreateMap(player, side).getModifier(player, prog, PerkAttributeTypesAS.ATTR_TYPE_INC_PERK_EXP);
-        expGain = AttributeEvent.postProcessModded(player, PerkAttributeTypesAS.ATTR_TYPE_INC_PERK_EXP, expGain);
+        expGain *= PerkAttributeHelper.getOrCreateMap(player, side).getModifier(player, prog, RegistryPerkAttributeTypes.ATTR_TYPE_INC_PERK_EFFECT.get());
+        expGain *= PerkAttributeHelper.getOrCreateMap(player, side).getModifier(player, prog, RegistryPerkAttributeTypes.ATTR_TYPE_INC_PERK_EXP.get());
+        expGain = AttributeEvent.postProcessModded(player, RegistryPerkAttributeTypes.ATTR_TYPE_INC_PERK_EXP.get(), expGain);
 
         ResearchManager.modifyExp(player, expGain);
     }

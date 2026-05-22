@@ -8,6 +8,7 @@
 
 package hellfirepvp.astralsorcery.common.perk.type;
 
+import hellfirepvp.astralsorcery.AstralSorcery;
 import hellfirepvp.astralsorcery.common.data.research.ResearchHelper;
 import hellfirepvp.astralsorcery.common.event.AttributeEvent;
 import hellfirepvp.astralsorcery.common.lib.PerkAttributeTypesAS;
@@ -31,7 +32,7 @@ import net.minecraftforge.fml.util.ObfuscationReflectionHelper;
 public class AttributeTypePotionDuration extends PerkAttributeType {
 
     public AttributeTypePotionDuration() {
-        super(PerkAttributeTypesAS.KEY_ATTR_TYPE_POTION_DURATION, true);
+        super(AstralSorcery.key("potionduration"), true);
     }
 
     @Override

@@ -11,6 +11,7 @@ package hellfirepvp.astralsorcery.common.base.patreon;
 import hellfirepvp.astralsorcery.common.base.patreon.entity.PatreonFlare;
 import hellfirepvp.astralsorcery.common.base.patreon.entity.PatreonPartialEntity;
 import hellfirepvp.observerlib.common.util.tick.ITickHandler;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
@@ -18,7 +19,6 @@ import net.minecraftforge.eventbus.api.IEventBus;
 
 import javax.annotation.Nullable;
 import java.util.Objects;
-import java.util.Random;
 import java.util.UUID;
 import java.util.function.Consumer;
 
@@ -31,7 +31,7 @@ import java.util.function.Consumer;
  */
 public class PatreonEffect {
 
-    protected static final Random rand = new Random();
+    protected static final RandomSource rand = RandomSource.create();
 
     private final FlareColor flareColor;
     private final UUID effectUUID;

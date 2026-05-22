@@ -12,11 +12,13 @@ import hellfirepvp.astralsorcery.common.data.research.PlayerProgress;
 import hellfirepvp.astralsorcery.common.data.research.ResearchHelper;
 import hellfirepvp.astralsorcery.common.data.research.ResearchManager;
 import hellfirepvp.astralsorcery.common.event.AttributeEvent;
-import hellfirepvp.astralsorcery.common.lib.ConstellationsAS;
+
 import hellfirepvp.astralsorcery.common.lib.PerkAttributeTypesAS;
 import hellfirepvp.astralsorcery.common.perk.PerkAttributeHelper;
 import hellfirepvp.astralsorcery.common.perk.node.RootPerk;
 import hellfirepvp.astralsorcery.common.perk.tick.PlayerTickPerk;
+import hellfirepvp.astralsorcery.common.registry.RegistryConstellations;
+import hellfirepvp.astralsorcery.common.registry.RegistryPerkAttributeTypes;
 import hellfirepvp.astralsorcery.common.util.DiminishingMultiplier;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -43,7 +45,7 @@ public class RootVicio extends RootPerk implements PlayerTickPerk {
     private final Map<ResourceLocation, Map<UUID, Integer>> moveTrackMap = new HashMap<>();
 
     public RootVicio(ResourceLocation name, float x, float y) {
-        super(name, CONFIG, ConstellationsAS.vicio, x, y);
+        super(name, CONFIG, RegistryConstellations.VICIO.get(), x, y);
     }
 
     @Nonnull
@@ -132,9 +134,9 @@ public class RootVicio extends RootPerk implements PlayerTickPerk {
             added *= 0.02F;
             added *= this.getExpMultiplier();
             added *= this.getDiminishingReturns(player);
-            added *= PerkAttributeHelper.getOrCreateMap(player, side).getModifier(player, prog, PerkAttributeTypesAS.ATTR_TYPE_INC_PERK_EFFECT);
-            added *= PerkAttributeHelper.getOrCreateMap(player, side).getModifier(player, prog, PerkAttributeTypesAS.ATTR_TYPE_INC_PERK_EXP);
-            added = AttributeEvent.postProcessModded(player, PerkAttributeTypesAS.ATTR_TYPE_INC_PERK_EXP, added);
+            added *= PerkAttributeHelper.getOrCreateMap(player, side).getModifier(player, prog, RegistryPerkAttributeTypes.ATTR_TYPE_INC_PERK_EFFECT.get());
+            added *= PerkAttributeHelper.getOrCreateMap(player, side).getModifier(player, prog, RegistryPerkAttributeTypes.ATTR_TYPE_INC_PERK_EXP.get());
+            added = AttributeEvent.postProcessModded(player, RegistryPerkAttributeTypes.ATTR_TYPE_INC_PERK_EXP.get(), added);
 
             ResearchManager.modifyExp(player, added);
         }

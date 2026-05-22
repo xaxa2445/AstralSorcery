@@ -29,7 +29,6 @@ public class RenderTelescope extends CustomTileEntityRenderer<TileTelescope> {
 
     public RenderTelescope(BlockEntityRendererProvider.Context context) {
         super(context);
-        // Obtenemos el modelo usando la capa que definiste en ModelTelescope
         this.modelTelescope = new ModelTelescope(context.bakeLayer(ModelTelescope.TELESCOPE_LAYER));
     }
 

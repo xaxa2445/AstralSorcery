@@ -34,7 +34,7 @@ public class ContainerObservatoryProvider extends CustomContainerProvider<Contai
     private final TileObservatory observatory;
 
     public ContainerObservatoryProvider(TileObservatory observatory) {
-        super(ContainerTypesAS.OBSERVATORY);
+        super(ContainerTypesAS.OBSERVATORY());
         this.observatory = observatory;
     }
 

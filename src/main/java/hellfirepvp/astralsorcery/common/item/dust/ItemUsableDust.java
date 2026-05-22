@@ -29,9 +29,9 @@ import net.minecraft.core.dispenser.DispenseItemBehavior;
  */
 public abstract class ItemUsableDust extends Item implements DispenseItemBehavior {
 
-    public ItemUsableDust() {
+    public ItemUsableDust(Item.Properties properties) {
         // En 1.20.1, las propiedades ya no suelen llevar la pestaña aquí
-        super(new Item.Properties());
+        super(properties);
     }
 
     abstract boolean dispense(BlockSource source);

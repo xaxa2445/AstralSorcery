@@ -8,6 +8,7 @@
 
 package hellfirepvp.astralsorcery.common.perk.type;
 
+import hellfirepvp.astralsorcery.AstralSorcery;
 import hellfirepvp.astralsorcery.common.lib.PerkAttributeTypesAS;
 import hellfirepvp.astralsorcery.common.perk.type.vanilla.VanillaAttributeType;
 import net.minecraft.world.entity.ai.attributes.Attribute;  // 1.20.1
@@ -30,7 +31,7 @@ public class AttributeTypeArmorToughness extends VanillaAttributeType {
     private static final UUID ARMOR_TOUGHNESS_STACK_MULTIPLY_ID = UUID.fromString("36DD43BF-0ACB-FF51-809B-D07F0FB060D5");
 
     public AttributeTypeArmorToughness() {
-        super(PerkAttributeTypesAS.KEY_ATTR_TYPE_ARMOR_TOUGHNESS);
+        super(AstralSorcery.key("armortoughness"));
     }
 
     @Override

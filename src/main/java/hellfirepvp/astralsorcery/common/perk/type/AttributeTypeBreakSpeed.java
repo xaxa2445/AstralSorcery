@@ -8,6 +8,7 @@
 
 package hellfirepvp.astralsorcery.common.perk.type;
 
+import hellfirepvp.astralsorcery.AstralSorcery;
 import hellfirepvp.astralsorcery.common.data.research.ResearchHelper;
 import hellfirepvp.astralsorcery.common.event.AttributeEvent;
 import hellfirepvp.astralsorcery.common.lib.PerkAttributeTypesAS;
@@ -30,7 +31,7 @@ public class AttributeTypeBreakSpeed extends PerkAttributeType {
     public static boolean evaluateBreakSpeedWithoutPerks = false;
 
     public AttributeTypeBreakSpeed() {
-        super(PerkAttributeTypesAS.KEY_ATTR_TYPE_INC_HARVEST_SPEED);
+        super(AstralSorcery.key("harvestspeed"));
     }
 
     @Override

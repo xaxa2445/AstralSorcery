@@ -50,9 +50,8 @@ import java.util.Objects;
  */
 public class ItemTome extends Item implements PerkExperienceRevealer {
 
-    public ItemTome() {
-        super(new Item.Properties()
-                .stacksTo(1)); // maxStackSize -> stacksTo
+    public ItemTome(Item.Properties properties) {
+        super(properties); // maxStackSize -> stacksTo
     }
 
     @Override
@@ -89,7 +88,7 @@ public class ItemTome extends Item implements PerkExperienceRevealer {
         // IInventory -> Container | Inventory -> SimpleContainer
         SimpleContainer inventory = new SimpleContainer(27);
         getStoredConstellations(stack, player).stream().map(cst -> {
-            ItemStack cstPaper = new ItemStack(ItemsAS.CONSTELLATION_PAPER);
+            ItemStack cstPaper = new ItemStack(ItemsAS.CONSTELLATION_PAPER.get());
             if (cstPaper.getItem() instanceof ConstellationBaseItem baseItem) {
                 baseItem.setConstellation(cstPaper, cst);
             }

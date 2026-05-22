@@ -16,6 +16,7 @@ import hellfirepvp.astralsorcery.client.event.*;
 import hellfirepvp.astralsorcery.client.event.effect.EffectRenderEventHandler;
 import hellfirepvp.astralsorcery.client.event.effect.LightbeamRenderHelper;
 import hellfirepvp.astralsorcery.client.model.armor.ModelArmorMantle;
+import hellfirepvp.astralsorcery.client.model.builtin.*;
 import hellfirepvp.astralsorcery.client.registry.RegistryKeyBindings;
 import hellfirepvp.astralsorcery.client.render.entity.layer.StarryLayerRenderer;
 import hellfirepvp.astralsorcery.client.resource.AssetLibrary;
@@ -70,28 +71,11 @@ import java.util.function.Consumer;
 public class ClientProxy extends CommonProxy {
 
     private ClientScheduler clientScheduler;
-
     private ClientConfig clientConfig;
-
-    @SubscribeEvent
-    public static void onRegisterReloadListeners(RegisterClientReloadListenersEvent event) {
-        event.registerReloadListener(AssetLibrary.INSTANCE);
-        event.registerReloadListener(AssetPreLoader.INSTANCE);
-        event.registerReloadListener(ColorizationHelper.onReload());
-
-        event.registerReloadListener((barrier, resourceManager, prepProfiler, reloadProfiler, backgroundExecutor, gameExecutor) ->
-                barrier.wait(Unit.INSTANCE).thenRunAsync(() -> {
-                    PerkTree.PERK_TREE.getPerkPoints(LogicalSide.CLIENT).stream()
-                            .map(PerkTreePoint::getPerk)
-                            .forEach(AbstractPerk::clearClientTextCaches);
-                }, gameExecutor)
-        );
-    }
 
     @Override
     public void initialize() {
         this.clientScheduler = new ClientScheduler();
-
         this.clientConfig = new ClientConfig();
 
         super.initialize();
@@ -105,7 +89,6 @@ public class ClientProxy extends CommonProxy {
     @Override
     protected void initializeConfigurations() {
         super.initializeConfigurations();
-
         this.clientConfig.addConfigEntry(RenderingConfig.CONFIG);
     }
 
@@ -113,22 +96,38 @@ public class ClientProxy extends CommonProxy {
     public void attachLifecycle(IEventBus modEventBus) {
         super.attachLifecycle(modEventBus);
 
-        modEventBus.addListener(ClientProxy::onRegisterReloadListeners);
+        modEventBus.addListener(this::onRegisterReloadListeners);
         modEventBus.addListener(RegistryItems::registerColors);
         modEventBus.addListener(RegistryBlocks::registerColors);
 
+        // Registro de capas y modelos (Importante en 1.20.1)
         modEventBus.addListener(this::onRegisterLayerDefinitions);
         modEventBus.addListener(this::onAddLayers);
-        // --- NUEVA LÍNEA PARA 1.20.1 ---
-        modEventBus.addListener(AssetPreLoader::register);
 
         modEventBus.addListener(this::onClientSetup);
+    }
+
+    // CAMBIO CRÍTICO: Registro de Reload Listeners corregido
+    public void onRegisterReloadListeners(RegisterClientReloadListenersEvent event) {
+        event.registerReloadListener(AssetLibrary.INSTANCE);
+        event.registerReloadListener(AssetPreLoader.INSTANCE);
+        event.registerReloadListener(ColorizationHelper.onReload());
+
+        // Limpieza de caché de texto de Perks
+        event.registerReloadListener((barrier, resourceManager, prepProfiler, reloadProfiler, backgroundExecutor, gameExecutor) ->
+                barrier.wait(Unit.INSTANCE).thenRunAsync(() -> {
+                    PerkTree.PERK_TREE.getPerkPoints(LogicalSide.CLIENT).stream()
+                            .map(PerkTreePoint::getPerk)
+                            .forEach(AbstractPerk::clearClientTextCaches);
+                }, gameExecutor)
+        );
     }
 
     @Override
     public void attachEventHandlers(IEventBus eventBus) {
         super.attachEventHandlers(eventBus);
 
+        // Renders especiales y efectos
         EffectRenderEventHandler.getInstance().attachEventListeners(eventBus);
         AlignmentChargeRenderer.INSTANCE.attachEventListeners(eventBus);
         PerkExperienceRenderer.INSTANCE.attachEventListeners(eventBus);
@@ -139,6 +138,7 @@ public class ClientProxy extends CommonProxy {
         MouseUtil.attachEventListeners(eventBus);
         GatewayInteractionHandler.attachEventListeners(eventBus);
 
+        // El render del cielo debe ir al final
         eventBus.addListener(EventPriority.LOWEST, SkyRenderEventHandler::onRender);
         eventBus.addListener(EventPriority.LOWEST, SkyRenderEventHandler::onFog);
     }
@@ -168,15 +168,18 @@ public class ClientProxy extends CommonProxy {
 
     @Override
     public void openGuiClient(GuiType type, CompoundTag data) {
-        Screen toOpen = type.deserialize(data);
-        if (toOpen != null) {
-            Minecraft.getInstance().setScreen(toOpen);
-        }
+        // En 1.20.1 esto debe correr en el hilo principal de Minecraft
+        Minecraft.getInstance().execute(() -> {
+            Screen toOpen = type.deserialize(data);
+            if (toOpen != null) {
+                Minecraft.getInstance().setScreen(toOpen);
+            }
+        });
     }
 
     @Override
     public void openGui(Player player, GuiType type, Object... data) {
-        if (player instanceof AbstractClientPlayer) {
+        if (player.level().isClientSide()) {
             openGuiClient(type, type.serializeArguments(data));
             return;
         }
@@ -188,20 +191,32 @@ public class ClientProxy extends CommonProxy {
             RegistryContainerTypes.initClient();
             RegistryTileEntities.initClient();
             RegistryKeyBindings.init();
-            RegistryBlockRenderTypes.initBlocks();
-            RegistryBlockRenderTypes.initFluids();
+            RegistryBlockRenderTypes.init();
             RegistryItems.registerItemProperties();
             RegistryEntities.initClient();
         });
     }
 
-    // ⭐ REEMPLAZO de getRenderManager()
+    // ⭐ Capas del jugador (Efecto de estrellas en la piel)
     private void onAddLayers(EntityRenderersEvent.AddLayers event) {
         for (String skin : event.getSkins()) {
             PlayerRenderer renderer = event.getSkin(skin);
-            boolean slim = skin.equals("slim");
-            renderer.addLayer(new StarryLayerRenderer<>(renderer, event.getEntityModels(), slim));
+            if (renderer != null) {
+                boolean slim = skin.equals("slim");
+                renderer.addLayer(new StarryLayerRenderer<>(renderer, event.getEntityModels(), slim));
+            }
         }
+    }
+
+    // ⭐ Registro de modelos de armadura
+    private void onRegisterLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
+        event.registerLayerDefinition(ModelArmorMantle.MANTLE_LAYER, ModelArmorMantle::createBodyLayer);
+        event.registerLayerDefinition(ModelLens.LENS_LAYER, ModelLens::createBodyLayer);
+        event.registerLayerDefinition(ModelLensColored.LENS_COLORED_LAYER, ModelLensColored::createBodyLayer);
+        event.registerLayerDefinition(ModelObservatory.OBSERVATORY_LAYER, ModelObservatory::createBodyLayer);
+        event.registerLayerDefinition(ModelAttunementAltar.LAYER_LOCATION, ModelAttunementAltar::createBodyLayer);
+        event.registerLayerDefinition(ModelRefractionTable.REFRACTION_TABLE_LAYER, ModelRefractionTable::createBodyLayer);
+        event.registerLayerDefinition(ModelTelescope.TELESCOPE_LAYER, ModelTelescope::createBodyLayer);
     }
 
     private void addTomeBookmarks() {
@@ -215,9 +230,4 @@ public class ClientProxy extends CommonProxy {
                 ScreenJournalPerkTree::new,
                 () -> ResearchHelper.getClientProgress().isAttuned()));
     }
-
-    private void onRegisterLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
-        event.registerLayerDefinition(ModelArmorMantle.MANTLE_LAYER, ModelArmorMantle::createBodyLayer);
-    }
-
 }

@@ -12,10 +12,12 @@ import hellfirepvp.astralsorcery.common.data.research.PlayerProgress;
 import hellfirepvp.astralsorcery.common.data.research.ResearchHelper;
 import hellfirepvp.astralsorcery.common.data.research.ResearchManager;
 import hellfirepvp.astralsorcery.common.event.AttributeEvent;
-import hellfirepvp.astralsorcery.common.lib.ConstellationsAS;
+
 import hellfirepvp.astralsorcery.common.lib.PerkAttributeTypesAS;
 import hellfirepvp.astralsorcery.common.perk.PerkAttributeHelper;
 import hellfirepvp.astralsorcery.common.perk.node.RootPerk;
+import hellfirepvp.astralsorcery.common.registry.RegistryConstellations;
+import hellfirepvp.astralsorcery.common.registry.RegistryPerkAttributeTypes;
 import hellfirepvp.astralsorcery.common.util.DiminishingMultiplier;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
@@ -40,7 +42,7 @@ public class RootEvorsio extends RootPerk {
     public static final Config CONFIG = new Config("root.evorsio");
 
     public RootEvorsio(ResourceLocation name, float x, float y) {
-        super(name, CONFIG, ConstellationsAS.evorsio, x, y);
+        super(name, CONFIG, RegistryConstellations.EVORSIO.get(), x, y);
     }
 
     @Nonnull
@@ -83,9 +85,9 @@ public class RootEvorsio extends RootPerk {
 
         gainedExp *= this.getExpMultiplier();
         gainedExp *= this.getDiminishingReturns(player);
-        gainedExp *= PerkAttributeHelper.getOrCreateMap(player, side).getModifier(player, prog, PerkAttributeTypesAS.ATTR_TYPE_INC_PERK_EFFECT);
-        gainedExp *= PerkAttributeHelper.getOrCreateMap(player, side).getModifier(player, prog, PerkAttributeTypesAS.ATTR_TYPE_INC_PERK_EXP);
-        gainedExp = AttributeEvent.postProcessModded(player, PerkAttributeTypesAS.ATTR_TYPE_INC_PERK_EXP, gainedExp);
+        gainedExp *= PerkAttributeHelper.getOrCreateMap(player, side).getModifier(player, prog, RegistryPerkAttributeTypes.ATTR_TYPE_INC_PERK_EFFECT.get());
+        gainedExp *= PerkAttributeHelper.getOrCreateMap(player, side).getModifier(player, prog, RegistryPerkAttributeTypes.ATTR_TYPE_INC_PERK_EXP.get());
+        gainedExp = AttributeEvent.postProcessModded(player, RegistryPerkAttributeTypes.ATTR_TYPE_INC_PERK_EXP.get(), gainedExp);
 
         ResearchManager.modifyExp(player, gainedExp);
     }

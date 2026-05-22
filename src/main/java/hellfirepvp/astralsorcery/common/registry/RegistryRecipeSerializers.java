@@ -14,7 +14,10 @@ import hellfirepvp.astralsorcery.common.crafting.serializer.*;
 import hellfirepvp.astralsorcery.common.util.NameUtil;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.RegisterEvent;
+import net.minecraftforge.registries.RegistryObject;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -31,31 +34,34 @@ import static hellfirepvp.astralsorcery.common.lib.RecipeSerializersAS.*;
  */
 public class RegistryRecipeSerializers {
 
-    private static final List<Consumer<RegisterEvent>> QUEUE = new ArrayList<>();
+    public static final DeferredRegister<RecipeSerializer<?>> RECIPE_SERIALIZERS =
+            DeferredRegister.create(Registries.RECIPE_SERIALIZER, AstralSorcery.MODID);
 
     private RegistryRecipeSerializers() {}
 
-    public static void init() {
-        WELL_LIQUEFACTION_SERIALIZER = queue(new WellRecipeSerializer(), "well_liquefaction");
-        LIQUID_INFUSION_SERIALIZER = queue(new LiquidInfusionSerializer(), "liquid_infusion");
-        BLOCK_TRANSMUTATION_SERIALIZER = queue(new BlockTransmutationSerializer(), "block_transmutation");
-        ALTAR_RECIPE_SERIALIZER = queue(new SimpleAltarRecipeSerializer(), "altar");
-        LIQUID_INTERACTION_SERIALIZER = queue(new LiquidInteractionSerializer(), "liquid_interaction");
+    public static final RegistryObject<RecipeSerializer<?>> WELL_LIQUEFACTION_SERIALIZER =
+            RECIPE_SERIALIZERS.register("lightwell", WellRecipeSerializer::new);
 
-        CUSTOM_CHANGE_WAND_COLOR_SERIALIZER = queue(new RecipeDyeableChangeColor.IlluminationWandColorSerializer(), "dye_wand");
-        CUSTOM_CHANGE_GATEWAY_COLOR_SERIALIZER = queue(new RecipeDyeableChangeColor.CelestialGatewayColorSerializer(), "dye_gateway");
-    }
+    public static final RegistryObject<RecipeSerializer<?>> LIQUID_INFUSION_SERIALIZER =
+            RECIPE_SERIALIZERS.register("infuser", LiquidInfusionSerializer::new);
 
-    public static void onRegister(RegisterEvent event) {
-        if (event.getRegistryKey().equals(Registries.RECIPE_SERIALIZER)) {
-            QUEUE.forEach(reg -> reg.accept(event));
-            QUEUE.clear();
-        }
-    }
+    public static final RegistryObject<RecipeSerializer<?>> BLOCK_TRANSMUTATION_SERIALIZER =
+            RECIPE_SERIALIZERS.register("block_transmutation", BlockTransmutationSerializer::new);
 
-    private static <T extends RecipeSerializer<?>> T queue(T serializer, String name) {
-        QUEUE.add(event -> event.register(Registries.RECIPE_SERIALIZER, NameUtil.AS_RESOURCE.apply(name), () -> serializer));
-        return serializer;
+    public static final RegistryObject<RecipeSerializer<?>> ALTAR_RECIPE_SERIALIZER =
+            RECIPE_SERIALIZERS.register("altar", SimpleAltarRecipeSerializer::new);
+
+    public static final RegistryObject<RecipeSerializer<?>> LIQUID_INTERACTION_SERIALIZER =
+            RECIPE_SERIALIZERS.register("liquid_interaction", LiquidInteractionSerializer::new);
+
+    public static final RegistryObject<RecipeSerializer<?>> CUSTOM_CHANGE_WAND_COLOR_SERIALIZER =
+            RECIPE_SERIALIZERS.register("change_wand_color", RecipeDyeableChangeColor.IlluminationWandColorSerializer::new);
+
+    public static final RegistryObject<RecipeSerializer<?>> CUSTOM_CHANGE_GATEWAY_COLOR_SERIALIZER =
+            RECIPE_SERIALIZERS.register("change_gateway_color", RecipeDyeableChangeColor.CelestialGatewayColorSerializer::new);
+
+    public static void register(IEventBus modEventBus) {
+        RECIPE_SERIALIZERS.register(modEventBus);
     }
 
 }

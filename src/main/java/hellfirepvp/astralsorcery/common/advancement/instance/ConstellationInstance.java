@@ -11,17 +11,21 @@ package hellfirepvp.astralsorcery.common.advancement.instance;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonSyntaxException;
 import hellfirepvp.astralsorcery.common.constellation.IConstellation;
 import hellfirepvp.astralsorcery.common.constellation.IMajorConstellation;
 import hellfirepvp.astralsorcery.common.constellation.IMinorConstellation;
 import hellfirepvp.astralsorcery.common.constellation.IWeakConstellation;
 import hellfirepvp.astralsorcery.common.lib.RegistriesAS;
+import hellfirepvp.astralsorcery.common.registry.RegistryConstellations;
 import net.minecraft.advancements.critereon.AbstractCriterionTriggerInstance;
 import net.minecraft.advancements.critereon.ContextAwarePredicate;
 import net.minecraft.advancements.critereon.DeserializationContext;
 import net.minecraft.advancements.critereon.SerializationContext;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
+import net.minecraftforge.registries.IForgeRegistry;
+import net.minecraftforge.registries.RegistryManager;
 
 import javax.annotation.Nonnull;
 import java.util.Arrays;
@@ -99,12 +103,16 @@ public class ConstellationInstance extends AbstractCriterionTriggerInstance {
         instance.constellationWeak  = GsonHelper.getAsBoolean(json, "weak", false);
         instance.constellationMinor = GsonHelper.getAsBoolean(json, "minor", false);
         JsonArray constellationNames = GsonHelper.getAsJsonArray(json, "constellations", new JsonArray());
+        IForgeRegistry<IConstellation> registry = RegistryManager.ACTIVE.getRegistry(RegistryConstellations.KEY_CONSTELLATIONS);
         for (int idx = 0; idx < constellationNames.size(); idx++) {
             JsonElement element = constellationNames.get(idx);
             String key = GsonHelper.convertToString(element, String.format("constellations[%s]", idx));
-            IConstellation cst = RegistriesAS.REGISTRY_CONSTELLATIONS.getValue(new ResourceLocation(key));
+
+            // Buscamos la constelación usando el ResourceLocation que viene del JSON
+            IConstellation cst = (registry != null) ? registry.getValue(new ResourceLocation(key)) : null;
+
             if (cst == null) {
-                throw new IllegalArgumentException(String.format("Unknown constellation: %s - at constellations[%s]", key, idx));
+                throw new JsonSyntaxException(String.format("Unknown constellation: %s - at constellations[%s]", key, idx));
             }
             instance.constellations.add(cst);
         }

@@ -93,6 +93,7 @@ public class WellLiquefaction extends CustomMatcherRecipe implements GatedRecipe
 
     @Override
     public CustomRecipeSerializer<?> getSerializer() {
-        return RecipeSerializersAS.WELL_LIQUEFACTION_SERIALIZER;
+        // Agregamos los paréntesis () y el cast obligatorio para que coincida el tipo
+        return (CustomRecipeSerializer<?>) RecipeSerializersAS.WELL_LIQUEFACTION_SERIALIZER();
     }
 }

@@ -41,7 +41,7 @@ public class CategoryTransmutation extends JEICategory<BlockTransmutation> {
     public CategoryTransmutation(IGuiHelper guiHelper) {
         super(IntegrationJEI.TRANSMUTATION_TYPE);
         this.background = guiHelper.createDrawable(AstralSorcery.key("textures/gui/jei/transmutation.png"), 0, 0, 116, 54);
-        this.icon = guiHelper.createDrawableIngredient(VanillaTypes.ITEM_STACK, new ItemStack(BlocksAS.LENS));
+        this.icon = guiHelper.createDrawableIngredient(VanillaTypes.ITEM_STACK, new ItemStack(BlocksAS.LENS.get()));
     }
 
     @Override

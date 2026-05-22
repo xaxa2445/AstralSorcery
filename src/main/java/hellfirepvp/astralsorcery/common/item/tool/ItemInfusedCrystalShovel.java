@@ -34,6 +34,10 @@ import java.util.List;
  */
 public class ItemInfusedCrystalShovel extends ItemCrystalShovel {
 
+    public ItemInfusedCrystalShovel(Properties properties) {
+        super(properties);
+    }
+
     @Override
     public boolean onBlockStartBreak(ItemStack stack, BlockPos pos, Player player) {
         Level level = player.level();

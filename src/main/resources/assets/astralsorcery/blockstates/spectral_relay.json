@@ -1,7 +1,7 @@
 {
   "variants": {
     "": {
-      "model": "astralsorcery:block/multilayer/spectral_relay"
+      "model": "astralsorcery:block/spectral_relay"
     }
   }
 }

@@ -36,9 +36,8 @@ public abstract class ItemPerkGem extends Item implements GemSocketItem {
 
     private final GemType type;
 
-    public ItemPerkGem(GemType type) {
-        super(new Properties()
-                .stacksTo(1)); // <- antes maxStackSize
+    public ItemPerkGem(GemType type, Item.Properties properties) {
+        super(properties);
         this.type = type;
     }
 

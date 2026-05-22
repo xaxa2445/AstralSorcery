@@ -15,6 +15,7 @@ import hellfirepvp.astralsorcery.common.lib.PerkAttributeTypesAS;
 import hellfirepvp.astralsorcery.common.perk.PerkAttributeHelper;
 import hellfirepvp.astralsorcery.common.perk.node.KeyPerk;
 import hellfirepvp.astralsorcery.common.perk.tick.PlayerTickPerk;
+import hellfirepvp.astralsorcery.common.registry.RegistryPerkAttributeTypes;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -44,7 +45,7 @@ public class KeyMending extends KeyPerk implements PlayerTickPerk {
         if (side.isServer()) {
             int repairChance = CONFIG.chanceToRepair.get();
             repairChance /= PerkAttributeHelper.getOrCreateMap(player, side)
-                    .getModifier(player, ResearchHelper.getProgress(player, side), PerkAttributeTypesAS.ATTR_TYPE_INC_PERK_EFFECT);
+                    .getModifier(player, ResearchHelper.getProgress(player, side), RegistryPerkAttributeTypes.ATTR_TYPE_INC_PERK_EFFECT.get());
             repairChance = Math.max(repairChance, 1);
             for (ItemStack armor : player.getArmorSlots()) {
                 if (rand.nextInt(repairChance) != 0) {

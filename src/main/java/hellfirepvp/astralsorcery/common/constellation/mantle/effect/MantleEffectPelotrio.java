@@ -12,7 +12,8 @@ import hellfirepvp.astralsorcery.common.auxiliary.charge.AlignmentChargeHandler;
 import hellfirepvp.astralsorcery.common.constellation.mantle.MantleEffect;
 import hellfirepvp.astralsorcery.common.entity.EntitySpectralTool;
 import hellfirepvp.astralsorcery.common.item.armor.ItemMantle;
-import hellfirepvp.astralsorcery.common.lib.ConstellationsAS;
+
+import hellfirepvp.astralsorcery.common.registry.RegistryConstellations;
 import hellfirepvp.astralsorcery.common.util.MiscUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
@@ -44,7 +45,7 @@ public class MantleEffectPelotrio extends MantleEffect {
     public static PelotrioConfig CONFIG = new PelotrioConfig();
 
     public MantleEffectPelotrio() {
-        super(ConstellationsAS.pelotrio);
+        super(RegistryConstellations.PELOTRIO);
     }
 
     @Override
@@ -67,7 +68,7 @@ public class MantleEffectPelotrio extends MantleEffect {
                 return;
             }
 
-            if (ItemMantle.getEffect(player, ConstellationsAS.pelotrio) != null && rand.nextFloat() < CONFIG.chanceSpawnSword.get()) {
+            if (ItemMantle.getEffect(player, RegistryConstellations.PELOTRIO.get()) != null && rand.nextFloat() < CONFIG.chanceSpawnSword.get()) {
                 if (AlignmentChargeHandler.INSTANCE.hasCharge(player, LogicalSide.SERVER, CONFIG.chargeCostPerSword.get())) {
                     if (world.addFreshEntity(new EntitySpectralTool(world, player.blockPosition().above(), player, EntitySpectralTool.ToolTask.createAttackTask()))) {
                         AlignmentChargeHandler.INSTANCE.drainCharge(player, LogicalSide.SERVER, CONFIG.chargeCostPerSword.get(), false);
@@ -85,7 +86,7 @@ public class MantleEffectPelotrio extends MantleEffect {
 
         Player player = event.getPlayer();
         if ((!(player instanceof ServerPlayer) || !MiscUtils.isPlayerFakeMP((ServerPlayer) player)) &&
-                ItemMantle.getEffect(player, ConstellationsAS.pelotrio) != null) {
+                ItemMantle.getEffect(player, RegistryConstellations.PELOTRIO.get()) != null) {
 
             BlockState state = event.getState();
             BlockPos pos = event.getPos();

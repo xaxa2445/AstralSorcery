@@ -14,6 +14,7 @@ import hellfirepvp.astralsorcery.common.crystal.CrystalGenerator;
 import hellfirepvp.astralsorcery.common.entity.item.EntityCrystal;
 import hellfirepvp.astralsorcery.common.lib.ColorsAS;
 import hellfirepvp.astralsorcery.common.lib.EntityTypesAS;
+import hellfirepvp.astralsorcery.common.registry.RegistryEntities;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
@@ -89,7 +90,7 @@ public abstract class ItemCrystalBase extends Item implements CrystalAttributeGe
     @Override
     public Entity createEntity(Level level, Entity original, ItemStack stack) {
         EntityCrystal res = new EntityCrystal(
-                EntityTypesAS.ITEM_CRYSTAL.get(),
+                RegistryEntities.ITEM_CRYSTAL.get(),
                 level,
                 original.getX(),
                 original.getY(),

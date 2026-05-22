@@ -13,7 +13,7 @@ import hellfirepvp.astralsorcery.common.crystal.CrystalProperty;
 import hellfirepvp.astralsorcery.common.data.research.ResearchProgression;
 import net.minecraft.resources.ResourceLocation;
 
-import static hellfirepvp.astralsorcery.common.lib.CrystalPropertiesAS.Usages.*;
+import static hellfirepvp.astralsorcery.common.registry.RegistryCrystalPropertyUsages.*;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -30,16 +30,16 @@ public class PropertyPurity extends CrystalProperty {
         super(AstralSorcery.key("purity"));
         this.setRequiredResearch(ResearchProgression.BASIC_CRAFT);
 
-        this.addUsage(ctx -> ctx.uses(USE_LENS_TRANSFER));
+        this.addUsage(ctx -> ctx.uses(USE_LENS_TRANSFER.get()));
         this.addModifier((value, originalValue, propertyLevel, context) ->
-                context.withUse(USE_LENS_TRANSFER, value, () -> value * (1.0 + ((1.0 / 6.0) * propertyLevel))));
-        this.addUsage(ctx -> ctx.uses(USE_COLLECTOR_CRYSTAL));
-        this.addUsage(ctx -> ctx.uses(USE_RITUAL_EFFECT));
-        this.addUsage(ctx -> ctx.uses(USE_RITUAL_RANGE));
+                context.withUse(USE_LENS_TRANSFER.get(), value, () -> value * (1.0 + ((1.0 / 6.0) * propertyLevel))));
+        this.addUsage(ctx -> ctx.uses(USE_COLLECTOR_CRYSTAL.get()));
+        this.addUsage(ctx -> ctx.uses(USE_RITUAL_EFFECT.get()));
+        this.addUsage(ctx -> ctx.uses(USE_RITUAL_RANGE.get()));
         this.addModifier((value, originalValue, propertyLevel, context) -> {
-            if (context.uses(USE_COLLECTOR_CRYSTAL) ||
-                    context.uses(USE_RITUAL_EFFECT) ||
-                    context.uses(USE_RITUAL_RANGE)) {
+            if (context.uses(USE_COLLECTOR_CRYSTAL.get()) ||
+                    context.uses(USE_RITUAL_EFFECT.get()) ||
+                    context.uses(USE_RITUAL_RANGE.get())) {
                 return value * (1.0 + (0.4 * propertyLevel));
             }
             return value;

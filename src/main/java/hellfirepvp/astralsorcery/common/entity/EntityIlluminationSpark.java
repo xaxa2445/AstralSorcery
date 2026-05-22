@@ -16,6 +16,7 @@ import hellfirepvp.astralsorcery.common.lib.BlocksAS;
 import hellfirepvp.astralsorcery.common.lib.ColorsAS;
 import hellfirepvp.astralsorcery.common.lib.EntityTypesAS;
 import hellfirepvp.astralsorcery.common.lib.ItemsAS;
+import hellfirepvp.astralsorcery.common.registry.RegistryEntities;
 import hellfirepvp.astralsorcery.common.util.block.BlockUtils;
 import hellfirepvp.astralsorcery.common.util.data.Vector3;
 import net.minecraft.core.BlockPos;
@@ -51,22 +52,22 @@ public class EntityIlluminationSpark extends ThrowableItemProjectile {
 
     public EntityIlluminationSpark(Level world) {
         // Se usa .get() porque EntityTypesAS.ILLUMINATION_SPARK es un RegistryObject
-        super(EntityTypesAS.ILLUMINATION_SPARK.get(), world);
+        super(RegistryEntities.ILLUMINATION_SPARK.get(), world);
     }
 
     public EntityIlluminationSpark(double x, double y, double z, Level world) {
-        super(EntityTypesAS.ILLUMINATION_SPARK.get(), x, y, z, world);
+        super(RegistryEntities.ILLUMINATION_SPARK.get(), x, y, z, world);
     }
 
     public EntityIlluminationSpark(LivingEntity thrower, Level world) {
-        super(EntityTypesAS.ILLUMINATION_SPARK.get(), thrower, world);
+        super(RegistryEntities.ILLUMINATION_SPARK.get(), thrower, world);
         // shootFromRotation fue reemplazado por shoot o shootFromRotation con parámetros de precisión
         this.shootFromRotation(thrower, thrower.getXRot(), thrower.getYRot(), 0.0F, 0.7F, 0.9F);
     }
 
     @Override
     protected Item getDefaultItem() {
-        return ItemsAS.ILLUMINATION_POWDER;
+        return ItemsAS.ILLUMINATION_POWDER.get();
     }
 
     @Override
@@ -151,7 +152,7 @@ public class EntityIlluminationSpark extends ThrowableItemProjectile {
                 BlockSnapshot.create(level().dimension(), level(), pos),
                 bhr.getDirection()
         )) {
-            level().setBlock(pos, BlocksAS.FLARE_LIGHT.defaultBlockState(), 3);
+            level().setBlock(pos, BlocksAS.FLARE_LIGHT.get().defaultBlockState(), 3);
         }
 
         discard();

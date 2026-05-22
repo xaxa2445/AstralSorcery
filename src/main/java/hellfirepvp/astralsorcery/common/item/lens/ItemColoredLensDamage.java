@@ -23,6 +23,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -38,8 +39,8 @@ public class ItemColoredLensDamage extends ItemColoredLens {
 
     private static final ColorTypeDamage COLOR_TYPE_DAMAGE = new ColorTypeDamage();
 
-    public ItemColoredLensDamage() {
-        super(COLOR_TYPE_DAMAGE);
+    public ItemColoredLensDamage(Item.Properties properties) {
+        super(COLOR_TYPE_DAMAGE, properties);
     }
 
     private static class ColorTypeDamage extends LensColorType {
@@ -47,7 +48,7 @@ public class ItemColoredLensDamage extends ItemColoredLens {
         public ColorTypeDamage() {
             super(AstralSorcery.key("damage"),
                     TargetType.ENTITY,
-                    () -> new ItemStack(ItemsAS.COLORED_LENS_DAMAGE),
+                    () -> new ItemStack(ItemsAS.COLORED_LENS_DAMAGE.get()),
                     ColorsAS.COLORED_LENS_DAMAGE,
                     0.2F,
                     false);

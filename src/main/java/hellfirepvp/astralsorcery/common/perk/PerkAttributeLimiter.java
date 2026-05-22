@@ -10,6 +10,7 @@ package hellfirepvp.astralsorcery.common.perk;
 
 import hellfirepvp.astralsorcery.common.event.AttributeEvent;
 import hellfirepvp.astralsorcery.common.perk.type.PerkAttributeType;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -30,7 +31,7 @@ import java.util.function.Supplier;
 public class PerkAttributeLimiter {
 
     private static final LimitRange ANY = new AcceptAll();
-    private static final Map<PerkAttributeType, LimitRange> LIMITS = new HashMap<>();
+    private static final Map<ResourceLocation, LimitRange> LIMITS = new HashMap<>();
 
     private PerkAttributeLimiter() {}
 
@@ -40,21 +41,27 @@ public class PerkAttributeLimiter {
     }
 
     public static void limit(PerkAttributeType type, Supplier<Double> min, Supplier<Double> max) {
-        LIMITS.put(type, new LimitRange(min, max));
+        if (type == null) {
+            // Opcional: Log de advertencia si intentas limitar algo que no se ha creado
+            return;
+        }
+        // Usamos el ID como llave, que es un ResourceLocation estable
+        LIMITS.put(type.getID(), new LimitRange(min, max));
     }
 
     public static boolean hasLimit(PerkAttributeType type) {
-        return LIMITS.containsKey(type);
+        return type != null && LIMITS.containsKey(type.getID());
     }
 
     @Nonnull
     public static Pair<Double, Double> getLimit(PerkAttributeType type) {
-        return LIMITS.getOrDefault(type, ANY).asPair();
+        if (type == null) return ANY.asPair();
+        return LIMITS.getOrDefault(type.getID(), ANY).asPair();
     }
 
     private static void onModded(AttributeEvent.PostProcessModded event) {
-        if (hasLimit(event.getType())) {
-            event.setValue(LIMITS.getOrDefault(event.getType(), ANY).limit(event.getValue()));
+        if (event.getType() != null && hasLimit(event.getType())) {
+            event.setValue(LIMITS.get(event.getType().getID()).limit(event.getValue()));
         }
     }
 

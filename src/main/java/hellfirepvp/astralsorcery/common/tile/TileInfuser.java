@@ -25,6 +25,7 @@ import hellfirepvp.astralsorcery.common.lib.StructureTypesAS;
 import hellfirepvp.astralsorcery.common.lib.TileEntityTypesAS;
 import hellfirepvp.astralsorcery.common.network.PacketChannel;
 import hellfirepvp.astralsorcery.common.network.play.server.PktPlayEffect;
+import hellfirepvp.astralsorcery.common.registry.RegistryStructureTypes;
 import hellfirepvp.astralsorcery.common.structure.types.StructureType;
 import hellfirepvp.astralsorcery.common.tile.base.TileEntityTick;
 import hellfirepvp.astralsorcery.common.util.ColorUtils;
@@ -113,7 +114,7 @@ public class TileInfuser extends TileEntityTick implements WandInteractable {
     @Nullable
     @Override
     public StructureType getRequiredStructureType() {
-        return StructureTypesAS.PTYPE_INFUSER;
+        return RegistryStructureTypes.PTYPE_INFUSER.get();
     }
 
     @Override

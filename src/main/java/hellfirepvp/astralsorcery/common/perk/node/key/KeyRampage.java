@@ -14,6 +14,7 @@ import hellfirepvp.astralsorcery.common.data.research.ResearchHelper;
 import hellfirepvp.astralsorcery.common.lib.PerkAttributeTypesAS;
 import hellfirepvp.astralsorcery.common.perk.PerkAttributeHelper;
 import hellfirepvp.astralsorcery.common.perk.node.KeyPerk;
+import hellfirepvp.astralsorcery.common.registry.RegistryPerkAttributeTypes;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -58,14 +59,14 @@ public class KeyRampage extends KeyPerk {
             if (side.isServer() && prog.getPerkData().hasPerkEffect(this)) {
                 float ch = CONFIG.rampageChance.get().floatValue();
                 ch = PerkAttributeHelper.getOrCreateMap(player, side)
-                        .modifyValue(player, prog, PerkAttributeTypesAS.ATTR_TYPE_INC_PERK_EFFECT, ch);
+                        .modifyValue(player, prog, RegistryPerkAttributeTypes.ATTR_TYPE_INC_PERK_EFFECT.get(), ch);
                 if (rand.nextFloat() < ch) {
 
                     int dur = CONFIG.rampageDuration.get();
                     dur = Math.round(PerkAttributeHelper.getOrCreateMap(player, side)
-                            .modifyValue(player, prog, PerkAttributeTypesAS.ATTR_TYPE_RAMPAGE_DURATION, dur));
+                            .modifyValue(player, prog, RegistryPerkAttributeTypes.ATTR_TYPE_RAMPAGE_DURATION.get(), dur));
                     dur = Math.round(PerkAttributeHelper.getOrCreateMap(player, side)
-                            .modifyValue(player, prog, PerkAttributeTypesAS.ATTR_TYPE_INC_PERK_EFFECT, dur));
+                            .modifyValue(player, prog, RegistryPerkAttributeTypes.ATTR_TYPE_INC_PERK_EFFECT.get(), dur));
                     if (dur > 0) {
                         player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, dur, 1, false, false, true));
                         player.addEffect(new MobEffectInstance(MobEffects.DIG_SPEED, dur, 1, false, false, true));

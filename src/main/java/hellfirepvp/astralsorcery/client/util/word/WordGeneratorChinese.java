@@ -8,7 +8,8 @@
 
 package hellfirepvp.astralsorcery.client.util.word;
 
-import java.util.Random;
+
+import net.minecraft.util.RandomSource;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -26,7 +27,7 @@ public class WordGeneratorChinese extends RandomWordGenerator {
 
     @Override
     public String generateWord(long seed, int length) {
-        Random r = new Random(seed);
+        RandomSource r = RandomSource.create(seed);
         StringBuilder word = new StringBuilder();
         word.append(a[r.nextInt(a.length)]);
         word.append(b[r.nextInt(b.length)]);

@@ -8,7 +8,8 @@
 
 package hellfirepvp.astralsorcery.common.perk.node.focus;
 
-import hellfirepvp.astralsorcery.common.lib.ConstellationsAS;
+
+import hellfirepvp.astralsorcery.common.registry.RegistryConstellations;
 import net.minecraft.resources.ResourceLocation;
 
 /**
@@ -21,6 +22,6 @@ import net.minecraft.resources.ResourceLocation;
 public class KeyGelu extends FocusPerk {
 
     public KeyGelu(ResourceLocation name, float x, float y) {
-        super(name, ConstellationsAS.gelu, x, y);
+        super(name, RegistryConstellations.GELU.get(), x, y);
     }
 }

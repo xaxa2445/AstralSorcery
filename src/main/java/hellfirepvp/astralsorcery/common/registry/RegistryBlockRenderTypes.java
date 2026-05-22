@@ -12,13 +12,13 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraftforge.registries.RegistryObject;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.Supplier;
 
 import static hellfirepvp.astralsorcery.common.lib.BlocksAS.*;
-import static hellfirepvp.astralsorcery.common.lib.FluidsAS.LIQUID_STARLIGHT_FLOWING;
-import static hellfirepvp.astralsorcery.common.lib.FluidsAS.LIQUID_STARLIGHT_SOURCE;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -31,94 +31,63 @@ public class RegistryBlockRenderTypes {
 
     private RegistryBlockRenderTypes() {}
 
-    public static void initBlocks() {
-        setRenderLayer(MARBLE_ARCH,           RenderType.solid());
-        setRenderLayer(MARBLE_BRICKS,         RenderType.solid());
-        setRenderLayer(MARBLE_CHISELED,       RenderType.solid());
-        setRenderLayer(MARBLE_ENGRAVED,       RenderType.solid());
-        setRenderLayer(MARBLE_PILLAR,         RenderType.solid());
-        setRenderLayer(MARBLE_RAW,            RenderType.solid());
-        setRenderLayer(MARBLE_RUNED,          RenderType.solid());
-        setRenderLayer(MARBLE_STAIRS,         RenderType.solid());
-        setRenderLayer(MARBLE_SLAB,           RenderType.solid());
-        setRenderLayer(BLACK_MARBLE_ARCH,     RenderType.solid());
-        setRenderLayer(BLACK_MARBLE_BRICKS,   RenderType.solid());
-        setRenderLayer(BLACK_MARBLE_CHISELED, RenderType.solid());
-        setRenderLayer(BLACK_MARBLE_ENGRAVED, RenderType.solid());
-        setRenderLayer(BLACK_MARBLE_PILLAR,   RenderType.solid());
-        setRenderLayer(BLACK_MARBLE_RAW,      RenderType.solid());
-        setRenderLayer(BLACK_MARBLE_RUNED,    RenderType.solid());
-        setRenderLayer(BLACK_MARBLE_STAIRS,   RenderType.solid());
-        setRenderLayer(BLACK_MARBLE_SLAB,     RenderType.solid());
-        setRenderLayer(INFUSED_WOOD,          RenderType.solid());
-        setRenderLayer(INFUSED_WOOD_ARCH,     RenderType.solid());
-        setRenderLayer(INFUSED_WOOD_COLUMN,   RenderType.solid());
-        setRenderLayer(INFUSED_WOOD_ENGRAVED, RenderType.solid());
-        setRenderLayer(INFUSED_WOOD_ENRICHED, RenderType.solid());
-        setRenderLayer(INFUSED_WOOD_INFUSED,  RenderType.solid());
-        setRenderLayer(INFUSED_WOOD_PLANKS,   RenderType.solid());
-        setRenderLayer(INFUSED_WOOD_STAIRS,   RenderType.solid());
-        setRenderLayer(INFUSED_WOOD_SLAB,     RenderType.solid());
-
-        setRenderLayer(AQUAMARINE_SAND_ORE, RenderType.solid(), RenderType.translucent());
-        setRenderLayer(ROCK_CRYSTAL_ORE,    RenderType.solid(), RenderType.translucent());
-        setRenderLayer(STARMETAL_ORE,       RenderType.solid(), RenderType.translucent());
-        setRenderLayer(STARMETAL,           RenderType.solid());
-        setRenderLayer(GLOW_FLOWER,         RenderType.cutout());
-
-        setRenderLayer(SPECTRAL_RELAY,              RenderType.solid(), RenderType.translucent());
-        setRenderLayer(ALTAR_DISCOVERY,             RenderType.solid());
-        setRenderLayer(ALTAR_ATTUNEMENT,            RenderType.solid());
-        setRenderLayer(ALTAR_CONSTELLATION,         RenderType.solid());
-        setRenderLayer(ALTAR_RADIANCE,              RenderType.solid());
-        setRenderLayer(ATTUNEMENT_ALTAR,            RenderType.solid());
-        setRenderLayer(CELESTIAL_CRYSTAL_CLUSTER,   RenderType.solid(), RenderType.translucent());
-        setRenderLayer(GEM_CRYSTAL_CLUSTER,         RenderType.solid(), RenderType.translucent());
-        setRenderLayer(ROCK_COLLECTOR_CRYSTAL,      RenderType.solid(), RenderType.translucent());
-        setRenderLayer(CELESTIAL_COLLECTOR_CRYSTAL, RenderType.solid(), RenderType.translucent());
-        setRenderLayer(LENS,                        RenderType.solid(), RenderType.translucent());
-        setRenderLayer(PRISM,                       RenderType.solid(), RenderType.translucent());
-        setRenderLayer(RITUAL_LINK,                 RenderType.solid(), RenderType.translucent());
-        setRenderLayer(RITUAL_PEDESTAL,             RenderType.solid(), RenderType.translucent());
-        setRenderLayer(INFUSER,                     RenderType.solid(), RenderType.translucent());
-        setRenderLayer(CHALICE,                     RenderType.solid());
-        setRenderLayer(WELL,                        RenderType.solid());
-        setRenderLayer(ILLUMINATOR,                 RenderType.solid(), RenderType.translucent());
-        setRenderLayer(TELESCOPE,                   RenderType.solid());
-        setRenderLayer(TELESCOPE,                   RenderType.solid());
-        setRenderLayer(OBSERVATORY,                 RenderType.solid());
-        setRenderLayer(REFRACTION_TABLE,            RenderType.solid());
-        setRenderLayer(TREE_BEACON,                 RenderType.solid());
-        setRenderLayer(TREE_BEACON_COMPONENT,       RenderType.translucent());
-        setRenderLayer(GATEWAY,                     RenderType.solid(), RenderType.translucent());
-        setRenderLayer(FOUNTAIN,                    RenderType.solid());
-        setRenderLayer(FOUNTAIN_PRIME_LIQUID,       RenderType.solid(), RenderType.translucent());
-        setRenderLayer(FOUNTAIN_PRIME_VORTEX,       RenderType.solid(), RenderType.translucent());
-        setRenderLayer(FOUNTAIN_PRIME_ORE,          RenderType.solid(), RenderType.translucent());
-
-        setRenderLayer(FLARE_LIGHT,       RenderType.translucent());
-        setRenderLayer(TRANSLUCENT_BLOCK, RenderType.translucent());
-        setRenderLayer(VANISHING,         RenderType.translucent());
-        setRenderLayer(STRUCTURAL,        RenderType.translucent());
+    public static void init() {
+        initBlocks();
+        initFluids();
     }
 
-    public static void initFluids() {
-        // Ahora los métodos de fluidos llamarán a la sobrecarga correcta
-        setRenderLayer(RegistryFluids.LIQUID_STARLIGHT_BLOCK.get(), RenderType.translucent());
+    private static void initBlocks() {
+        // En 1.20.1, la mayoría de los bloques sólidos NO necesitan registrarse.
+        // Solo registraremos los que tienen transparencias (Cutout o Translucent).
 
-        setRenderLayer(LIQUID_STARLIGHT_SOURCE.get(), RenderType.translucent());
-        setRenderLayer(LIQUID_STARLIGHT_FLOWING.get(), RenderType.translucent());
+        // Cutout (Flores, cristales que no mezclan colores)
+        set(GLOW_FLOWER, RenderType.cutout());
+
+        // Translucent (Cristales, luces, portales, efectos)
+        set(AQUAMARINE_SAND_ORE, RenderType.translucent());
+        set(ROCK_CRYSTAL_ORE,    RenderType.translucent());
+        set(STARMETAL_ORE,       RenderType.translucent());
+
+        set(SPECTRAL_RELAY,              RenderType.translucent());
+        set(CELESTIAL_CRYSTAL_CLUSTER,   RenderType.translucent());
+        set(GEM_CRYSTAL_CLUSTER,         RenderType.translucent());
+        set(ROCK_COLLECTOR_CRYSTAL,      RenderType.translucent());
+        set(CELESTIAL_COLLECTOR_CRYSTAL, RenderType.translucent());
+        set(LENS,                        RenderType.translucent());
+        set(PRISM,                       RenderType.translucent());
+        set(RITUAL_LINK,                 RenderType.translucent());
+        set(RITUAL_PEDESTAL,             RenderType.translucent());
+        set(INFUSER,                     RenderType.translucent());
+        set(ILLUMINATOR,                 RenderType.translucent());
+        set(TREE_BEACON_COMPONENT,       RenderType.translucent());
+        set(CELESTIAL_GATEWAY,           RenderType.translucent());
+        set(FOUNTAIN_PRIME_LIQUID,       RenderType.translucent());
+        set(FOUNTAIN_PRIME_VORTEX,       RenderType.translucent());
+        set(FOUNTAIN_PRIME_ORE,          RenderType.translucent());
+
+        set(FLARE_LIGHT,       RenderType.translucent());
+        set(TRANSLUCENT_BLOCK, RenderType.translucent());
+        set(VANISHING,         RenderType.translucent());
+        set(STRUCTURAL,        RenderType.translucent());
     }
 
-    // Sobrecarga para Bloques
-    private static void setRenderLayer(Block block, RenderType... types) {
-        // En 1.20.1 Forge usa ChunkRenderTypeSet para manejar múltiples capas
-        ItemBlockRenderTypes.setRenderLayer(block, RenderType.solid()); // Fallback
-        // Para múltiples capas (como las menas), lo ideal es definirlo en el JSON del modelo
+    private static void initFluids() {
+        setFluid(RegistryFluids.LIQUID_STARLIGHT_SOURCE, RenderType.translucent());
+        setFluid(RegistryFluids.LIQUID_STARLIGHT_FLOWING, RenderType.translucent());
     }
 
-    // Sobrecarga para Fluidos (Soluciona tu error de compilación)
-    private static void setRenderLayer(Fluid fluid, RenderType type) {
-        ItemBlockRenderTypes.setRenderLayer(fluid, type);
+    @SuppressWarnings("removal")
+    private static void set(Supplier<? extends Block> blockSupplier, RenderType type) {
+        Block block = blockSupplier.get();
+        if (block != null) {
+            ItemBlockRenderTypes.setRenderLayer(block, type);
+        }
+    }
+
+    private static void setFluid(Supplier<? extends Fluid> fluidSupplier, RenderType type) {
+        Fluid fluid = fluidSupplier.get();
+        if (fluid != null) {
+            ItemBlockRenderTypes.setRenderLayer(fluid, type);
+        }
     }
 }

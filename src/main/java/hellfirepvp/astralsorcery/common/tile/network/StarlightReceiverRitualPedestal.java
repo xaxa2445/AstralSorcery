@@ -55,7 +55,7 @@ import java.util.*;
  */
 public class StarlightReceiverRitualPedestal extends SimpleTransmissionReceiver<TileRitualPedestal> {
 
-    private static final Random rand = new Random();
+    private static final RandomSource rand = RandomSource.create();
 
     //own receiver data
     private final Map<BlockPos, Boolean> offsetMirrors = new HashMap<>();

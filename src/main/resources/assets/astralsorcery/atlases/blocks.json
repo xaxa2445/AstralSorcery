@@ -1,0 +1,12 @@
+{
+  "sources": [
+    {
+      "type": "single",
+      "resource": "astralsorcery:fluid/liquid_starlight_still"
+    },
+    {
+      "type": "single",
+      "resource": "astralsorcery:fluid/liquid_starlight_flow"
+    }
+  ]
+}

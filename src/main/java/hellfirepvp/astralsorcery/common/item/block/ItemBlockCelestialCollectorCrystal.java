@@ -12,6 +12,7 @@ import hellfirepvp.astralsorcery.common.CommonProxy;
 import hellfirepvp.astralsorcery.common.block.tile.crystal.CollectorCrystalType;
 import hellfirepvp.astralsorcery.common.crystal.CrystalAttributes;
 import hellfirepvp.astralsorcery.common.lib.CrystalPropertiesAS;
+import hellfirepvp.astralsorcery.common.registry.RegistryCrystalProperties;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.level.block.Block;
@@ -36,6 +37,6 @@ public class ItemBlockCelestialCollectorCrystal extends ItemBlockCollectorCrysta
 
     @Override
     public CrystalAttributes getCreativeTemplateAttributes() {
-        return CrystalPropertiesAS.CREATIVE_CELESTIAL_COLLECTOR_ATTRIBUTES;
+        return RegistryCrystalProperties.CREATIVE_CELESTIAL_COLLECTOR_ATTRIBUTES;
     }
 }

@@ -16,7 +16,7 @@ public class AstralCreativeTabs {
 
     // 2. Definimos la pestaña principal
     public static final RegistryObject<CreativeModeTab> ASTRAL_TAB = CREATIVE_MODE_TABS.register("astral_tab", () -> CreativeModeTab.builder()
-            .icon(() -> new ItemStack(BlocksAS.ROCK_COLLECTOR_CRYSTAL)) // Icono de la pestaña
+            .icon(() -> new ItemStack(BlocksAS.ROCK_COLLECTOR_CRYSTAL.get())) // Icono de la pestaña
             .title(Component.translatable("itemGroup.astralsorcery")) // Nombre visible
             .build());
 }

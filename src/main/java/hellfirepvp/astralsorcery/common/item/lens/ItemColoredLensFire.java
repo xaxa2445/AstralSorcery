@@ -23,10 +23,12 @@ import hellfirepvp.astralsorcery.common.util.data.ByteBufUtils;
 import hellfirepvp.astralsorcery.common.util.data.Vector3;
 import hellfirepvp.astralsorcery.common.util.item.ItemUtils;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -37,7 +39,6 @@ import net.minecraft.util.Tuple;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.network.PacketDistributor;
-import java.util.Random;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -48,12 +49,12 @@ import java.util.Random;
  */
 public class ItemColoredLensFire extends ItemColoredLens {
 
-    private static final Random random = new Random();
+    private static final RandomSource random = RandomSource.create();
 
     private static final ColorTypeFire COLOR_TYPE_FIRE = new ColorTypeFire();
 
-    public ItemColoredLensFire() {
-        super(COLOR_TYPE_FIRE);
+    public ItemColoredLensFire(Item.Properties properties) {
+        super(COLOR_TYPE_FIRE, properties);
     }
 
     @OnlyIn(Dist.CLIENT)
@@ -73,7 +74,7 @@ public class ItemColoredLensFire extends ItemColoredLens {
         private ColorTypeFire() {
             super(AstralSorcery.key("fire"),
                     TargetType.ANY,
-                    () -> new ItemStack(ItemsAS.COLORED_LENS_FIRE),
+                    () -> new ItemStack(ItemsAS.COLORED_LENS_FIRE.get()),
                     ColorsAS.COLORED_LENS_FIRE,
                     0.1F,
                     false);

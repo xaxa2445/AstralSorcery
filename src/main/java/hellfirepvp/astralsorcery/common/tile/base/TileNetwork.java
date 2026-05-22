@@ -13,11 +13,11 @@ import hellfirepvp.astralsorcery.common.starlight.transmission.IPrismTransmissio
 import hellfirepvp.astralsorcery.common.starlight.transmission.TransmissionNetworkHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
 import javax.annotation.Nullable;
-import java.util.Random;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -28,7 +28,7 @@ import java.util.Random;
  */
 public abstract class TileNetwork<T extends IPrismTransmissionNode> extends TileEntityTick {
 
-    protected static final Random rand = new Random();
+    protected static final RandomSource rand = RandomSource.create();
     private boolean isNetworkInformed = false;
 
     private T cachedNetworkNode = null;

@@ -8,6 +8,7 @@
 
 package hellfirepvp.astralsorcery.common.perk.type;
 
+import hellfirepvp.astralsorcery.AstralSorcery;
 import hellfirepvp.astralsorcery.common.data.research.ResearchHelper;
 import hellfirepvp.astralsorcery.common.event.AttributeEvent;
 import hellfirepvp.astralsorcery.common.lib.PerkAttributeTypesAS;
@@ -36,7 +37,7 @@ import javax.annotation.Nonnull;
 public class AttributeTypeCritChance extends PerkAttributeType {
 
     public AttributeTypeCritChance() {
-        super(PerkAttributeTypesAS.KEY_ATTR_TYPE_INC_CRIT_CHANCE);
+        super(AstralSorcery.key("critchance"));
     }
 
     @Override

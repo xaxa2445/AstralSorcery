@@ -34,9 +34,9 @@ import net.minecraft.world.entity.MobCategory;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
-
-import static hellfirepvp.astralsorcery.common.lib.EntityTypesAS.*;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -49,100 +49,52 @@ public class RegistryEntities {
 
     private RegistryEntities() {}
 
-    public static void init() {
-        NOCTURNAL_SPARK = EntityTypesAS.ENTITY_TYPES.register("nocturnal_spark", () ->
-                EntityType.Builder.<EntityNocturnalSpark>of((type, level) ->
-                                new EntityNocturnalSpark(type, level), MobCategory.MISC)
-                        .noSummon()
-                        .fireImmune()
-                        .setUpdateInterval(1)
-                        .setShouldReceiveVelocityUpdates(true)
-                        .setTrackingRange(32)
-                        .sized(0.25F, 0.25F)
-                        .build("nocturnal_spark") // Importante: build() devuelve el EntityType
-        );
-        ILLUMINATION_SPARK = ENTITY_TYPES.register("illumination_spark", () ->
-                EntityType.Builder.<EntityIlluminationSpark>of((type, level) ->
-                                new EntityIlluminationSpark(type, level), MobCategory.MISC)
-                        .noSummon()
-                        .fireImmune()
-                        .setUpdateInterval(1)
-                        .setShouldReceiveVelocityUpdates(true)
-                        .setTrackingRange(32)
-                        .sized(0.1F, 0.1F)
-                        .build("illumination_spark"));
+    public static final DeferredRegister<EntityType<?>> ENTITY_TYPES =
+            DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, AstralSorcery.MODID);
 
-        FLARE = ENTITY_TYPES.register("flare", () ->
-                EntityType.Builder.<EntityFlare>of((type, level) ->
-                                new EntityFlare(type, level), MobCategory.MISC)
-                        .fireImmune()
-                        .setUpdateInterval(1)
-                        .setShouldReceiveVelocityUpdates(true)
-                        .setTrackingRange(64)
-                        .sized(0.4F, 0.4F)
-                        .build("flare"));
+    public static final RegistryObject<EntityType<EntityNocturnalSpark>> NOCTURNAL_SPARK =
+            ENTITY_TYPES.register("nocturnal_spark", () -> EntityType.Builder.<EntityNocturnalSpark>of(EntityNocturnalSpark::new, MobCategory.MISC)
+                    .noSummon().fireImmune().setUpdateInterval(1).setShouldReceiveVelocityUpdates(true).setTrackingRange(32).sized(0.25F, 0.25F).build("nocturnal_spark"));
 
-        SPECTRAL_TOOL = ENTITY_TYPES.register("spectral_tool", () ->
-                EntityType.Builder.<EntitySpectralTool>of((type, level) ->
-                                new EntitySpectralTool(type, level), MobCategory.MISC)
-                        .noSummon()
-                        .fireImmune()
-                        .setUpdateInterval(1)
-                        .setShouldReceiveVelocityUpdates(true)
-                        .setTrackingRange(32)
-                        .sized(0.6F, 0.8F)
-                        .build("spectral_tool"));
+    public static final RegistryObject<EntityType<EntityIlluminationSpark>> ILLUMINATION_SPARK =
+            ENTITY_TYPES.register("illumination_spark", () -> EntityType.Builder.<EntityIlluminationSpark>of(EntityIlluminationSpark::new, MobCategory.MISC)
+                    .noSummon().fireImmune().setUpdateInterval(1).setShouldReceiveVelocityUpdates(true).setTrackingRange(32).sized(0.1F, 0.1F).build("illumination_spark"));
 
-        ITEM_HIGHLIGHT = register("item_highlighted",
-                EntityType.Builder.of(EntityItemHighlighted.factoryHighlighted(), MobCategory.MISC)
-                        .noSummon()
-                        .setUpdateInterval(1)
-                        .setShouldReceiveVelocityUpdates(true)
-                        .setTrackingRange(16)
-                        .setCustomClientFactory((spawnEntity, world) -> new EntityItemHighlighted(ITEM_HIGHLIGHT.get(), world))
-                        .sized(0.25F, 0.25F));
+    public static final RegistryObject<EntityType<EntityFlare>> FLARE =
+            ENTITY_TYPES.register("flare", () -> EntityType.Builder.<EntityFlare>of(EntityFlare::new, MobCategory.MISC)
+                    .fireImmune().setUpdateInterval(1).setShouldReceiveVelocityUpdates(true).setTrackingRange(64).sized(0.4F, 0.4F).build("flare"));
 
-        ITEM_EXPLOSION_RESISTANT = ENTITY_TYPES.register("item_explosion_resistant", () ->
-                EntityType.Builder.<EntityItemExplosionResistant>of((type, level) ->
-                                new EntityItemExplosionResistant(type, level), MobCategory.MISC)
-                        .noSummon()
-                        .setUpdateInterval(1)
-                        .setShouldReceiveVelocityUpdates(true)
-                        .setTrackingRange(16)
-                        .sized(0.25F, 0.25F)
-                        .build("item_explosion_resistant"));
+    public static final RegistryObject<EntityType<EntitySpectralTool>> SPECTRAL_TOOL =
+            ENTITY_TYPES.register("spectral_tool", () -> EntityType.Builder.<EntitySpectralTool>of(EntitySpectralTool::new, MobCategory.MISC)
+                    .noSummon().fireImmune().setUpdateInterval(1).setShouldReceiveVelocityUpdates(true).setTrackingRange(32).sized(0.6F, 0.8F).build("spectral_tool"));
 
-        ITEM_CRYSTAL = ENTITY_TYPES.register("item_crystal", () ->
-                EntityType.Builder.<EntityCrystal>of((type, level) ->
-                                new EntityCrystal(type, level), MobCategory.MISC)
-                        .noSummon()
-                        .setUpdateInterval(1)
-                        .setShouldReceiveVelocityUpdates(true)
-                        .setTrackingRange(16)
-                        .sized(0.5F, 0.5F)
-                        .build("item_crystal"));
+    // Items
+    public static final RegistryObject<EntityType<EntityItemHighlighted>> ITEM_HIGHLIGHT =
+            ENTITY_TYPES.register("item_highlighted", () -> EntityType.Builder.<EntityItemHighlighted>of(EntityItemHighlighted::new, MobCategory.MISC)
+                    .noSummon().setUpdateInterval(1).setShouldReceiveVelocityUpdates(true).setTrackingRange(16).sized(0.25F, 0.25F).build("item_highlighted"));
 
-        ITEM_STARMETAL_INGOT = ENTITY_TYPES.register("item_starmetal", () ->
-                EntityType.Builder.<EntityStarmetal>of((type, level) ->
-                                new EntityStarmetal(type, level), MobCategory.MISC)
-                        .noSummon()
-                        .setUpdateInterval(1)
-                        .setShouldReceiveVelocityUpdates(true)
-                        .setTrackingRange(16)
-                        .sized(0.5F, 0.5F)
-                        .build("item_starmetal"));
+    public static final RegistryObject<EntityType<EntityItemExplosionResistant>> ITEM_EXPLOSION_RESISTANT =
+            ENTITY_TYPES.register("item_explosion_resistant", () -> EntityType.Builder.<EntityItemExplosionResistant>of(EntityItemExplosionResistant::new, MobCategory.MISC)
+                    .noSummon().setUpdateInterval(1).setShouldReceiveVelocityUpdates(true).setTrackingRange(16).sized(0.25F, 0.25F).build("item_explosion_resistant"));
 
-        GRAPPLING_HOOK = ENTITY_TYPES.register("grappling_hook", () ->
-                EntityType.Builder.<EntityGrapplingHook>of((type, level) ->
-                                new EntityGrapplingHook(type, level), MobCategory.MISC)
-                        .noSummon()
-                        .fireImmune()
-                        .setUpdateInterval(1)
-                        .setShouldReceiveVelocityUpdates(true)
-                        .setTrackingRange(64)
-                        .sized(0.1F, 0.1F)
-                        .build("grappling_hook"));
-    }
+    public static final RegistryObject<EntityType<EntityCrystal>> ITEM_CRYSTAL =
+            ENTITY_TYPES.register("item_crystal", () -> EntityType.Builder.<EntityCrystal>of(EntityCrystal::new, MobCategory.MISC)
+                    .noSummon().setUpdateInterval(1).setShouldReceiveVelocityUpdates(true).setTrackingRange(16).sized(0.5F, 0.5F).build("item_crystal"));
+
+    public static final RegistryObject<EntityType<EntityStarmetal>> ITEM_STARMETAL_INGOT =
+            ENTITY_TYPES.register("item_starmetal", () -> EntityType.Builder.<EntityStarmetal>of(EntityStarmetal::new, MobCategory.MISC)
+                    .noSummon().setUpdateInterval(1).setShouldReceiveVelocityUpdates(true).setTrackingRange(16).sized(0.5F, 0.5F).build("item_starmetal"));
+
+    // Tech
+    public static final RegistryObject<EntityType<EntityObservatoryHelper>> OBSERVATORY_HELPER =
+            ENTITY_TYPES.register("observatory_helper", () -> EntityType.Builder.<EntityObservatoryHelper>of(EntityObservatoryHelper::new, MobCategory.MISC)
+                    .noSummon().setUpdateInterval(1).setShouldReceiveVelocityUpdates(true).setTrackingRange(16).sized(0.1F, 0.1F).build("observatory_helper"));
+
+    public static final RegistryObject<EntityType<EntityGrapplingHook>> GRAPPLING_HOOK =
+            ENTITY_TYPES.register("grappling_hook", () -> EntityType.Builder.<EntityGrapplingHook>of(EntityGrapplingHook::new, MobCategory.MISC)
+                    .noSummon().fireImmune().setUpdateInterval(1).setShouldReceiveVelocityUpdates(true).setTrackingRange(64).sized(0.1F, 0.1F).build("grappling_hook"));
+
+
 
     @OnlyIn(Dist.CLIENT)
     public static void initClient() {
@@ -171,10 +123,7 @@ public class RegistryEntities {
         event.put(SPECTRAL_TOOL.get(), EntitySpectralTool.createAttributes().build());
     }
 
-    private static <E extends Entity> RegistryObject<EntityType<E>> register(
-            String name,
-            EntityType.Builder<E> builder
-    ) {
-        return EntityTypesAS.ENTITY_TYPES.register(name, () -> builder.build(name));
+    public static void register(net.minecraftforge.eventbus.api.IEventBus modEventBus) {
+        ENTITY_TYPES.register(modEventBus);
     }
 }

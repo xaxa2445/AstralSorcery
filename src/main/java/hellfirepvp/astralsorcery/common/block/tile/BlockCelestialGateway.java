@@ -87,7 +87,7 @@ public class BlockCelestialGateway extends BaseEntityBlock implements CustomItem
 
     @Override
     public ItemStack getCloneItemStack(BlockState state, HitResult target, BlockGetter world, BlockPos pos, Player player) {
-        ItemStack stack = new ItemStack(BlocksAS.GATEWAY);
+        ItemStack stack = new ItemStack(BlocksAS.CELESTIAL_GATEWAY.get());
         TileCelestialGateway gateway = MiscUtils.getTileAt(world, pos, TileCelestialGateway.class, true);
         if (gateway != null) {
             if (gateway.hasCustomName()) {
@@ -112,7 +112,7 @@ public class BlockCelestialGateway extends BaseEntityBlock implements CustomItem
 
             if (gateway.isLocked()) {
                 if (!world.isClientSide()) {
-                    ItemStack remaining = ItemUtils.dropItemToPlayer(player, new ItemStack(ItemsAS.AQUAMARINE));
+                    ItemStack remaining = ItemUtils.dropItemToPlayer(player, new ItemStack(ItemsAS.AQUAMARINE.get()));
                     if (!remaining.isEmpty()) {
                         ItemUtils.dropItemNaturally(world, player.getX(), player.getY(), player.getZ(), remaining);
                     }
@@ -178,7 +178,7 @@ public class BlockCelestialGateway extends BaseEntityBlock implements CustomItem
             DataAS.DOMAIN_AS.getData(world, DataAS.KEY_GATEWAY_CACHE).removePosition(world, pos);
             TileCelestialGateway gateway = MiscUtils.getTileAt(world, pos, TileCelestialGateway.class, true);
             if (gateway != null && gateway.isLocked()) {
-                ItemUtils.dropItemNaturally(world, pos.getX(), pos.getY(), pos.getZ(), new ItemStack(ItemsAS.AQUAMARINE));
+                ItemUtils.dropItemNaturally(world, pos.getX(), pos.getY(), pos.getZ(), new ItemStack(ItemsAS.AQUAMARINE.get()));
             }
         }
 

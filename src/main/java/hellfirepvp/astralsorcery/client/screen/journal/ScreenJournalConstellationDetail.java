@@ -42,6 +42,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.fml.LogicalSide;
 import org.joml.Matrix4f;
@@ -51,7 +52,6 @@ import java.awt.*;
 import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
-import java.util.Random;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -303,7 +303,7 @@ public class ScreenJournalConstellationDetail extends ScreenJournal implements N
             // En 1.20.1, asegúrate de que el predicado de stack use las nuevas funciones de Forge/NeoForge si es necesario
             SimpleAltarRecipe recipe = RecipeHelper.findAltarRecipeResult(stack ->
                     stack.getItem() instanceof ItemMantle &&
-                            this.constellation.equals(ItemsAS.MANTLE.getConstellation(stack)));
+                            this.constellation.equals(ItemsAS.MANTLE.get().getConstellation(stack)));
 
             if (recipe != null) {
                 // Nota: El constructor de RenderPageAltarRecipe debe recibir PoseStack si lo actualizaste antes
@@ -321,7 +321,7 @@ public class ScreenJournalConstellationDetail extends ScreenJournal implements N
         if (ResearchHelper.getClientProgress().getTierReached().isThisLaterOrEqual(ProgressionTier.TRAIT_CRAFT)) {
             SimpleAltarRecipe recipe = RecipeHelper.findAltarRecipeResult(stack ->
                     stack.getItem() instanceof ItemConstellationPaper &&
-                    this.constellation.equals(ItemsAS.CONSTELLATION_PAPER.getConstellation(stack)));
+                    this.constellation.equals(ItemsAS.CONSTELLATION_PAPER.get().getConstellation(stack)));
 
             if (recipe != null) {
                 lastFramePage = new RenderPageAltarRecipe(null, -1, recipe);
@@ -440,7 +440,7 @@ public class ScreenJournalConstellationDetail extends ScreenJournal implements N
 
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
-        Random rand = new Random(0x4196A15C91A5E199L);
+        RandomSource rand = RandomSource.create(0x4196A15C91A5E199L);
         boolean known = ResearchHelper.getClientProgress().hasConstellationDiscovered(constellation);
         RenderingConstellationUtils.renderConstellationIntoGUI(
                 known ? constellation.getConstellationColor() : constellation.getTierRenderColor(), constellation, renderStack,

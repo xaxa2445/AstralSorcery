@@ -29,6 +29,7 @@ import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.Level;
@@ -41,7 +42,6 @@ import org.joml.Matrix4f;
 import javax.annotation.Nullable;
 import java.awt.*;
 import java.util.EnumSet;
-import java.util.Random;
 import java.util.UUID;
 
 /**
@@ -187,7 +187,7 @@ public class GatewayUIRenderHandler implements ITickHandler {
         seed |= ((long) this.currentUI.getPos().getX()) << 48;
         seed |= ((long) this.currentUI.getPos().getY()) << 24;
         seed |= ((long) this.currentUI.getPos().getZ());
-        Random rand = new Random(seed);
+        RandomSource rand = RandomSource.create(seed);
 
         RenderSystem.enableBlend();
         Blending.DEFAULT.apply();

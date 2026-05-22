@@ -44,7 +44,7 @@ public class CategoryWell extends JEICategory<WellLiquefaction> {
     public CategoryWell(IGuiHelper guiHelper) {
         super(IntegrationJEI.WELL_TYPE);
         this.background = guiHelper.createDrawable(AstralSorcery.key("textures/gui/jei/lightwell.png"), 0, 0, 116, 54);
-        this.icon = guiHelper.createDrawableIngredient(VanillaTypes.ITEM_STACK, new ItemStack(BlocksAS.WELL));
+        this.icon = guiHelper.createDrawableIngredient(VanillaTypes.ITEM_STACK, new ItemStack(BlocksAS.WELL.get()));
     }
 
     @Override

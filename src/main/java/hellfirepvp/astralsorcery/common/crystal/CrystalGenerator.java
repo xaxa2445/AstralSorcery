@@ -10,6 +10,7 @@ package hellfirepvp.astralsorcery.common.crystal;
 
 import com.google.common.collect.Lists;
 import hellfirepvp.astralsorcery.common.lib.RegistriesAS;
+import hellfirepvp.astralsorcery.common.registry.RegistryCrystalProperties;
 import hellfirepvp.astralsorcery.common.util.MiscUtils;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -23,7 +24,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Random;
 
-import static hellfirepvp.astralsorcery.common.lib.CrystalPropertiesAS.Properties.*;
+import static hellfirepvp.astralsorcery.common.registry.RegistryCrystalProperties.*;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -37,20 +38,20 @@ public class CrystalGenerator {
     private static final int COUNT_PHYSICAL_PROPERTY_TIERS = 5;
     private static final float CHANCE_PHYSICAL_PROPERTIES = 0.65F;
     private static final List<CrystalProperty> PHYSICAL_PROPERTIES = Lists.newArrayList(
-            PROPERTY_SIZE,
-            PROPERTY_SHAPE,
-            PROPERTY_PURITY
+            PROPERTY_SIZE.get(),
+            PROPERTY_SHAPE.get(),
+            PROPERTY_PURITY.get()
     );
 
     private static final int COUNT_USAGE_PROPERTY_TIERS = 4;
     private static final float CHANCE_USAGE_PROPERTIES = 0.55F;
     private static final List<CrystalProperty> USAGE_PROPERTIES = Lists.newArrayList(
-            PROPERTY_TOOL_DURABILITY,
-            PROPERTY_TOOL_EFFICIENCY,
+            PROPERTY_TOOL_DURABILITY.get(),
+            PROPERTY_TOOL_EFFICIENCY.get(),
 
-            PROPERTY_RITUAL_RANGE,
-            PROPERTY_RITUAL_EFFECT,
-            PROPERTY_COLLECTOR_COLLECTION_RATE
+            PROPERTY_RITUAL_RANGE.get(),
+            PROPERTY_RITUAL_EFFECT.get(),
+            PROPERTY_COLLECTOR_COLLECTION_RATE.get()
     );
 
     private static final Random RAND = new Random();
@@ -81,7 +82,11 @@ public class CrystalGenerator {
         CrystalAttributes.Builder builder = CrystalAttributes.Builder.newBuilder(false);
         builder.addAll(attr);
         for (int i = 0; i < generate; i++) {
-            Collection<CrystalProperty> remaining = new ArrayList<>(RegistriesAS.REGISTRY_CRYSTAL_PROPERTIES.getValues());
+            // Creamos la lista temporal mapeando los RegistryObject a sus instancias reales
+            Collection<CrystalProperty> remaining = RegistryCrystalProperties.PROPERTIES_REGISTER.getEntries().stream()
+                    .map(net.minecraftforge.registries.RegistryObject::get)
+                    .collect(java.util.stream.Collectors.toCollection(java.util.ArrayList::new));
+
             while (!addRandomProperty(builder, remaining, random)) {}
         }
 
@@ -102,7 +107,9 @@ public class CrystalGenerator {
             return MiscUtils.getRandomEntry(USAGE_PROPERTIES, random);
         }
 
-        Collection<CrystalProperty> remaining = new ArrayList<>(RegistriesAS.REGISTRY_CRYSTAL_PROPERTIES.getValues());
+        Collection<CrystalProperty> remaining = RegistryCrystalProperties.PROPERTIES_REGISTER.getEntries().stream()
+                .map(net.minecraftforge.registries.RegistryObject::get)
+                .collect(java.util.stream.Collectors.toCollection(java.util.ArrayList::new));
         remaining.removeAll(USAGE_PROPERTIES);
         remaining.removeAll(PHYSICAL_PROPERTIES);
         return MiscUtils.getRandomEntry(remaining, random);
@@ -141,7 +148,10 @@ public class CrystalGenerator {
             }
         }
 
-        Collection<CrystalProperty> remaining = new ArrayList<>(RegistriesAS.REGISTRY_CRYSTAL_PROPERTIES.getValues());
+        Collection<CrystalProperty> remaining = RegistryCrystalProperties.PROPERTIES_REGISTER.getEntries().stream()
+                .map(net.minecraftforge.registries.RegistryObject::get)
+                .collect(java.util.stream.Collectors.toCollection(java.util.ArrayList::new));
+
         remaining.removeAll(USAGE_PROPERTIES);
         remaining.removeAll(PHYSICAL_PROPERTIES);
         while (totalAdded < toGenerate) {

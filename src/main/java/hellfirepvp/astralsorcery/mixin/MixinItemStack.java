@@ -25,9 +25,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(ItemStack.class)
 public class MixinItemStack {
 
-    @Inject(method = "isEnchanted", at = @At("HEAD"), cancellable = true)
-    public void addPrismEnchantmentGlint(CallbackInfoReturnable<Boolean> cir) {
+    @Inject(method = "hasFoil", at = @At("HEAD"), cancellable = true)
+    private void addPrismEnchantmentGlint(CallbackInfoReturnable<Boolean> cir) {
         ItemStack stack = (ItemStack)(Object) this;
+
+        // En 1.20.1, usamos EnchantmentHelper.getEnchantments(stack)
+        // que internamente lee el NBT de los encantamientos.
         if (!EnchantmentHelper.getEnchantments(stack).isEmpty()) {
             cir.setReturnValue(true);
         }

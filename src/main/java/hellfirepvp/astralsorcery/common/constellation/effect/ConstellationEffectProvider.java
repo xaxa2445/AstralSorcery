@@ -8,6 +8,7 @@
 
 package hellfirepvp.astralsorcery.common.constellation.effect;
 
+import hellfirepvp.astralsorcery.common.constellation.IConstellation;
 import hellfirepvp.astralsorcery.common.constellation.IWeakConstellation;
 import hellfirepvp.astralsorcery.common.util.block.ILocatable;
 import net.minecraft.resources.ResourceLocation;
@@ -22,23 +23,30 @@ import javax.annotation.Nullable;
  * Created by HellFirePvP
  * Date: 11.06.2019 / 19:34
  */
-public abstract class ConstellationEffectProvider  {
+public abstract class ConstellationEffectProvider {
 
-    private final IWeakConstellation cst;
+    private final IConstellation cst;
 
-    private ResourceLocation registryName;
-
-    protected ConstellationEffectProvider(IWeakConstellation cst) {
+    protected ConstellationEffectProvider(@Nullable IConstellation cst) {
         this.cst = cst;
-        // Obtenemos el nombre desde la constelación
-        this.registryName = cst.getRegistryName();
     }
 
     @Nonnull
-    public IWeakConstellation getConstellation() {
+    public IConstellation getConstellation() {
+        // Si no se pasó en el constructor (es null), es porque estamos usando el Supplier
         return cst;
     }
 
     public abstract ConstellationEffect createEffect(@Nullable ILocatable origin);
 
+    public static final class Empty extends ConstellationEffectProvider {
+        public Empty() {
+            super(null);
+        }
+
+        @Override
+        public ConstellationEffect createEffect(@Nullable ILocatable origin) {
+            return null; // El efecto vacío no hace nada
+        }
+    }
 }

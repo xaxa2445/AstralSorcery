@@ -61,9 +61,8 @@ public class ItemIlluminationWand extends Item implements ItemDynamicColor, Alig
     private static final float COST_PER_ILLUMINATION = 650F;
     private static final float COST_PER_FLARE = 300F;
 
-    public ItemIlluminationWand() {
-        super(new Item.Properties()
-                .stacksTo(1));
+    public ItemIlluminationWand(Item.Properties properties) {
+        super(properties);
     }
 
     @Override
@@ -111,7 +110,7 @@ public class ItemIlluminationWand extends Item implements ItemDynamicColor, Alig
                 if (tile == null && !state.hasBlockEntity() &&
                         Shapes.block().equals(state.getShape(world, pos))) {
                     if (AlignmentChargeHandler.INSTANCE.drainCharge(player, LogicalSide.SERVER, COST_PER_ILLUMINATION, false)) {
-                        if (world.setBlock(pos, BlocksAS.TRANSLUCENT_BLOCK.defaultBlockState(), 3)) {
+                        if (world.setBlock(pos, BlocksAS.TRANSLUCENT_BLOCK.get().defaultBlockState(), 3)) {
                             SoundHelper.playSoundAround(SoundsAS.ILLUMINATION_WAND_HIGHLIGHT.getSoundEvent(), SoundSource.BLOCKS, world, pos, 0.6F, 0.9F + world.random.nextFloat() * 0.2F);
                             TileTranslucentBlock tb = MiscUtils.getTileAt(world, pos, TileTranslucentBlock.class, true);
                             if (tb != null) {
@@ -186,6 +185,6 @@ public class ItemIlluminationWand extends Item implements ItemDynamicColor, Alig
 
     @Nonnull
     public static BlockState getPlacingState(ItemStack wand) {
-        return BlocksAS.FLARE_LIGHT.defaultBlockState().setValue(BlockFlareLight.COLOR, getConfiguredColor(wand));
+        return BlocksAS.FLARE_LIGHT.get().defaultBlockState().setValue(BlockFlareLight.COLOR, getConfiguredColor(wand));
     }
 }

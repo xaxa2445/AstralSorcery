@@ -21,6 +21,7 @@ import hellfirepvp.astralsorcery.common.item.crystal.ItemCrystalBase;
 import hellfirepvp.astralsorcery.common.item.crystal.ItemRockCrystal;
 import hellfirepvp.astralsorcery.common.lib.ColorsAS;
 import hellfirepvp.astralsorcery.common.lib.CrystalPropertiesAS;
+import hellfirepvp.astralsorcery.common.registry.RegistryCrystalProperties;
 import hellfirepvp.astralsorcery.common.util.MiscUtils;
 import hellfirepvp.astralsorcery.common.util.data.Vector3;
 import net.minecraft.core.BlockPos;
@@ -94,7 +95,7 @@ public class GrowCrystalSizeRecipe extends LiquidStarlightRecipe {
                     chance = 0.5F;
                 }
                 if (rand.nextFloat() < chance) {
-                    attr = attr.modifyLevel(CrystalPropertiesAS.Properties.PROPERTY_SIZE, 1);
+                    attr = attr.modifyLevel(RegistryCrystalProperties.PROPERTY_SIZE.get(), 1);
                     ((ItemCrystalBase) stack.getItem()).setAttributes(stack, attr);
                 }
             }

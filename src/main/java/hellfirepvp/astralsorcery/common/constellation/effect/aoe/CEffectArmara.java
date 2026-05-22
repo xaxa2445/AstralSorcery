@@ -17,8 +17,10 @@ import hellfirepvp.astralsorcery.common.data.config.registry.TechnicalEntityRegi
 import hellfirepvp.astralsorcery.common.event.PlayerAffectionFlags;
 import hellfirepvp.astralsorcery.common.event.helper.EventHelperSpawnDeny;
 import hellfirepvp.astralsorcery.common.item.crystal.ItemAttunedCrystalBase;
-import hellfirepvp.astralsorcery.common.lib.ConstellationsAS;
+
 import hellfirepvp.astralsorcery.common.lib.EffectsAS;
+import hellfirepvp.astralsorcery.common.registry.RegistryConstellations;
+import hellfirepvp.astralsorcery.common.registry.RegistryEffects;
 import hellfirepvp.astralsorcery.common.tile.TileRitualPedestal;
 import hellfirepvp.astralsorcery.common.util.block.ILocatable;
 import hellfirepvp.astralsorcery.common.util.block.WorldBlockPos;
@@ -61,7 +63,7 @@ public class CEffectArmara extends ConstellationEffectEntityCollect<LivingEntity
     private int rememberedTimeout = 0;
 
     public CEffectArmara(@Nonnull ILocatable origin) {
-        super(origin, ConstellationsAS.armara, LivingEntity.class, (e) -> e.isAlive() && TechnicalEntityRegistry.INSTANCE.canAffect(e));
+        super(origin, RegistryConstellations.ARMARA.get(), LivingEntity.class, (e) -> e.isAlive() && TechnicalEntityRegistry.INSTANCE.canAffect(e));
     }
 
     @Override
@@ -160,7 +162,7 @@ public class CEffectArmara extends ConstellationEffectEntityCollect<LivingEntity
                     EntityUtils.applyPotionEffectAtHalf(entity, new MobEffectInstance(MobEffects.DAMAGE_BOOST, 100, potionAmplifier + 4));
                     EntityUtils.applyPotionEffectAtHalf(entity, new MobEffectInstance(MobEffects.WATER_BREATHING, 100, potionAmplifier + 4));
                     EntityUtils.applyPotionEffectAtHalf(entity, new MobEffectInstance(MobEffects.DIG_SPEED, 100, potionAmplifier + 4));
-                    EntityUtils.applyPotionEffectAtHalf(entity, new MobEffectInstance(EffectsAS.EFFECT_DROP_MODIFIER, 100, 5));
+                    EntityUtils.applyPotionEffectAtHalf(entity, new MobEffectInstance(RegistryEffects.EFFECT_DROP_MODIFIER.get(), 100, 5));
                 } else {
                     EntityUtils.applyPotionEffectAtHalf(entity, new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 30, Math.min(potionAmplifier, 3), true, true));
                     if (entity instanceof Player) {

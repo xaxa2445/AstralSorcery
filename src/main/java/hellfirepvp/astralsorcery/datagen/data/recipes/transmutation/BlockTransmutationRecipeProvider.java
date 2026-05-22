@@ -12,7 +12,9 @@ import hellfirepvp.astralsorcery.AstralSorcery;
 import hellfirepvp.astralsorcery.common.crafting.builder.BlockTransmutationBuilder;
 import hellfirepvp.astralsorcery.common.lib.BlocksAS;
 import net.minecraft.data.recipes.FinishedRecipe;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraftforge.common.Tags;
 
@@ -31,12 +33,12 @@ public class BlockTransmutationRecipeProvider {
         BlockTransmutationBuilder.builder(AstralSorcery.key("iron_starmetal"))
                 .multiplyStarlightCost(0.5F)
                 .addInputCheck(Tags.Blocks.ORES_IRON, new ItemStack(Blocks.IRON_ORE))
-                .setOutput(BlocksAS.STARMETAL_ORE)
+                .setOutput(BlocksAS.STARMETAL_ORE.get())
                 .build(registrar);
         BlockTransmutationBuilder.builder(AstralSorcery.key("craftingtable_altar"))
                 .multiplyStarlightCost(0.3F)
                 .addInputCheck(Blocks.CRAFTING_TABLE)
-                .setOutput(BlocksAS.ALTAR_DISCOVERY)
+                .setOutput(BlocksAS.ALTAR_DISCOVERY.get())
                 .build(registrar);
 
         BlockTransmutationBuilder.builder(AstralSorcery.key("pumpkin_cake"))

@@ -8,6 +8,8 @@
 
 package hellfirepvp.astralsorcery.common.util;
 
+import net.minecraft.util.RandomSource;
+
 import java.util.Random;
 
 /**
@@ -19,9 +21,9 @@ import java.util.Random;
  */
 public class PartialEffectExecutor {
 
-    private static final Random random = new Random();
+    private static final RandomSource random = RandomSource.create();
 
-    private final Random rand;
+    private final RandomSource rand;
     private final float amount;
     private float currentAmount;
 
@@ -29,7 +31,7 @@ public class PartialEffectExecutor {
         this(amount, random);
     }
 
-    public PartialEffectExecutor(float amount, Random rand) {
+    public PartialEffectExecutor(float amount, RandomSource rand) {
         this.rand = rand;
         this.amount = amount;
         this.currentAmount = amount;

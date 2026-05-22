@@ -8,6 +8,8 @@
 
 package hellfirepvp.astralsorcery.common.world.placement;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import hellfirepvp.astralsorcery.common.lib.WorldGenerationAS;
 import hellfirepvp.astralsorcery.common.world.placement.config.ChanceConfig;
 import net.minecraft.core.BlockPos;
@@ -28,10 +30,18 @@ import java.util.stream.Stream;
  */
 public class ChancePlacement extends PlacementModifier {
 
-    private ChanceConfig config = new ChanceConfig(0.1F); // Valor por defecto
+    public static final Codec<ChancePlacement> CODEC = RecordCodecBuilder.create(instance ->
+            instance.group(
+                    Codec.FLOAT.fieldOf("chance").forGetter(p -> p.chance)
+            ).apply(instance, ChancePlacement::new)
+    );
 
-    public ChancePlacement() {
+    private final float chance;
+
+    public ChancePlacement(float chance) {
+        this.chance = chance;
     }
+
 
     public ChancePlacement withChance(float chance) {
         return this; // O una nueva instancia si guardas el estado aquí
@@ -39,13 +49,13 @@ public class ChancePlacement extends PlacementModifier {
 
     @Override
     public Stream<BlockPos> getPositions(PlacementContext context, RandomSource random, BlockPos pos) {
-        // Ahora usamos el campo 'config' que actualizamos en withChance
-        return this.config.test(random) ? Stream.of(pos) : Stream.empty();
+        // Lógica: Si el número aleatorio (0.0 a 1.0) es menor a la probabilidad, pasa.
+        return random.nextFloat() < this.chance ? Stream.of(pos) : Stream.empty();
     }
 
     @Override
     public PlacementModifierType<?> type() {
-        // Esto es obligatorio en 1.20.1
-        return WorldGenerationAS.Placements.CHANCE.type();
+        // Esto dará error si no tienes el registro hecho
+        return WorldGenerationAS.CHANCE_FILTER.get();
     }
 }

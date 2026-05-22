@@ -8,6 +8,7 @@
 
 package hellfirepvp.astralsorcery.common.perk.type;
 
+import hellfirepvp.astralsorcery.AstralSorcery;
 import hellfirepvp.astralsorcery.common.lib.PerkAttributeTypesAS;
 import hellfirepvp.astralsorcery.common.perk.type.vanilla.VanillaAttributeType;
 import net.minecraft.world.entity.ai.attributes.Attribute;  // 1.20.1
@@ -30,7 +31,7 @@ public class AttributeTypeAttackSpeed extends VanillaAttributeType {
     private static final UUID ATTACK_SPEED_STACK_MULTIPLY_ID = UUID.fromString("8ED9ABB5-3A36-45CA-BAB9-899ADE702530");
 
     public AttributeTypeAttackSpeed() {
-        super(PerkAttributeTypesAS.KEY_ATTR_TYPE_ATTACK_SPEED);
+        super(AstralSorcery.key("attackspeed"));
     }
 
     @Override

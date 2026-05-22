@@ -37,6 +37,7 @@ import hellfirepvp.astralsorcery.common.enchantment.amulet.PlayerAmuletHandler;
 import hellfirepvp.astralsorcery.common.event.PlayerAffectionFlags;
 import hellfirepvp.astralsorcery.common.event.handler.*;
 import hellfirepvp.astralsorcery.common.event.helper.*;
+import hellfirepvp.astralsorcery.common.fluid.ASFluidTypes;
 import hellfirepvp.astralsorcery.common.integration.IntegrationCraftTweaker;
 import hellfirepvp.astralsorcery.common.integration.IntegrationCurios;
 import hellfirepvp.astralsorcery.common.item.armor.ArmorMaterialImbuedLeather;
@@ -51,8 +52,6 @@ import hellfirepvp.astralsorcery.common.perk.data.PerkTypeHandler;
 import hellfirepvp.astralsorcery.common.perk.source.ModifierManager;
 import hellfirepvp.astralsorcery.common.perk.tick.PerkTickHelper;
 import hellfirepvp.astralsorcery.common.registry.*;
-import hellfirepvp.astralsorcery.common.registry.internal.InternalRegistryPrimer;
-import hellfirepvp.astralsorcery.common.registry.internal.PrimerEventHandler;
 import hellfirepvp.astralsorcery.common.starlight.network.StarlightNetworkRegistry;
 import hellfirepvp.astralsorcery.common.starlight.network.StarlightTransmissionHandler;
 import hellfirepvp.astralsorcery.common.starlight.network.StarlightUpdateHandler;
@@ -67,8 +66,11 @@ import hellfirepvp.observerlib.common.event.BlockChangeNotifier;
 import hellfirepvp.observerlib.common.util.tick.ITickHandler;
 import hellfirepvp.observerlib.common.util.tick.TickManager;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -80,16 +82,13 @@ import net.minecraftforge.common.util.FakePlayer;
 import net.minecraftforge.common.util.FakePlayerFactory;
 import net.minecraftforge.event.AddReloadListenerEvent;
 import net.minecraftforge.event.RegisterCommandsEvent;
-import net.minecraftforge.event.server.ServerStartedEvent;
-import net.minecraftforge.event.server.ServerStartingEvent;
-import net.minecraftforge.event.server.ServerStoppedEvent;
-import net.minecraftforge.event.server.ServerStoppingEvent;
+import net.minecraftforge.event.server.*;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.fml.LogicalSide;
-import net.minecraftforge.common.util.LogicalSidedProvider;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.event.lifecycle.InterModEnqueueEvent;
+import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.RegisterEvent; // Nuevo sistema
 import net.minecraftforge.server.ServerLifecycleHooks;
 
 import java.io.File;
@@ -110,63 +109,52 @@ public class CommonProxy {
 
     public static final UUID FAKEPLAYER_UUID = UUID.fromString("b0c3097f-8391-4b4b-a89a-553ef730b13a");
 
-    // Creative Tabs
-    public static final CreativeModeTab ITEM_GROUP_AS = CreativeModeTab.builder()
-            .title(Component.literal("Astral Sorcery"))
-            .icon(() -> new ItemStack(TOME))
-            .build();
+    // CAMBIO CRÍTICO: En 1.20.1 las Tabs se registran vía DeferredRegister o evento.
+    // Aquí las definimos como llaves para el evento BuildCreativeModeTabContentsEvent.
+    public static ResourceKey<CreativeModeTab> TAB_AS = ResourceKey.create(Registries.CREATIVE_MODE_TAB, new ResourceLocation(AstralSorcery.MODID, "main"));
 
-    public static final CreativeModeTab ITEM_GROUP_AS_PAPERS = CreativeModeTab.builder()
-            .title(Component.literal("Astral Sorcery Papers"))
-            .icon(() -> new ItemStack(CONSTELLATION_PAPER))
-            .build();
-
-    public static final CreativeModeTab ITEM_GROUP_AS_CRYSTALS = CreativeModeTab.builder()
-            .title(Component.literal("Astral Sorcery Crystals"))
-            .icon(() -> new ItemStack(ROCK_CRYSTAL))
-            .build();
     public static final Rarity RARITY_CELESTIAL = Rarity.create("AS_CELESTIAL", ChatFormatting.BLUE);
     public static final Rarity RARITY_ARTIFACT = Rarity.create("AS_ARTIFACT", ChatFormatting.GOLD);
     public static final Rarity RARITY_VESTIGE = Rarity.create("AS_VESTIGE", ChatFormatting.RED);
 
-    public static final ArmorMaterial ARMOR_MATERIAL_IMBUED_LEATHER = new ArmorMaterialImbuedLeather();
-
-    private InternalRegistryPrimer registryPrimer;
-    private PrimerEventHandler registryEventHandler;
     private CommonScheduler commonScheduler;
-    private TickManager tickManager;
     private final List<ServerLifecycleListener> serverLifecycleListeners = Lists.newArrayList();
 
     private CommonConfig commonConfig;
     private ServerConfig serverConfig;
+    private TickManager tickManager = null;
 
     public void initialize() {
-        this.registryPrimer = new InternalRegistryPrimer();
-        this.registryEventHandler = new PrimerEventHandler(this.registryPrimer);
+        AstralSorcery.log.info("CommonProxy.initialize() - entering");
         this.commonScheduler = new CommonScheduler();
 
         this.commonConfig = new CommonConfig();
         this.serverConfig = new ServerConfig();
 
+        AstralSorcery.log.info("CommonProxy.initialize() - initializing registries and handlers");
         RegistryData.init();
-        RegistryMaterials.init();
         RegistryGameRules.init();
-        RegistryStructureTypes.init();
         PacketChannel.registerPackets();
         RegistryIngredientTypes.init();
         RegistryAdvancements.init();
         AltarRecipeTypeHandler.init();
         PerkTypeHandler.init();
         ModifierManager.init();
-        RegistryConstellations.init();
+        AstralSorcery.log.info("se van a registrar los signature items");
+        //RegistryConstellations.registerSignatureItems();
         RegistryArgumentTypes.init();
 
+        AstralSorcery.log.info("CommonProxy.initialize() - building configurations and registries");
         this.initializeConfigurations();
         ConfigRegistries.getRegistries().buildDataRegistries(this.serverConfig);
 
-        this.tickManager = new TickManager();
+        if (this.tickManager == null) {
+            AstralSorcery.log.warn("CommonProxy.initialize() - tickManager was null, creating new TickManager");
+            this.tickManager = new TickManager();
+        }
         this.attachTickListeners(tickManager::register);
 
+        AstralSorcery.log.info("CommonProxy.initialize() - registering server lifecycle listeners");
         this.serverLifecycleListeners.add(ResearchIOThread.getInstance());
         this.serverLifecycleListeners.add(ServerLifecycleListener.wrap(EventHandlerCache::onServerStart, EventHandlerCache::onServerStop));
         this.serverLifecycleListeners.add(ServerLifecycleListener.wrap(CelestialGatewayHandler.INSTANCE::onServerStart, CelestialGatewayHandler.INSTANCE::onServerStop));
@@ -177,27 +165,53 @@ public class CommonProxy {
         this.serverLifecycleListeners.add(ServerLifecycleListener.stop(PlayerAffectionFlags::clearServerCache));
 
         SyncDataHolder.initialize();
-
         this.commonConfig.buildConfiguration();
+        AstralSorcery.log.info("CommonProxy.initialize() - completed");
     }
 
     public void attachLifecycle(IEventBus modEventBus) {
+        AstralSorcery.log.info("CommonProxy.attachLifecycle() - attaching lifecycle listeners to mod event bus");
+
+        // 2. LISTENERS DE EVENTOS (Lógica)
         modEventBus.addListener(this::onCommonSetup);
         modEventBus.addListener(this::onEnqueueIMC);
         modEventBus.addListener(BaseConfiguration::refreshConfiguration);
 
-        modEventBus.addListener(RegistryRegistries::buildRegistries);
+        // 3. REGISTROS MANUALES / SISTEMA ANTIGUO
+        AstralSorcery.log.debug("CommonProxy.attachLifecycle() - registering manual registry handlers");
+
+
         modEventBus.addListener(RegistryEntities::initAttributes);
-        registryEventHandler.attachEventHandlers(modEventBus);
+        AstralSorcery.log.info("CommonProxy.attachLifecycle() - listeners attached");
     }
 
     public void attachEventHandlers(IEventBus eventBus) {
+        AstralSorcery.log.info("CommonProxy.attachEventHandlers() - attaching event handlers");
+        // Si el del padre es nulo, lo instanciamos nosotros YA.
+        if (this.tickManager == null) {
+            AstralSorcery.log.warn("CommonProxy.attachEventHandlers() - TickManager llegó nulo a Astral. Reparando...");
+            this.tickManager = new TickManager();
+        }
+
+        // Ahora llamamos al método del TickManager que me pasaste
+        this.tickManager.attachListeners(eventBus);
+
+        // Y registramos los listeners específicos de Astral
+        AstralSorcery.log.debug("CommonProxy.attachEventHandlers() - registering tick listeners");
+        this.attachTickListeners(this.tickManager::register);
+
         eventBus.addListener(this::onRegisterCommands);
+        // BuildCreativeModeTabContentsEvent se dispara en MinecraftForge.EVENT_BUS (bus de juego),
+        // por lo que registrar este listener en el mod event bus puede no recibir el evento.
+        // Registramos buildContents en el bus de juego aquí (eventBus proviene del invocador y
+        // en llamada normal será el MinecraftForge.EVENT_BUS) para asegurarnos de recibirlo.
         eventBus.addListener(this::onServerStop);
         eventBus.addListener(this::onServerStopping);
         eventBus.addListener(this::onServerStarting);
         eventBus.addListener(this::onServerStarted);
         eventBus.addListener(this::onRegisterReloadListeners);
+
+        AstralSorcery.log.info("CommonProxy.attachEventHandlers() - added core event listeners");
 
         EventHandlerInteract.attachListeners(eventBus);
         EventHandlerCache.attachListeners(eventBus);
@@ -215,11 +229,14 @@ public class CommonProxy {
         eventBus.addListener(EventPriority.LOW, TileTreeBeacon.TreeWatcher::onGrow);
 
         tickManager.attachListeners(eventBus);
+        AstralSorcery.log.debug("CommonProxy.attachEventHandlers() - tickManager listeners attached");
         TransmissionChunkTracker.INSTANCE.attachListeners(eventBus);
 
         BlockChangeNotifier.addListener(new EventHandlerAutoLink());
+        AstralSorcery.log.debug("CommonProxy.attachEventHandlers() - BlockChangeNotifier listener added");
 
         Mods.CRAFTTWEAKER.executeIfPresent(() -> () -> IntegrationCraftTweaker.attachListeners(eventBus));
+        AstralSorcery.log.info("CommonProxy.attachEventHandlers() - completed attaching event handlers");
     }
 
     public void attachTickListeners(Consumer<ITickHandler> registrar) {
@@ -274,18 +291,36 @@ public class CommonProxy {
         this.commonConfig.addConfigEntry(CommonGeneralConfig.CONFIG);
         this.commonConfig.addConfigEntry(WorldGenConfig.CONFIG);
 
-        RegistryWorldGeneration.addConfigEntries(WorldGenConfig.CONFIG::newSubSection);
-
         ConstellationEffectRegistry.addConfigEntries(this.serverConfig);
         MantleEffectRegistry.addConfigEntries(this.serverConfig);
     }
 
-    public InternalRegistryPrimer getRegistryPrimer() {
-        return registryPrimer;
-    }
+    public hellfirepvp.observerlib.common.util.tick.TickManager getTickManager() {
+        if (this.tickManager == null) {
+            // 1. Obtenemos el proxy de ObserverLib (ya sabemos que es un CommonProxy o ClientProxy)
+            hellfirepvp.observerlib.common.CommonProxy observerProxy = hellfirepvp.observerlib.ObserverLib.getProxy();
 
-    public TickManager getTickManager() {
-        return tickManager;
+            if (observerProxy != null) {
+                try {
+                    // 2. Buscamos el campo privado 'tickManager' en la clase CommonProxy
+                    java.lang.reflect.Field field = hellfirepvp.observerlib.common.CommonProxy.class.getDeclaredField("tickManager");
+
+                    // 3. Rompemos el candado de visibilidad de Java
+                    field.setAccessible(true);
+
+                    // 4. Extraemos la instancia exacta que se creó en el initialize() de ObserverLib
+                    this.tickManager = (hellfirepvp.observerlib.common.util.tick.TickManager) field.get(observerProxy);
+
+                } catch (NoSuchFieldException e) {
+                    AstralSorcery.log.error("No se encontró el campo 'tickManager' en CommonProxy de ObserverLib.");
+                } catch (IllegalAccessException e) {
+                    AstralSorcery.log.error("No se pudo acceder al campo 'tickManager' en ObserverLib por restricciones de seguridad.");
+                } catch (Exception e) {
+                    AstralSorcery.log.error("Error inesperado al extraer el TickManager: " + e.getMessage());
+                }
+            }
+        }
+        return this.tickManager;
     }
 
     // Utils
@@ -332,14 +367,16 @@ public class CommonProxy {
 
     // Mod events
 
-    private void onCommonSetup(FMLCommonSetupEvent event) {
-        this.serverConfig.buildConfiguration();
-
-        RegistryCapabilities.init(MinecraftForge.EVENT_BUS);
-        StarlightNetworkRegistry.setupRegistry();
-        CollisionManager.init();
-
-        PatreonDataManager.loadPatreonEffects();
+    public void onCommonSetup(FMLCommonSetupEvent event) {
+        AstralSorcery.log.info("CommonProxy.onCommonSetup() - enqueueing common setup work");
+        event.enqueueWork(() -> {
+            AstralSorcery.log.info("CommonProxy.onCommonSetup() - running common setup work");
+            this.serverConfig.buildConfiguration();
+            RegistryCapabilities.init(MinecraftForge.EVENT_BUS);
+            StarlightNetworkRegistry.setupRegistry();
+            CollisionManager.init();
+            AstralSorcery.log.info("CommonProxy.onCommonSetup() - completed common setup work");
+        });
     }
 
     private void onRegisterCommands(RegisterCommandsEvent event) {

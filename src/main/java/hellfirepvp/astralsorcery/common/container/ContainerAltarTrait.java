@@ -34,7 +34,7 @@ public class ContainerAltarTrait extends ContainerAltarBase {
     private SlotConstellationFocus focusSlot;
 
     public ContainerAltarTrait(TileAltar altar, Inventory inv, int windowId) {
-        super(altar, ContainerTypesAS.ALTAR_RADIANCE, inv, windowId);
+        super(altar, ContainerTypesAS.ALTAR_RADIANCE(), inv, windowId);
     }
 
     @Override

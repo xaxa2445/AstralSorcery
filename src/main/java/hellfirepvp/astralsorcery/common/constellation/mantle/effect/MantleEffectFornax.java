@@ -8,9 +8,11 @@
 
 package hellfirepvp.astralsorcery.common.constellation.mantle.effect;
 
+import hellfirepvp.astralsorcery.common.constellation.ConstellationRegistry;
 import hellfirepvp.astralsorcery.common.constellation.mantle.MantleEffect;
 import hellfirepvp.astralsorcery.common.item.armor.ItemMantle;
-import hellfirepvp.astralsorcery.common.lib.ConstellationsAS;
+
+import hellfirepvp.astralsorcery.common.registry.RegistryConstellations;
 import hellfirepvp.astralsorcery.common.util.MiscUtils;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
@@ -36,7 +38,7 @@ public class MantleEffectFornax extends MantleEffect {
     public static FornaxConfig CONFIG = new FornaxConfig();
 
     public MantleEffectFornax() {
-        super(ConstellationsAS.fornax);
+        super(RegistryConstellations.FORNAX);
     }
 
     @Override
@@ -59,12 +61,12 @@ public class MantleEffectFornax extends MantleEffect {
                 return;
             }
 
-            if (attacker.isOnFire() && ItemMantle.getEffect((LivingEntity) attacker, ConstellationsAS.fornax) != null) {
+            if (attacker.isOnFire() && ItemMantle.getEffect((LivingEntity) attacker, RegistryConstellations.FORNAX.get()) != null) {
                 event.setAmount((float) (event.getAmount() * CONFIG.damageIncreaseInFire.get()));
             }
         }
 
-        if (event.getSource().is(DamageTypeTags.IS_FIRE) && ItemMantle.getEffect(attacked, ConstellationsAS.fornax) != null) {
+        if (event.getSource().is(DamageTypeTags.IS_FIRE) && ItemMantle.getEffect(attacked, RegistryConstellations.FORNAX.get()) != null) {
             if (CONFIG.healPercentFromFireDamage.get() > 0) {
                 attacked.heal((float) (event.getAmount() * CONFIG.healPercentFromFireDamage.get()));
             }

@@ -8,6 +8,7 @@
 
 package hellfirepvp.astralsorcery.common.perk.type;
 
+import hellfirepvp.astralsorcery.AstralSorcery;
 import hellfirepvp.astralsorcery.common.auxiliary.charge.AlignmentChargeHandler;
 import hellfirepvp.astralsorcery.common.event.AttributeEvent;
 import hellfirepvp.astralsorcery.common.lib.PerkAttributeTypesAS;
@@ -26,7 +27,7 @@ import net.minecraftforge.fml.LogicalSide;
 public class AttributeTypeChargeMaximum extends PerkAttributeType {
 
     public AttributeTypeChargeMaximum() {
-        super(PerkAttributeTypesAS.KEY_ATTR_TYPE_ALIGNMENT_CHARGE_MAXIMUM);
+        super(AstralSorcery.key("chargecap"));
     }
 
     @Override

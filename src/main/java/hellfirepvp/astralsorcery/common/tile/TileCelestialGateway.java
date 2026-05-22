@@ -23,6 +23,7 @@ import hellfirepvp.astralsorcery.common.lib.DataAS;
 import hellfirepvp.astralsorcery.common.lib.StructureTypesAS;
 import hellfirepvp.astralsorcery.common.lib.TileEntityTypesAS;
 import hellfirepvp.astralsorcery.common.network.play.server.PktPlayEffect;
+import hellfirepvp.astralsorcery.common.registry.RegistryStructureTypes;
 import hellfirepvp.astralsorcery.common.structure.types.StructureType;
 import hellfirepvp.astralsorcery.common.tile.base.TileEntityTick;
 import hellfirepvp.astralsorcery.common.tile.base.TileOwned;
@@ -361,7 +362,7 @@ public class TileCelestialGateway extends TileEntityTick implements Nameable, Ti
     @Nullable
     @Override
     public StructureType getRequiredStructureType() {
-        return StructureTypesAS.PTYPE_CELESTIAL_GATEWAY;
+        return RegistryStructureTypes.PTYPE_CELESTIAL_GATEWAY.get();
     }
 
     @Override

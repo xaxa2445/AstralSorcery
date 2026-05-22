@@ -8,6 +8,7 @@
 
 package hellfirepvp.astralsorcery.common.perk.type;
 
+import hellfirepvp.astralsorcery.AstralSorcery;
 import hellfirepvp.astralsorcery.common.data.research.ResearchHelper;
 import hellfirepvp.astralsorcery.common.event.AttributeEvent;
 import hellfirepvp.astralsorcery.common.lib.PerkAttributeTypesAS;
@@ -32,7 +33,7 @@ import java.util.Locale;
 public class AttributeTypeAllElementalResist extends PerkAttributeType {
 
     public AttributeTypeAllElementalResist() {
-        super(PerkAttributeTypesAS.KEY_ATTR_TYPE_INC_ALL_ELEMENTAL_RESIST, true);
+        super(AstralSorcery.key("allres"), true);
     }
 
     @Override

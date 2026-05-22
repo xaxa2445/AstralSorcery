@@ -104,6 +104,7 @@ public class WellRecipeBuilder extends CustomRecipeBuilder<WellLiquefaction> {
 
     @Override
     protected CustomRecipeSerializer<WellLiquefaction> getSerializer() {
-        return RecipeSerializersAS.WELL_LIQUEFACTION_SERIALIZER;
+        // Le metemos un cast explícito para que Java acepte la referencia del registro
+        return (CustomRecipeSerializer<WellLiquefaction>) RecipeSerializersAS.WELL_LIQUEFACTION_SERIALIZER();
     }
 }

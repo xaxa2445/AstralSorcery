@@ -13,6 +13,7 @@ import hellfirepvp.astralsorcery.common.constellation.IWeakConstellation;
 import hellfirepvp.astralsorcery.common.constellation.effect.ConstellationEffect;
 import hellfirepvp.astralsorcery.common.constellation.effect.ConstellationEffectProperties;
 import hellfirepvp.astralsorcery.common.lib.StructuresAS;
+import hellfirepvp.astralsorcery.common.registry.RegistryStructures;
 import hellfirepvp.astralsorcery.common.tile.TileRitualLink;
 import hellfirepvp.astralsorcery.common.tile.TileRitualPedestal;
 import hellfirepvp.astralsorcery.common.util.MiscUtils;
@@ -110,16 +111,16 @@ public abstract class CEffectAbstractList<T extends CEffectAbstractList.ListEntr
                         this.isLinkedRitual || (
                                 !pos.equals(TileRitualPedestal.RITUAL_ANCHOR_OFFEST) && (
                                         pos.getY() >= 3 || ( //Anything above the ritual is fine aswell
-                                                !StructuresAS.STRUCT_RITUAL_PEDESTAL.hasBlockAt(pos) && //actual Ritual layer
-                                                        !StructuresAS.STRUCT_RITUAL_PEDESTAL.hasBlockAt(pos.below()) && //Pillars & config
-                                                        !StructuresAS.STRUCT_RITUAL_PEDESTAL.hasBlockAt(pos.below(2)) &&  //uh... consistency?
-                                                        !StructuresAS.STRUCT_RITUAL_PEDESTAL.hasBlockAt(pos.below(3)) && //Lenses
-                                                        !StructuresAS.STRUCT_RITUAL_PEDESTAL.hasBlockAt(pos.below(4))))); //Another layer of lenses
+                                                !RegistryStructures.STRUCT_RITUAL_PEDESTAL.get().hasBlockAt(pos) && //actual Ritual layer
+                                                        !RegistryStructures.STRUCT_RITUAL_PEDESTAL.get().hasBlockAt(pos.below()) && //Pillars & config
+                                                        !RegistryStructures.STRUCT_RITUAL_PEDESTAL.get().hasBlockAt(pos.below(2)) &&  //uh... consistency?
+                                                        !RegistryStructures.STRUCT_RITUAL_PEDESTAL.get().hasBlockAt(pos.below(3)) && //Lenses
+                                                        !RegistryStructures.STRUCT_RITUAL_PEDESTAL.get().hasBlockAt(pos.below(4))))); //Another layer of lenses
     }
 
     private Predicate<BlockPos> createExcludeRitualColumnPredicate() {
         return pos -> (this.isLinkedRitual && !(pos.getX() == 0 && pos.getZ() == 0)) ||
-                (!this.isLinkedRitual && !StructuresAS.STRUCT_RITUAL_PEDESTAL.hasBlockAt(new BlockPos(pos.getX(), -1, pos.getZ())));
+                (!this.isLinkedRitual && !RegistryStructures.STRUCT_RITUAL_PEDESTAL.get().hasBlockAt(new BlockPos(pos.getX(), -1, pos.getZ())));
     }
 
     public int getCount() {

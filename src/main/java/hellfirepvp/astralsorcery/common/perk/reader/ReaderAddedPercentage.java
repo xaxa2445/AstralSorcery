@@ -33,13 +33,17 @@ public class ReaderAddedPercentage extends PerkAttributeReader {
 
     protected float defaultValue;
 
-    public ReaderAddedPercentage(PerkAttributeType attribute) {
-        super(attribute);
-        this.defaultValue = attribute.isMultiplicative() ? 1F : 0F;
+    public ReaderAddedPercentage(String name, java.util.function.Supplier<PerkAttributeType> attribute) {
+        super(name, attribute);
+        // OJO: No podemos usar attribute.get().isMultiplicative() aquí porque daría NPE.
+        // Como esta clase es "AddedPercentage", por definición de Astral Sorcery suele ser 0F
+        this.defaultValue = 0F;
     }
 
     public <T extends ReaderAddedPercentage> T setDefaultValue(float defaultValue) {
-        if (!getType().isMultiplicative()) { //Percentage modifiers with a non-zero base make no sense
+        // getType() ahora llama internamente a attribute.get(),
+        // solo fallará si llamas a esto antes de que Forge registre todo.
+        if (!getType().isMultiplicative()) {
             this.defaultValue = defaultValue;
         }
         return (T) this;

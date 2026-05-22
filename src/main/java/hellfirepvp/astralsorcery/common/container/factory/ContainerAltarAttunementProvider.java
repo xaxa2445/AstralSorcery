@@ -34,7 +34,7 @@ public class ContainerAltarAttunementProvider extends CustomContainerProvider<Co
     private final TileAltar ta;
 
     public ContainerAltarAttunementProvider(TileAltar ta) {
-        super(ContainerTypesAS.ALTAR_ATTUNEMENT);
+        super(ContainerTypesAS.ALTAR_ATTUNEMENT());
         this.ta = ta;
     }
 

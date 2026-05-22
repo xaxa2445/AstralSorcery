@@ -25,6 +25,7 @@
     import hellfirepvp.astralsorcery.common.util.order.DependencySorter;
     import hellfirepvp.observerlib.common.util.AlternatingSet;
     import net.minecraft.client.Minecraft;
+    import net.minecraft.util.RandomSource;
     import net.minecraft.world.entity.Entity; // Antes net.minecraft.entity.Entity
 
     import java.io.IOException;
@@ -40,7 +41,7 @@
      */
     public final class EffectHandler {
 
-        private static final Random STATIC_EFFECT_RAND = new Random();
+        private static final RandomSource STATIC_EFFECT_RAND = RandomSource.create();
         private static final EffectHandler INSTANCE = new EffectHandler();
 
         private boolean cleanRequested = false;

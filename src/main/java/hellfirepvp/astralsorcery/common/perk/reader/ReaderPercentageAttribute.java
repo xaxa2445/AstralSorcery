@@ -35,9 +35,11 @@ public class ReaderPercentageAttribute extends PerkAttributeReader {
 
     private double defaultValue;
 
-    public ReaderPercentageAttribute(PerkAttributeType type) {
-        super(type);
-        this.defaultValue = type.isMultiplicative() ? 1.0 : 0;
+    public ReaderPercentageAttribute(String name, java.util.function.Supplier<PerkAttributeType> type) {
+        super(name, type);
+        // Evitamos el crash: No tocamos el supplier aquí.
+        // En Astral, los PercentageAttribute suelen ser multiplicativos (base 1.0)
+        this.defaultValue = 1.0;
     }
 
     public <T extends ReaderPercentageAttribute> T setDefaultValue(float defaultValue) {

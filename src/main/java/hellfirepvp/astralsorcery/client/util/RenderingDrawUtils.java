@@ -31,6 +31,7 @@ import net.minecraft.util.FormattedCharSequence; // Antes IReorderingProcessor
 import net.minecraft.util.Mth; // Antes MathHelper
 import net.minecraft.network.chat.Component; // Para textos modernos
 import net.minecraft.network.chat.FormattedText; // Antes ITextProperties
+import net.minecraft.util.RandomSource;
 import net.minecraft.util.Tuple;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.item.ItemStack;
@@ -53,7 +54,7 @@ import java.util.List;
  */
 public class RenderingDrawUtils {
 
-    private static final Random rand = new Random();
+    private static final RandomSource rand = RandomSource.create();
     private static final PoseStack EMPTY = new PoseStack();
 
     public static void renderStringCentered(@Nullable Font fr, GuiGraphics guiGraphics, FormattedText text, int x, int y, float scale, int color) {

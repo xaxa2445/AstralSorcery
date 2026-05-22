@@ -224,7 +224,7 @@ public class TileRefractionTable extends TileEntityTick implements NamedInventor
     public ItemStack setInputStack(@Nonnull ItemStack inputStack) {
         ItemStack prevInput = this.inputStack.copy();
         if (this.parchmentCount > 0) {
-            prevInput = new ItemStack(ItemsAS.PARCHMENT, this.parchmentCount);
+            prevInput = new ItemStack(ItemsAS.PARCHMENT.get(), this.parchmentCount);
             this.parchmentCount = 0;
         }
         this.inputStack = inputStack.copy();
@@ -234,7 +234,7 @@ public class TileRefractionTable extends TileEntityTick implements NamedInventor
 
     @Nonnull
     public ItemStack getInputStack() {
-        return this.hasParchment() ? new ItemStack(ItemsAS.PARCHMENT, this.getParchmentCount()) : this.inputStack.copy();
+        return this.hasParchment() ? new ItemStack(ItemsAS.PARCHMENT.get(), this.getParchmentCount()) : this.inputStack.copy();
     }
 
     public static boolean isValidGlassStack(@Nonnull ItemStack glassStack) {

@@ -109,8 +109,8 @@ public class RecipeDyeableChangeColor extends CustomRecipe {
 
         public IlluminationWandColorSerializer() {
             // Agregamos 'category' como segundo parámetro de la lambda
-            super((id, category) -> new RecipeDyeableChangeColor(id, () -> RecipeSerializersAS.CUSTOM_CHANGE_WAND_COLOR_SERIALIZER,
-                    ItemsAS.ILLUMINATION_WAND, ItemIlluminationWand::setConfiguredColor));
+            super((id, category) -> new RecipeDyeableChangeColor(id, () -> RecipeSerializersAS.CUSTOM_CHANGE_WAND_COLOR_SERIALIZER(),
+                    ItemsAS.ILLUMINATION_WAND.get(), ItemIlluminationWand::setConfiguredColor));
         }
     }
 
@@ -118,8 +118,8 @@ public class RecipeDyeableChangeColor extends CustomRecipe {
 
         public CelestialGatewayColorSerializer() {
             // Agregamos 'category' como segundo parámetro de la lambda
-            super((id, category) -> new RecipeDyeableChangeColor(id, () -> RecipeSerializersAS.CUSTOM_CHANGE_GATEWAY_COLOR_SERIALIZER,
-                    BlocksAS.GATEWAY.asItem(), BlockCelestialGateway::setColor));
+            super((id, category) -> new RecipeDyeableChangeColor(id, () -> RecipeSerializersAS.CUSTOM_CHANGE_GATEWAY_COLOR_SERIALIZER(),
+                    BlocksAS.CELESTIAL_GATEWAY.get().asItem(), BlockCelestialGateway::setColor));
         }
     }
 }

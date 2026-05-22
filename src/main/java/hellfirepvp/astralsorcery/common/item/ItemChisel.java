@@ -23,19 +23,21 @@ import net.minecraft.world.item.enchantment.Enchantments;
  */
 public class ItemChisel extends Item {
 
-    public ItemChisel() {
-        super(new Properties()
-                .durability(72)); // maxDamage -> durability
+    public ItemChisel(Item.Properties properties) {
+        super(properties);
     }
 
     @Override
-    public int getEnchantmentValue(ItemStack stack) { // getItemEnchantability -> getEnchantmentValue
+    public int getEnchantmentValue() {
+        // En 1.20.1, el método base ya no suele recibir el ItemStack
+        // a menos que sea una implementación específica de Forge.
         return 3;
     }
 
     @Override
     public boolean canApplyAtEnchantingTable(ItemStack stack, Enchantment enchantment) {
+        // Mantenemos la lógica: permite Fortuna aunque no sea una herramienta estándar
         return super.canApplyAtEnchantingTable(stack, enchantment)
-                || enchantment == Enchantments.BLOCK_FORTUNE; // IMPORTANTE: cambio de nombre
+                || enchantment == Enchantments.BLOCK_FORTUNE;
     }
 }

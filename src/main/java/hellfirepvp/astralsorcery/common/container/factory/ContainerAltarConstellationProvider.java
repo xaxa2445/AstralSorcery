@@ -33,7 +33,7 @@ public class ContainerAltarConstellationProvider extends CustomContainerProvider
     private final TileAltar ta;
 
     public ContainerAltarConstellationProvider(TileAltar ta) {
-        super(ContainerTypesAS.ALTAR_CONSTELLATION);
+        super(ContainerTypesAS.ALTAR_CONSTELLATION());
         this.ta = ta;
     }
 

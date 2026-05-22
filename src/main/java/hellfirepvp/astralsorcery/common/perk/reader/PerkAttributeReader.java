@@ -8,6 +8,7 @@
 
 package hellfirepvp.astralsorcery.common.perk.reader;
 
+import hellfirepvp.astralsorcery.AstralSorcery;
 import hellfirepvp.astralsorcery.common.perk.PerkAttributeMap;
 import hellfirepvp.astralsorcery.common.perk.type.ModifierType;
 import hellfirepvp.astralsorcery.common.perk.type.PerkAttributeType;
@@ -18,6 +19,7 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.fml.LogicalSide;
 
 import java.text.DecimalFormat;
+import java.util.function.Supplier;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -30,7 +32,7 @@ public abstract class PerkAttributeReader {
 
     private static final DecimalFormat percentageFormat = new DecimalFormat("0.00");
 
-    private final PerkAttributeType type;
+    private final Supplier<PerkAttributeType> type; // Cambiado a Supplier
     private final ResourceLocation id;
 
     /**
@@ -39,9 +41,15 @@ public abstract class PerkAttributeReader {
      *
      * @param type the type this reader correlates with.
      */
-    protected PerkAttributeReader(PerkAttributeType type) {
+    protected PerkAttributeReader(String name, java.util.function.Supplier<PerkAttributeType> type) {
+        // --- PROTECCIÓN PARA EL CONSTRUCTOR ---
+        if (name == null || type == null) {
+            this.id = hellfirepvp.astralsorcery.AstralSorcery.key("none");
+            this.type = () -> null;
+            return;
+        }
+        this.id = hellfirepvp.astralsorcery.AstralSorcery.key(name);
         this.type = type;
-        this.id = type.getRegistryName(); // reutilizas el ID del tipo
     }
 
     /**
@@ -50,10 +58,10 @@ public abstract class PerkAttributeReader {
      */
 
     public PerkAttributeType getAttributeType() {
-        return type;
+        return type.get();
     }
     public final PerkAttributeType getType() {
-        return type;
+        return type.get();
     }
 
     public ResourceLocation getRegistryName() {
@@ -97,6 +105,29 @@ public abstract class PerkAttributeReader {
 
     public static String formatDecimal(double decimal) {
         return percentageFormat.format(decimal);
+    }
+
+    public static final class Empty extends PerkAttributeReader {
+        public Empty() {
+            // Pasamos null para activar el bloque de seguridad
+            super(null, null);
+        }
+
+        @Override
+        @OnlyIn(Dist.CLIENT)
+        public PerkStatistic getStatistics(PerkAttributeMap statMap, Player player) {
+            return null; // O una estadística vacía si tienes la clase
+        }
+
+        @Override
+        public double getDefaultValue(PerkAttributeMap statMap, Player player, LogicalSide side) {
+            return 0;
+        }
+
+        @Override
+        public double getModifierValueForMode(PerkAttributeMap statMap, Player player, LogicalSide side, ModifierType mode) {
+            return 0;
+        }
     }
 
 }

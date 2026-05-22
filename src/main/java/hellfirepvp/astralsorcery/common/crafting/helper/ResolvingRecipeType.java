@@ -58,7 +58,9 @@ public class ResolvingRecipeType<C extends IItemHandler, T extends Recipe<Contai
                 return ResolvingRecipeType.this.id.getPath();
             }
         };
-        Registry.register(BuiltInRegistries.RECIPE_TYPE, this.getRegistryName(), this.getType());
+        // NOTE: registration of the RecipeType into the built-in registry must happen
+        // during the Registries.RECIPE_TYPE RegisterEvent. Do NOT register here from
+        // the constructor to avoid registering into a locked registry during startup.
     }
 
     @Nonnull

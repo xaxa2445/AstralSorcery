@@ -9,6 +9,7 @@
 package hellfirepvp.astralsorcery.common.lib;
 
 import hellfirepvp.astralsorcery.AstralSorcery;
+import hellfirepvp.astralsorcery.common.registry.RegistryLoot;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunctionType;
 
@@ -29,11 +30,25 @@ public class LootAS {
 
     public static class Functions {
 
-        public static LootItemFunctionType LINEAR_LUCK_BONUS;
-        public static LootItemFunctionType RANDOM_CRYSTAL_PROPERTIES;
-        public static LootItemFunctionType COPY_CRYSTAL_PROPERTIES;
-        public static LootItemFunctionType COPY_CONSTELLATION;
-        public static LootItemFunctionType COPY_GATEWAY_COLOR;
+        public static LootItemFunctionType LINEAR_LUCK_BONUS() {
+            return RegistryLoot.LINEAR_LUCK_BONUS.get();
+        }
+
+        public static LootItemFunctionType RANDOM_CRYSTAL_PROPERTIES() {
+            return RegistryLoot.RANDOM_CRYSTAL_PROPERTIES.get();
+        }
+
+        public static LootItemFunctionType COPY_CRYSTAL_PROPERTIES() {
+            return RegistryLoot.COPY_CRYSTAL_PROPERTIES.get();
+        }
+
+        public static LootItemFunctionType COPY_CONSTELLATION() {
+            return RegistryLoot.COPY_CONSTELLATION.get();
+        }
+
+        public static LootItemFunctionType COPY_GATEWAY_COLOR() {
+            return RegistryLoot.COPY_GATEWAY_COLOR.get();
+        }
 
     }
 }

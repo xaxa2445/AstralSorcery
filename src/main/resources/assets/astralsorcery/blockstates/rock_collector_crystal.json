@@ -1,7 +1,7 @@
 {
   "variants": {
     "": {
-      "model": "astralsorcery:block/multilayer/rock_collector_crystal"
+      "model": "astralsorcery:block/rock_collector_crystal"
     }
   }
 }

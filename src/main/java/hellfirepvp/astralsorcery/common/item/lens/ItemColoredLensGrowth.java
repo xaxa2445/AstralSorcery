@@ -19,12 +19,12 @@ import hellfirepvp.astralsorcery.common.util.data.ByteBufUtils;
 import hellfirepvp.astralsorcery.common.util.data.Vector3;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 
-import java.util.Random;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -35,12 +35,12 @@ import java.util.Random;
  */
 public class ItemColoredLensGrowth extends ItemColoredLens {
 
-    private static final Random random = new Random();
+    private static final RandomSource random =  RandomSource.create();
 
     private static final ColoredTypeGrowth COLORED_TYPE_GROWTH = new ColoredTypeGrowth();
 
-    public ItemColoredLensGrowth() {
-        super(COLORED_TYPE_GROWTH);
+    public ItemColoredLensGrowth(Item.Properties properties) {
+        super(COLORED_TYPE_GROWTH, properties);
     }
 
     private static class ColoredTypeGrowth extends LensColorType {
@@ -48,7 +48,7 @@ public class ItemColoredLensGrowth extends ItemColoredLens {
         private ColoredTypeGrowth() {
             super(AstralSorcery.key("growth"),
                     TargetType.BLOCK,
-                    () -> new ItemStack(ItemsAS.COLORED_LENS_GROWTH),
+                    () -> new ItemStack(ItemsAS.COLORED_LENS_GROWTH.get()),
                     ColorsAS.COLORED_LENS_GROWTH,
                     0.1F,
                     false);

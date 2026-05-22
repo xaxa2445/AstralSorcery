@@ -13,6 +13,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockSource;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
@@ -26,6 +27,10 @@ import net.minecraft.world.level.block.DispenserBlock;
  * Date: 17.08.2019 / 10:59
  */
 public class ItemNocturnalPowder extends ItemUsableDust {
+
+    public ItemNocturnalPowder(Item.Properties properties) {
+        super(properties);
+    }
 
     @Override
     boolean dispense(BlockSource source) {

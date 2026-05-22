@@ -27,10 +27,8 @@ import net.minecraftforge.items.IItemHandlerModifiable;
  */
 public class ItemPerkSeal extends Item {
 
-    public ItemPerkSeal() {
-        super(new Properties()
-                .stacksTo(16)
-                .durability(0));
+    public ItemPerkSeal(Item.Properties properties) {
+        super(properties);
     }
 
     public static int getPlayerSealCount(Player player) {
@@ -42,7 +40,7 @@ public class ItemPerkSeal extends Item {
         if (inv == null) {
             return 0;
         }
-        return ItemUtils.findItemsInInventory(inv, new ItemStack(ItemsAS.PERK_SEAL), false)
+        return ItemUtils.findItemsInInventory(inv, new ItemStack(ItemsAS.PERK_SEAL.get()), false)
                 .stream().mapToInt(ItemStack::getCount).sum();
     }
 
@@ -56,7 +54,7 @@ public class ItemPerkSeal extends Item {
         if (inv == null) {
             return false;
         }
-        return ItemUtils.consumeFromInventory(inv, new ItemStack(ItemsAS.PERK_SEAL), simulate);
+        return ItemUtils.consumeFromInventory(inv, new ItemStack(ItemsAS.PERK_SEAL.get()), simulate);
     }
 
 }

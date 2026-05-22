@@ -13,6 +13,7 @@ import hellfirepvp.astralsorcery.common.data.research.ResearchHelper;
 import hellfirepvp.astralsorcery.common.lib.PerkAttributeTypesAS;
 import hellfirepvp.astralsorcery.common.perk.PerkAttributeHelper;
 import hellfirepvp.astralsorcery.common.perk.node.KeyPerk;
+import hellfirepvp.astralsorcery.common.registry.RegistryPerkAttributeTypes;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectCategory;
@@ -63,7 +64,7 @@ public class KeyCleanseBadPotions extends KeyPerk {
             if (prog.getPerkData().hasPerkEffect(this)) {
                 float inclChance = 0.1F;
                 inclChance = PerkAttributeHelper.getOrCreateMap(player, LogicalSide.SERVER)
-                        .modifyValue(player, prog, PerkAttributeTypesAS.ATTR_TYPE_INC_PERK_EFFECT, inclChance);
+                        .modifyValue(player, prog, RegistryPerkAttributeTypes.ATTR_TYPE_INC_PERK_EFFECT.get(), inclChance);
                 float chance = getChance(event.getAmount()) * inclChance;
                 if (rand.nextFloat() < chance) {
                     player.removeEffect(effect.getEffect());

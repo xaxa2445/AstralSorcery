@@ -123,7 +123,7 @@ public class TileChalice extends TileEntityTick {
         }
 
         List<BlockPos> chalicePositions = ChaliceHelper.findNearbyChalices(getLevel(), getBlockPos(), 16);
-        Collections.shuffle(chalicePositions, rand);
+        Collections.shuffle(chalicePositions, new java.util.Random());
         for (BlockPos otherChalicePos : chalicePositions) {
             TileChalice otherChalice = MiscUtils.getTileAt(getLevel(), otherChalicePos, TileChalice.class, false);
             if (otherChalice == null) {
@@ -169,13 +169,13 @@ public class TileChalice extends TileEntityTick {
 
         Vector3 thisVector = new Vector3(this).add(0.5, 1.5, 0.5);
         List<BlockPos> fountains = BlockDiscoverer.searchForBlocksAround(level, this.worldPosition, 16,
-                BlockPredicates.isBlock(BlocksAS.FOUNTAIN));
+                BlockPredicates.isBlock(BlocksAS.FOUNTAIN.get()));
         fountains.removeIf(pos -> {
             Vector3 fountainVec = new Vector3(pos).add(0.5, 0.5, 0.5);
             RaytraceAssist assist = new RaytraceAssist(thisVector, fountainVec);
             return !assist.isClear(level);
         });
-        Collections.shuffle(fountains, rand);
+        Collections.shuffle(fountains, new java.util.Random());
 
         for (BlockPos wellPos : fountains) {
             TileFountain fountain = MiscUtils.getTileAt(level, wellPos, TileFountain.class, true);
@@ -214,13 +214,13 @@ public class TileChalice extends TileEntityTick {
 
         Vector3 thisVector = new Vector3(this).add(0.5, 1.5, 0.5);
         List<BlockPos> wellPositions = BlockDiscoverer.searchForBlocksAround(this.level, this.worldPosition, 16,
-                BlockPredicates.isBlock(BlocksAS.WELL));
+                BlockPredicates.isBlock(BlocksAS.WELL.get()));
         wellPositions.removeIf(pos -> {
             Vector3 wellVec = new Vector3(pos).add(0.5, 0.5, 0.5);
             RaytraceAssist assist = new RaytraceAssist(thisVector, wellVec);
             return !assist.isClear(level);
         });
-        Collections.shuffle(wellPositions, rand);
+        Collections.shuffle(wellPositions, new java.util.Random());
 
         for (BlockPos wellPos : wellPositions) {
             TileWell well = MiscUtils.getTileAt(level, wellPos, TileWell.class, true);

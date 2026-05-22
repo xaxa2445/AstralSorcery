@@ -8,6 +8,7 @@
 
 package hellfirepvp.astralsorcery.common.constellation.world;
 
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 
 import javax.annotation.Nonnull;
@@ -44,18 +45,18 @@ public class WorldContext {
     }
 
     @Nonnull
-    public Random getRandom() {
+    public RandomSource getRandom() {
         return this.getRandom(0L);
     }
 
-    public Random getRandom(long seedModifier) {
-        return new Random(this.seed + seedModifier);
+    public RandomSource getRandom(long seedModifier) {
+        return RandomSource.create(this.seed + seedModifier);
     }
 
     @Nonnull
-    public Random getDayRandom() {
+    public RandomSource getDayRandom() {
         int track = this.getConstellationHandler().getLastTrackedDay();
-        return new Random(this.getSeed() * 31 + track * 31);
+        return RandomSource.create(this.getSeed() * 31 + track * 31);
     }
 
     @Nonnull

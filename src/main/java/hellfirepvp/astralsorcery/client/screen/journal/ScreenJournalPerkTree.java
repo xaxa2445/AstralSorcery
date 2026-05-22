@@ -249,7 +249,7 @@ public class ScreenJournalPerkTree extends ScreenJournal {
         if (Minecraft.getInstance().player != null) {
             int count = ItemPerkSeal.getPlayerSealCount(Minecraft.getInstance().player);
             if (count > 0) {
-                this.foundSeals = new ItemStack(ItemsAS.PERK_SEAL, count);
+                this.foundSeals = new ItemStack(ItemsAS.PERK_SEAL.get(), count);
             } else {
                 this.foundSeals = ItemStack.EMPTY;
             }
@@ -1006,7 +1006,7 @@ public class ScreenJournalPerkTree extends ScreenJournal {
 
             if (rectSealBox.contains(mouseX - guiLeft, mouseY - guiTop)) {
                 if (!this.foundSeals.isEmpty()) {
-                    this.mouseSealStack = new ItemStack(ItemsAS.PERK_SEAL);
+                    this.mouseSealStack = new ItemStack(ItemsAS.PERK_SEAL.get());
                 }
                 return true;
             }

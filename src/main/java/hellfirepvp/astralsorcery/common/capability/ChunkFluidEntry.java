@@ -55,8 +55,8 @@ public class ChunkFluidEntry implements INBTSerializable<CompoundTag> {
             return;
         }
 
-        Random r = new Random(seed);
-        FluidRarityEntry fluidEntry = FluidRarityRegistry.INSTANCE.getRandomValue((RandomSource) r);
+        RandomSource r = RandomSource.create(seed);
+        FluidRarityEntry fluidEntry = FluidRarityRegistry.INSTANCE.getRandomValue( r);
         if (fluidEntry != null) {
             this.mbAmount = fluidEntry.getRandomAmount((RandomSource) r);
             this.chunkFluid = new FluidStack(fluidEntry.getFluid(), FluidType.BUCKET_VOLUME);

@@ -53,13 +53,14 @@ minecraft {
     // However, it must be at "META-INF/accesstransformer.cfg" in the final mod jar to be loaded by Forge.
     // This default location is a best practice to automatically put the file in the right place in the final jar.
     // See https://docs.minecraftforge.net/en/latest/advanced/accesstransformers/ for more information.
-    // accessTransformer = file('src/main/resources/META-INF/accesstransformer.cfg')
+    accessTransformer = file('src/main/resources/META-INF/accesstransformer.cfg')
 
     // Default run configurations.
     // These can be tweaked, removed, or duplicated as needed.
     runs {
         // applies to all the run configs below
         configureEach {
+            property 'mixin.env.disableRefMap', 'true'
             workingDirectory project.file('run')
 
             // Recommended logging data for a userdev environment
@@ -77,6 +78,9 @@ minecraft {
             mods {
                 "${mod_id}" {
                     source sourceSets.main
+                }
+                observerlib {
+                    source project(':ObserverLib').sourceSets.main
                 }
             }
         }
@@ -112,6 +116,13 @@ minecraft {
 sourceSets.main.resources { srcDir 'src/generated/resources' }
 
 repositories {
+
+    maven {
+        url "https://cursemaven.com"
+        content {
+            includeGroup "curse.maven"
+        }
+    }
     // Put repositories for dependencies here
     // ForgeGradle automatically adds the Forge maven and Maven Central for you
 
@@ -123,34 +134,23 @@ repositories {
 }
 
 dependencies {
-    implementation fg.deobf(files('libs/observerlib-1.20.1-1.0.2.jar'))
-    implementation fg.deobf(files("libs/Botania-1.20.1-450-FORGE.jar"))
-    implementation fg.deobf(files("libs/Patchouli-1.20.1-85-FORGE.jar"))
-    implementation fg.deobf(files("libs/curios-forge-5.14.1+1.20.1.jar"))
-    implementation fg.deobf(files("libs/CraftTweaker-forge-1.20.1-14.0.60.jar"))
-    implementation fg.deobf(files("libs/jei-1.20.1-forge-15.20.0.130.jar"))
-
-    // Specify the version of Minecraft to use.
-    // Any artifact can be supplied so long as it has a "userdev" classifier artifact and is a compatible patcher artifact.
-    // The "userdev" classifier will be requested and setup by ForgeGradle.
-    // If the group id is "net.minecraft" and the artifact id is one of ["client", "server", "joined"],
-    // then special handling is done to allow a setup of a vanilla dependency without the use of an external repository.
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
 
-    // Example mod dependency with JEI - using fg.deobf() ensures the dependency is remapped to your development mappings
-    // The JEI API is declared for compile time use, while the full JEI artifact is used at runtime
-    // compileOnly fg.deobf("mezz.jei:jei-${mc_version}-common-api:${jei_version}")
-    // compileOnly fg.deobf("mezz.jei:jei-${mc_version}-forge-api:${jei_version}")
-    // runtimeOnly fg.deobf("mezz.jei:jei-${mc_version}-forge:${jei_version}")
+    // JEI (v15.3.0.4)
+    implementation fg.deobf('curse.maven:jei-238222:6600311')
 
-    // Example mod dependency using a mod jar from ./libs with a flat dir repository
-    // This maps to ./libs/coolmod-${mc_version}-${coolmod_version}.jar
-    // The group id is ignored when searching -- in this case, it is "blank"
-    // implementation fg.deobf("blank:coolmod-${mc_version}:${coolmod_version}")
+    // Botania (v440) - Más estable para ports
+    implementation fg.deobf("curse.maven:botania-225643:7982360")
 
-    // For more info:
-    // http://www.gradle.org/docs/current/userguide/artifact_dependencies_tutorial.html
-    // http://www.gradle.org/docs/current/userguide/dependency_management.html
+    // Patchouli (v81)
+    implementation fg.deobf('curse.maven:patchouli-306770:7731017')
+
+    // Curios (v5.1.4) - ESTA es la que te pide el error de la foto
+    implementation fg.deobf('curse.maven:curios-309927:6418456')
+
+    // CraftTweaker (v14.0.38)
+    implementation fg.deobf("curse.maven:crafttweaker-239197:6256146")
+    implementation project(':ObserverLib')
 
 }
 

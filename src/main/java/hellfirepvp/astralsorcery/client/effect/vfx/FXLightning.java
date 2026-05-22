@@ -17,12 +17,12 @@ import hellfirepvp.astralsorcery.client.util.RenderingVectorUtils;
 import hellfirepvp.astralsorcery.common.util.MiscUtils;
 import hellfirepvp.astralsorcery.common.util.data.Vector3;
 import net.minecraft.util.Mth; // MathHelper -> Mth
+import net.minecraft.util.RandomSource;
 import org.joml.Matrix4f; // JOML para 1.20.1
 
 import java.awt.*;
 import java.util.LinkedList;
 import java.util.List;
-import java.util.Random;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -85,7 +85,7 @@ public class FXLightning extends EntityVisualFX {
 
     private void make(long seed, Vector3 source, Vector3 destination, float minJitterDistance, float maxJitterDistance, float forkChance, float minForkAngle, float maxForkAngle) {
         Vector3 directionVector = destination.clone().subtract(source);
-        Random lightningSeed = new Random(seed);
+        RandomSource lightningSeed = RandomSource.create(seed);
 
         List<LightningVertex> rootVertices = Lists.newLinkedList();
         this.root = new LightningVertex(source);

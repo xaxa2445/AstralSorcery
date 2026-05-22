@@ -38,7 +38,7 @@ public class CopyConstellation extends LootItemConditionalFunction {
 
     @Override
     public LootItemFunctionType getType() {
-        return LootAS.Functions.COPY_CONSTELLATION;
+        return LootAS.Functions.COPY_CONSTELLATION();
     }
 
     @Override

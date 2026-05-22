@@ -27,14 +27,14 @@ public class ContainerObservatory extends ContainerTileEntity<TileObservatory> {
 
     // Constructor estándar para el servidor
     public ContainerObservatory(int windowId, TileObservatory observatory) {
-        super(ContainerTypesAS.OBSERVATORY, windowId, observatory);
+        super(ContainerTypesAS.OBSERVATORY(), windowId, observatory);
     }
 
     public ContainerObservatory(int windowId, Inventory playerInv, FriendlyByteBuf data) {
         // 1. Pasamos el windowId
         // 2. Invocamos un método auxiliar
         //    que extrae el TileEntity usando la posición enviada en el 'data'
-        super(ContainerTypesAS.OBSERVATORY, windowId, readTileEntity(playerInv, data));
+        super(ContainerTypesAS.OBSERVATORY(), windowId, readTileEntity(playerInv, data));
     }
 
     @Override

@@ -26,7 +26,8 @@ public class PropertyUsage {
     private final ResourceLocation id;
 
     public PropertyUsage(ResourceLocation id) {
-        this.id = id;
+        // --- PROTECCIÓN PARA EL CONSTRUCTOR ---
+        this.id = id != null ? id : hellfirepvp.astralsorcery.AstralSorcery.key("none");
     }
 
     public ResourceLocation getRegistryName() {
@@ -52,5 +53,16 @@ public class PropertyUsage {
     @Override
     public int hashCode() {
         return Objects.hash(this.getRegistryName());
+    }
+
+    public static final class Empty extends PropertyUsage {
+        public Empty() {
+            super(null);
+        }
+
+        @Override
+        public MutableComponent getName() {
+            return Component.literal("None");
+        }
     }
 }

@@ -38,6 +38,8 @@ import hellfirepvp.astralsorcery.common.data.research.ResearchHelper;
 import hellfirepvp.astralsorcery.common.entity.EntityFlare;
 import hellfirepvp.astralsorcery.common.item.ItemConstellationPaper;
 import hellfirepvp.astralsorcery.common.lib.*;
+import hellfirepvp.astralsorcery.common.registry.RegistryConstellations;
+import hellfirepvp.astralsorcery.common.registry.RegistryStructureTypes;
 import hellfirepvp.astralsorcery.common.structure.types.StructureType;
 import hellfirepvp.astralsorcery.common.tile.base.TileEntityTick;
 import hellfirepvp.astralsorcery.common.util.MiscUtils;
@@ -62,6 +64,8 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.fml.LogicalSide;
+import net.minecraftforge.registries.IForgeRegistry;
+import net.minecraftforge.registries.RegistryManager;
 
 import javax.annotation.Nullable;
 import java.util.HashMap;
@@ -436,7 +440,7 @@ public class TileAttunementAltar extends TileEntityTick {
     @Nullable
     @Override
     public StructureType getRequiredStructureType() {
-        return StructureTypesAS.PTYPE_ATTUNEMENT_ALTAR;
+        return RegistryStructureTypes.PTYPE_ATTUNEMENT_ALTAR.get();
     }
 
     private void searchAndStartRecipe() {
@@ -469,7 +473,8 @@ public class TileAttunementAltar extends TileEntityTick {
         }
         ConstellationHandler cstHandler = ctx.getConstellationHandler();
         IConstellation match = null;
-        for (IConstellation cst : RegistriesAS.REGISTRY_CONSTELLATIONS.getValues()) {
+        IForgeRegistry<IConstellation> registry = RegistryManager.ACTIVE.getRegistry(RegistryConstellations.KEY_CONSTELLATIONS);
+        for (IConstellation cst : registry.getValues()) {
             boolean isValid = true;
             for (BlockPos expectedRelayPos : getConstellationPositions(cst)) {
                 if (expectedRelayPos.equals(this.getBlockPos())) {

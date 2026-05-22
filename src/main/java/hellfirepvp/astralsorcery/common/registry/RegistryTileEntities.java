@@ -21,7 +21,13 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.RegistryObject;
+
+import java.util.function.Supplier;
 
 import static hellfirepvp.astralsorcery.common.lib.TileEntityTypesAS.*;
 
@@ -34,68 +40,116 @@ import static hellfirepvp.astralsorcery.common.lib.TileEntityTypesAS.*;
  */
 public class RegistryTileEntities {
 
-    private RegistryTileEntities() {}
+    public static final DeferredRegister<BlockEntityType<?>> TILE_ENTITIES =
+            DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES, AstralSorcery.MODID);
 
-    public static void registerTiles() {
-        SPECTRAL_RELAY = registerTile(TileSpectralRelay.class, TileSpectralRelay::new, BlocksAS.SPECTRAL_RELAY);
-        ALTAR = registerTile(TileAltar.class, TileAltar::new ,BlocksAS.ALTAR_DISCOVERY, BlocksAS.ALTAR_ATTUNEMENT, BlocksAS.ALTAR_CONSTELLATION, BlocksAS.ALTAR_RADIANCE);
-        ATTUNEMENT_ALTAR = registerTile(TileAttunementAltar.class, TileAttunementAltar::new ,BlocksAS.ATTUNEMENT_ALTAR);
-        CELESTIAL_CRYSTAL_CLUSTER = registerTile(TileCelestialCrystals.class, TileCelestialCrystals::new ,BlocksAS.CELESTIAL_CRYSTAL_CLUSTER);
-        GATEWAY = registerTile(TileCelestialGateway.class, TileCelestialGateway::new ,BlocksAS.GATEWAY);
-        CHALICE = registerTile(TileChalice.class, TileChalice::new ,BlocksAS.CHALICE);
-        COLLECTOR_CRYSTAL = registerTile(TileCollectorCrystal.class, TileCollectorCrystal::new ,BlocksAS.ROCK_COLLECTOR_CRYSTAL, BlocksAS.CELESTIAL_COLLECTOR_CRYSTAL);
-        FOUNTAIN = registerTile(TileFountain.class, TileFountain::new ,BlocksAS.FOUNTAIN);
-        GEM_CRYSTAL_CLUSTER = registerTile(TileGemCrystals.class, TileGemCrystals::new ,BlocksAS.GEM_CRYSTAL_CLUSTER);
-        ILLUMINATOR = registerTile(TileIlluminator.class, TileIlluminator::new ,BlocksAS.ILLUMINATOR);
-        INFUSER = registerTile(TileInfuser.class, TileInfuser::new ,BlocksAS.INFUSER);
-        LENS = registerTile(TileLens.class, TileLens::new ,BlocksAS.LENS);
-        OBSERVATORY = registerTile(TileObservatory.class, TileObservatory::new ,BlocksAS.OBSERVATORY);
-        PRISM = registerTile(TilePrism.class, TilePrism::new ,BlocksAS.PRISM);
-        REFRACTION_TABLE = registerTile(TileRefractionTable.class, TileRefractionTable::new ,BlocksAS.REFRACTION_TABLE);
-        RITUAL_LINK = registerTile(TileRitualLink.class, TileRitualLink::new ,BlocksAS.RITUAL_LINK);
-        RITUAL_PEDESTAL = registerTile(TileRitualPedestal.class, TileRitualPedestal::new ,BlocksAS.RITUAL_PEDESTAL);
-        TELESCOPE = registerTile(TileTelescope.class, TileTelescope::new ,BlocksAS.TELESCOPE);
-        TRANSLUCENT_BLOCK = registerTile(TileTranslucentBlock.class, TileTranslucentBlock::new ,BlocksAS.TRANSLUCENT_BLOCK);
-        TREE_BEACON = registerTile(TileTreeBeacon.class, TileTreeBeacon::new ,BlocksAS.TREE_BEACON);
-        TREE_BEACON_COMPONENT = registerTile(TileTreeBeaconComponent.class, TileTreeBeaconComponent::new ,BlocksAS.TREE_BEACON_COMPONENT);
-        VANISHING = registerTile(TileVanishing.class, TileVanishing::new ,BlocksAS.VANISHING);
-        WELL = registerTile(TileWell.class, TileWell::new ,BlocksAS.WELL);
+    public static void init(IEventBus eventBus) {
+        TILE_ENTITIES.register(eventBus);
     }
+
+    // --- REGISTROS AUTOMATIZADOS ---
+
+    public static final RegistryObject<BlockEntityType<TileAltar>> ALTAR =
+            reg("altar", TileAltar::new, () -> new Block[]{
+                    BlocksAS.ALTAR_DISCOVERY.get(), BlocksAS.ALTAR_ATTUNEMENT.get(),
+                    BlocksAS.ALTAR_CONSTELLATION.get(), BlocksAS.ALTAR_RADIANCE.get()
+            });
+
+    public static final RegistryObject<BlockEntityType<TileSpectralRelay>> SPECTRAL_RELAY =
+            reg("spectral_relay", TileSpectralRelay::new, () -> new Block[]{BlocksAS.SPECTRAL_RELAY.get()});
+
+    public static final RegistryObject<BlockEntityType<TileAttunementAltar>> ATTUNEMENT_ALTAR =
+            reg("attunement_altar", TileAttunementAltar::new, () -> new Block[]{BlocksAS.ATTUNEMENT_ALTAR.get()});
+
+    public static final RegistryObject<BlockEntityType<TileCelestialCrystals>> CELESTIAL_CRYSTAL_CLUSTER =
+            reg("celestial_crystal_cluster", TileCelestialCrystals::new, () -> new Block[]{BlocksAS.CELESTIAL_CRYSTAL_CLUSTER.get()});
+
+    public static final RegistryObject<BlockEntityType<TileCelestialGateway>> GATEWAY =
+            reg("gateway", TileCelestialGateway::new, () -> new Block[]{BlocksAS.CELESTIAL_GATEWAY.get()});
+
+    public static final RegistryObject<BlockEntityType<TileChalice>> CHALICE =
+            reg("chalice", TileChalice::new, () -> new Block[]{BlocksAS.CHALICE.get()});
+
+    public static final RegistryObject<BlockEntityType<TileCollectorCrystal>> COLLECTOR_CRYSTAL =
+            reg("collector_crystal", TileCollectorCrystal::new, () -> new Block[]{
+                    BlocksAS.ROCK_COLLECTOR_CRYSTAL.get(), BlocksAS.CELESTIAL_COLLECTOR_CRYSTAL.get()
+            });
+
+    public static final RegistryObject<BlockEntityType<TileFountain>> FOUNTAIN =
+            reg("fountain", TileFountain::new, () -> new Block[]{BlocksAS.FOUNTAIN.get()});
+
+    public static final RegistryObject<BlockEntityType<TileGemCrystals>> GEM_CRYSTAL_CLUSTER =
+            reg("gem_crystal_cluster", TileGemCrystals::new, () -> new Block[]{BlocksAS.GEM_CRYSTAL_CLUSTER.get()});
+
+    public static final RegistryObject<BlockEntityType<TileIlluminator>> ILLUMINATOR =
+            reg("illuminator", TileIlluminator::new, () -> new Block[]{BlocksAS.ILLUMINATOR.get()});
+
+    public static final RegistryObject<BlockEntityType<TileInfuser>> INFUSER =
+            reg("infuser", TileInfuser::new, () -> new Block[]{BlocksAS.INFUSER.get()});
+
+    public static final RegistryObject<BlockEntityType<TileLens>> LENS =
+            reg("lens", TileLens::new, () -> new Block[]{BlocksAS.LENS.get()});
+
+    public static final RegistryObject<BlockEntityType<TileObservatory>> OBSERVATORY =
+            reg("observatory", TileObservatory::new, () -> new Block[]{BlocksAS.OBSERVATORY.get()});
+
+    public static final RegistryObject<BlockEntityType<TilePrism>> PRISM =
+            reg("prism", TilePrism::new, () -> new Block[]{BlocksAS.PRISM.get()});
+
+    public static final RegistryObject<BlockEntityType<TileRefractionTable>> REFRACTION_TABLE =
+            reg("refraction_table", TileRefractionTable::new, () -> new Block[]{BlocksAS.REFRACTION_TABLE.get()});
+
+    public static final RegistryObject<BlockEntityType<TileRitualLink>> RITUAL_LINK =
+            reg("ritual_link", TileRitualLink::new, () -> new Block[]{BlocksAS.RITUAL_LINK.get()});
+
+    public static final RegistryObject<BlockEntityType<TileRitualPedestal>> RITUAL_PEDESTAL =
+            reg("ritual_pedestal", TileRitualPedestal::new, () -> new Block[]{BlocksAS.RITUAL_PEDESTAL.get()});
+
+    public static final RegistryObject<BlockEntityType<TileTelescope>> TELESCOPE =
+            reg("telescope", TileTelescope::new, () -> new Block[]{BlocksAS.TELESCOPE.get()});
+
+    public static final RegistryObject<BlockEntityType<TileTranslucentBlock>> TRANSLUCENT_BLOCK =
+            reg("translucent_block", TileTranslucentBlock::new, () -> new Block[]{BlocksAS.TRANSLUCENT_BLOCK.get()});
+
+    public static final RegistryObject<BlockEntityType<TileTreeBeacon>> TREE_BEACON =
+            reg("tree_beacon", TileTreeBeacon::new, () -> new Block[]{BlocksAS.TREE_BEACON.get()});
+
+    public static final RegistryObject<BlockEntityType<TileTreeBeaconComponent>> TREE_BEACON_COMPONENT =
+            reg("tree_beacon_component", TileTreeBeaconComponent::new, () -> new Block[]{BlocksAS.TREE_BEACON_COMPONENT.get()});
+
+    public static final RegistryObject<BlockEntityType<TileVanishing>> VANISHING =
+            reg("vanishing", TileVanishing::new, () -> new Block[]{BlocksAS.VANISHING.get()});
+
+    public static final RegistryObject<BlockEntityType<TileWell>> WELL =
+            reg("well", TileWell::new, () -> new Block[]{BlocksAS.WELL.get()});
+
+    // --- FIN DE REGISTROS ---
 
     @OnlyIn(Dist.CLIENT)
     public static void initClient() {
-        BlockEntityRenderers.register(ALTAR, RenderAltar::new);
-        BlockEntityRenderers.register(ATTUNEMENT_ALTAR, RenderAttunementAltar::new);
-        BlockEntityRenderers.register(CHALICE, RenderChalice::new);
-        BlockEntityRenderers.register(COLLECTOR_CRYSTAL, RenderCollectorCrystal::new);
-        BlockEntityRenderers.register(INFUSER, RenderInfuser::new);
-        BlockEntityRenderers.register(LENS, RenderLens::new);
-        BlockEntityRenderers.register(OBSERVATORY, RenderObservatory::new);
-        BlockEntityRenderers.register(PRISM, RenderPrism::new);
-        BlockEntityRenderers.register(REFRACTION_TABLE, RenderRefractionTable::new);
-        BlockEntityRenderers.register(RITUAL_PEDESTAL, RenderRitualPedestal::new);
-        BlockEntityRenderers.register(SPECTRAL_RELAY, RenderSpectralRelay::new);
-        BlockEntityRenderers.register(TELESCOPE, RenderTelescope::new);
-        BlockEntityRenderers.register(TRANSLUCENT_BLOCK, RenderTileFakedState::new);
-        BlockEntityRenderers.register(TREE_BEACON_COMPONENT, RenderTileFakedState::new);
-        BlockEntityRenderers.register(WELL, RenderWell::new);
+        BlockEntityRenderers.register(ALTAR.get(), RenderAltar::new);
+        BlockEntityRenderers.register(ATTUNEMENT_ALTAR.get(), RenderAttunementAltar::new);
+        BlockEntityRenderers.register(CHALICE.get(), RenderChalice::new);
+        BlockEntityRenderers.register(COLLECTOR_CRYSTAL.get(), RenderCollectorCrystal::new);
+        BlockEntityRenderers.register(INFUSER.get(), RenderInfuser::new);
+        BlockEntityRenderers.register(LENS.get(), RenderLens::new);
+        BlockEntityRenderers.register(OBSERVATORY.get(), RenderObservatory::new);
+        BlockEntityRenderers.register(PRISM.get(), RenderPrism::new);
+        BlockEntityRenderers.register(REFRACTION_TABLE.get(), RenderRefractionTable::new);
+        BlockEntityRenderers.register(RITUAL_PEDESTAL.get(), RenderRitualPedestal::new);
+        BlockEntityRenderers.register(SPECTRAL_RELAY.get(), RenderSpectralRelay::new);
+        BlockEntityRenderers.register(TELESCOPE.get(), RenderTelescope::new);
+        BlockEntityRenderers.register(TRANSLUCENT_BLOCK.get(), RenderTileFakedState::new);
+        BlockEntityRenderers.register(TREE_BEACON_COMPONENT.get(), RenderTileFakedState::new);
+        BlockEntityRenderers.register(WELL.get(), RenderWell::new);
     }
 
-    private static <T extends BlockEntity> BlockEntityType<T> registerTile(
-            Class<T> tileClass,
+    private static <T extends BlockEntity> RegistryObject<BlockEntityType<T>> reg(
+            String name,
             BlockEntityType.BlockEntitySupplier<T> factory,
-            Block... validBlocks) {
-
-        ResourceLocation name = NameUtil.fromClass(tileClass, "Tile");
-
-        // Construimos el tipo (el null es para el DataFixer, que en 1.20.1 se puede obviar así)
-        BlockEntityType<T> type = BlockEntityType.Builder.of(factory, validBlocks).build(null);
-
-        // EXPLICACIÓN: Como 'type.setRegistryName' ya no existe,
-        // enviamos el objeto Y el nombre por separado a tu RegistryPrimer.
-        AstralSorcery.getProxy().getRegistryPrimer()
-                .register(BlockEntityType.class, type, name);
-
-        return type;
+            Supplier<Block[]> blocks) {
+        return TILE_ENTITIES.register(name, () ->
+                BlockEntityType.Builder.of(factory, blocks.get()).build(null)
+        );
     }
 }

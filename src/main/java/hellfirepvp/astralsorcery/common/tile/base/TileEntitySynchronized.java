@@ -14,6 +14,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
@@ -25,8 +26,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
-import java.util.Random;
-
 /**
  * This class is part of the Astral Sorcery Mod
  * The complete source code for this mod can be found on github.
@@ -36,7 +35,7 @@ import java.util.Random;
  */
 public abstract class TileEntitySynchronized extends BlockEntity implements ILocatable {
 
-    protected static final Random rand = new Random();
+    protected static final RandomSource rand = RandomSource.create();
     protected static final AABB BOX = new AABB(0, 0, 0, 1, 1, 1);
 
     protected TileEntitySynchronized(BlockEntityType<?> tileEntityTypeIn, BlockPos pos, BlockState state) {

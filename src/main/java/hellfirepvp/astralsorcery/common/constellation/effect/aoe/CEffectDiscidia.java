@@ -20,7 +20,8 @@ import hellfirepvp.astralsorcery.common.constellation.effect.base.ConstellationE
 import hellfirepvp.astralsorcery.common.data.config.registry.TechnicalEntityRegistry;
 import hellfirepvp.astralsorcery.common.event.PlayerAffectionFlags;
 import hellfirepvp.astralsorcery.common.lib.ColorsAS;
-import hellfirepvp.astralsorcery.common.lib.ConstellationsAS;
+
+import hellfirepvp.astralsorcery.common.registry.RegistryConstellations;
 import hellfirepvp.astralsorcery.common.tile.TileRitualPedestal;
 import hellfirepvp.astralsorcery.common.util.ASDamageTypes;
 import hellfirepvp.astralsorcery.common.util.DamageSourceUtil;
@@ -58,7 +59,7 @@ public class CEffectDiscidia extends ConstellationEffectEntityCollect<LivingEnti
     public static DiscidiaConfig CONFIG = new DiscidiaConfig();
 
     public CEffectDiscidia(@Nonnull ILocatable origin) {
-        super(origin, ConstellationsAS.discidia, LivingEntity.class,
+        super(origin, RegistryConstellations.DISCIDIA.get(), LivingEntity.class,
                 entity -> entity.isAlive() && TechnicalEntityRegistry.INSTANCE.canAffect(entity));
     }
 

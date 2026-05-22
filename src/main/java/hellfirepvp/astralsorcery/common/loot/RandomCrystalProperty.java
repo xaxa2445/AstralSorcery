@@ -35,7 +35,7 @@ public class RandomCrystalProperty extends LootItemConditionalFunction {
 
     @Override
     public LootItemFunctionType getType() {
-        return LootAS.Functions.RANDOM_CRYSTAL_PROPERTIES;
+        return LootAS.Functions.RANDOM_CRYSTAL_PROPERTIES();
     }
 
     @Override

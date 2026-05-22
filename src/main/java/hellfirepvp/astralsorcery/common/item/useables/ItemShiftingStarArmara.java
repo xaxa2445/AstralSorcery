@@ -9,7 +9,9 @@
 package hellfirepvp.astralsorcery.common.item.useables;
 
 import hellfirepvp.astralsorcery.common.constellation.IMajorConstellation;
-import hellfirepvp.astralsorcery.common.lib.ConstellationsAS;
+
+import hellfirepvp.astralsorcery.common.registry.RegistryConstellations;
+import net.minecraft.world.item.Item;
 
 import javax.annotation.Nullable;
 
@@ -21,10 +23,13 @@ import javax.annotation.Nullable;
  * Date: 22.02.2020 / 22:04
  */
 public class ItemShiftingStarArmara extends ItemShiftingStar {
+    public ItemShiftingStarArmara(Item.Properties properties) {
+        super(properties);
+    }
 
     @Nullable
     @Override
     public IMajorConstellation getBaseConstellation() {
-        return ConstellationsAS.armara;
+        return RegistryConstellations.ARMARA.get();
     }
 }

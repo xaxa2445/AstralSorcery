@@ -46,8 +46,6 @@ public class PktLoginAcknowledge extends ASLoginPacket<PktLoginAcknowledge> {
             @Override
             @OnlyIn(Dist.CLIENT)
             public void handleClient(PktLoginAcknowledge packet, NetworkEvent.Context context) {
-                //ping
-                acknowledge(context); //pong
             }
 
             @Override

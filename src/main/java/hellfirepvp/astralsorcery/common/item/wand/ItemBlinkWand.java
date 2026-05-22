@@ -21,9 +21,10 @@ import hellfirepvp.astralsorcery.common.event.helper.EventHelperDamageCancelling
 import hellfirepvp.astralsorcery.common.item.armor.ItemMantle;
 import hellfirepvp.astralsorcery.common.item.base.AlignmentChargeConsumer;
 import hellfirepvp.astralsorcery.common.lib.ColorsAS;
-import hellfirepvp.astralsorcery.common.lib.ConstellationsAS;
+
 import hellfirepvp.astralsorcery.common.network.PacketChannel;
 import hellfirepvp.astralsorcery.common.network.play.server.PktShootEntity;
+import hellfirepvp.astralsorcery.common.registry.RegistryConstellations;
 import hellfirepvp.astralsorcery.common.util.MiscUtils;
 import hellfirepvp.astralsorcery.common.util.RaytraceAssist;
 import hellfirepvp.astralsorcery.common.util.block.BlockUtils;
@@ -36,6 +37,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.LivingEntity;
@@ -67,8 +69,8 @@ public class ItemBlinkWand extends Item implements AlignmentChargeConsumer {
     private static final float COST_PER_BLINK = 700F;
     private static final float COST_PER_DASH = 850F;
 
-    public ItemBlinkWand() {
-        super(new Item.Properties().stacksTo(1));
+    public ItemBlinkWand(Item.Properties properties) {
+        super(properties);
     }
 
     @Override
@@ -168,7 +170,7 @@ public class ItemBlinkWand extends Item implements AlignmentChargeConsumer {
                     player.setDeltaMovement(motion.toVec3());
                     player.fallDistance = 0F;
 
-                    if (ItemMantle.getEffect(player, ConstellationsAS.vicio) != null) {
+                    if (ItemMantle.getEffect(player, RegistryConstellations.VICIO.get()) != null) {
                         AstralSorcery.getProxy().scheduleClientside(player::startFallFlying, 2);
                     }
 
@@ -197,7 +199,7 @@ public class ItemBlinkWand extends Item implements AlignmentChargeConsumer {
         if (!(entity instanceof Player player)) return;
         if (player.getCooldowns().isOnCooldown(this)) return;
 
-        java.util.Random random = (java.util.Random) entity.getRandom();
+        RandomSource random = entity.getRandom();
         if (getBlinkMode(stack) == BlinkMode.LAUNCH) {
             Vector3 look = new Vector3(entity.getLookAngle()).normalize().multiply(20);
             Vector3 pos = Vector3.atEntityCorner(entity).addY(entity.getEyeHeight());

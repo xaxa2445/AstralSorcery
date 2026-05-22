@@ -11,6 +11,7 @@ package hellfirepvp.astralsorcery.common.event;
 import hellfirepvp.astralsorcery.common.lib.RegistriesAS;
 import hellfirepvp.astralsorcery.common.perk.type.PerkAttributeType;
 import hellfirepvp.astralsorcery.common.perk.type.PerkAttributeTypeHelper;
+import hellfirepvp.astralsorcery.common.registry.RegistryPerkAttributeTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeMap; // AttributeModifierManager -> AttributeMap
@@ -115,7 +116,13 @@ public class AttributeEvent {
     }
 
     public static double postProcessModded(Player player, ResourceLocation key, double value) {
-        PerkAttributeType pType = RegistriesAS.REGISTRY_PERK_ATTRIBUTE_TYPES.getValue(key);
+        // Buscamos en tu DeferredRegister el atributo que tenga este ResourceLocation exacto
+        PerkAttributeType pType = RegistryPerkAttributeTypes.REGISTER.getEntries().stream()
+                .filter(ro -> ro.getId().equals(key))
+                .map(net.minecraftforge.registries.RegistryObject::get)
+                .findFirst()
+                .orElse(null);
+
         if (pType == null) {
             return value;
         }

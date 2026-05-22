@@ -19,6 +19,7 @@ import hellfirepvp.astralsorcery.common.util.data.ByteBufUtils;
 import hellfirepvp.astralsorcery.common.util.data.Vector3;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -34,8 +35,8 @@ public class ItemColoredLensBreak extends ItemColoredLens {
 
     private static final ColorTypeBreak COLOR_TYPE_BREAK = new ColorTypeBreak();
 
-    public ItemColoredLensBreak() {
-        super(COLOR_TYPE_BREAK);
+    public ItemColoredLensBreak(Item.Properties properties) {
+        super(COLOR_TYPE_BREAK, properties);
     }
 
     private static class ColorTypeBreak extends LensColorType {
@@ -43,7 +44,7 @@ public class ItemColoredLensBreak extends ItemColoredLens {
         private ColorTypeBreak() {
             super(AstralSorcery.key("break"),
                     TargetType.BLOCK,
-                    () -> new ItemStack(ItemsAS.COLORED_LENS_BREAK),
+                    () -> new ItemStack(ItemsAS.COLORED_LENS_BREAK.get()),
                     ColorsAS.COLORED_LENS_BREAK,
                     0.1F,
                     false);

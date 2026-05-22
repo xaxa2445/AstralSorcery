@@ -46,7 +46,7 @@ public class CopyGatewayColor extends LootItemConditionalFunction {
 
     @Override
     public LootItemFunctionType getType() {
-        return LootAS.Functions.COPY_GATEWAY_COLOR;
+        return LootAS.Functions.COPY_GATEWAY_COLOR();
     }
 
     @Override

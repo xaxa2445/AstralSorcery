@@ -110,9 +110,10 @@ public class BlockTransmutation extends CustomMatcherRecipe implements GatedReci
         return constellation;
     }
 
+    @SuppressWarnings("unchecked")
     @Override
     public CustomRecipeSerializer<?> getSerializer() {
-        return RecipeSerializersAS.BLOCK_TRANSMUTATION_SERIALIZER;
+        return (CustomRecipeSerializer<?>) RecipeSerializersAS.BLOCK_TRANSMUTATION_SERIALIZER();
     }
 
     @Override

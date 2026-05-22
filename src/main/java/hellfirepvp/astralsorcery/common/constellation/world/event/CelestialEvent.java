@@ -9,6 +9,7 @@
 package hellfirepvp.astralsorcery.common.constellation.world.event;
 
 import hellfirepvp.astralsorcery.common.constellation.world.WorldContext;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 
 import java.util.Random;
@@ -22,7 +23,7 @@ import java.util.Random;
  */
 public abstract class CelestialEvent {
 
-    public abstract void tick(Level world, Random rand, WorldContext ctx);
+    public abstract void tick(Level world, RandomSource rand, WorldContext ctx);
 
     public abstract boolean isActiveNow();
 

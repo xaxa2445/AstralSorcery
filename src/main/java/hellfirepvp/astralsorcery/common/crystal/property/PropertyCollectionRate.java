@@ -14,7 +14,7 @@ import hellfirepvp.astralsorcery.common.data.research.ResearchProgression;
 import hellfirepvp.astralsorcery.common.registry.IHasRegistryName;
 import net.minecraft.resources.ResourceLocation;
 
-import static hellfirepvp.astralsorcery.common.lib.CrystalPropertiesAS.Usages.USE_COLLECTOR_CRYSTAL;
+import static hellfirepvp.astralsorcery.common.registry.RegistryCrystalPropertyUsages.*;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -31,9 +31,9 @@ public class PropertyCollectionRate extends CrystalProperty {
         super(AstralSorcery.key("collector.rate"));
         this.setRequiredResearch(ResearchProgression.ATTUNEMENT);
 
-        this.addUsage(ctx -> ctx.uses(USE_COLLECTOR_CRYSTAL));
+        this.addUsage(ctx -> ctx.uses(USE_COLLECTOR_CRYSTAL.get()));
         this.addModifier((value, originalValue, propertyLevel, context) ->
-                context.withUse(USE_COLLECTOR_CRYSTAL, value, () -> value * (1.0 + (0.2 * propertyLevel))));
+                context.withUse(USE_COLLECTOR_CRYSTAL.get(), value, () -> value * (1.0 + (0.2 * propertyLevel))));
     }
 
     @Override

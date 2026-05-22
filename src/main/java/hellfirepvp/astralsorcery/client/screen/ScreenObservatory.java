@@ -32,6 +32,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.MenuAccess;
 import net.minecraft.client.CameraType;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.util.Mth;
@@ -93,7 +94,7 @@ public class ScreenObservatory extends TileConstellationDiscoveryScreen<TileObse
     @Override
     protected void fillConstellations(WorldContext ctx, List<DrawArea> drawAreas) {
         DrawArea area = drawAreas.get(0);
-        Random gen = ctx.getDayRandom();
+        RandomSource gen = ctx.getDayRandom();
 
         Map<IConstellation, Point.Float> placed = new HashMap<>();
         for (IConstellation cst : ctx.getActiveCelestialsHandler().getActiveConstellations()) {
@@ -114,7 +115,7 @@ public class ScreenObservatory extends TileConstellationDiscoveryScreen<TileObse
         }
     }
 
-    private Point.Float tryEmptyPlace(Collection<Point.Float> placed, Random gen) {
+    private Point.Float tryEmptyPlace(Collection<Point.Float> placed, RandomSource gen) {
         double constellationGap = 12.0;
         constellationGap = Math.sqrt(constellationGap * constellationGap * 2);
 
@@ -179,7 +180,7 @@ public class ScreenObservatory extends TileConstellationDiscoveryScreen<TileObse
 
         WorldContext ctx = SkyHandler.getContext(Minecraft.getInstance().level, LogicalSide.CLIENT);
         if (ctx != null && canSeeSky) {
-            Random gen = ctx.getDayRandom();
+            RandomSource gen = ctx.getDayRandom();
 
             TexturesAS.TEX_STAR_1.bindTexture();
             RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX, buf -> {

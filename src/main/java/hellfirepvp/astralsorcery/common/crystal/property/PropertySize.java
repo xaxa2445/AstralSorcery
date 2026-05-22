@@ -13,8 +13,7 @@ import hellfirepvp.astralsorcery.common.crystal.CrystalProperty;
 import hellfirepvp.astralsorcery.common.data.research.ResearchProgression;
 import net.minecraft.resources.ResourceLocation;
 
-import static hellfirepvp.astralsorcery.common.lib.CrystalPropertiesAS.Usages.USE_COLLECTOR_CRYSTAL;
-import static hellfirepvp.astralsorcery.common.lib.CrystalPropertiesAS.Usages.USE_TOOL_DURABILITY;
+import static hellfirepvp.astralsorcery.common.registry.RegistryCrystalPropertyUsages.*;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -32,12 +31,12 @@ public class PropertySize extends CrystalProperty {
         super(AstralSorcery.key("size"));
         this.setRequiredResearch(ResearchProgression.BASIC_CRAFT);
 
-        this.addUsage(ctx -> ctx.uses(USE_COLLECTOR_CRYSTAL));
+        this.addUsage(ctx -> ctx.uses(USE_COLLECTOR_CRYSTAL.get()));
         this.addModifier((value, originalValue, propertyLevel, context) ->
-                context.withUse(USE_COLLECTOR_CRYSTAL, value, () -> value * (1.0 + (0.2 * propertyLevel))));
-        this.addUsage(ctx -> ctx.uses(USE_TOOL_DURABILITY));
+                context.withUse(USE_COLLECTOR_CRYSTAL.get(), value, () -> value * (1.0 + (0.2 * propertyLevel))));
+        this.addUsage(ctx -> ctx.uses(USE_TOOL_DURABILITY.get()));
         this.addModifier((value, originalValue, propertyLevel, context) ->
-                context.withUse(USE_TOOL_DURABILITY, value, () -> value * (1.0 + (0.15 * propertyLevel))));
+                context.withUse(USE_TOOL_DURABILITY.get(), value, () -> value * (1.0 + (0.15 * propertyLevel))));
     }
 
     @Override

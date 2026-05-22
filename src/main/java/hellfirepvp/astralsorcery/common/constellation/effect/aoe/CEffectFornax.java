@@ -22,7 +22,8 @@ import hellfirepvp.astralsorcery.common.crafting.nojson.freezing.WorldFreezingRe
 import hellfirepvp.astralsorcery.common.crafting.nojson.meltable.WorldMeltableRecipe;
 import hellfirepvp.astralsorcery.common.event.PlayerAffectionFlags;
 import hellfirepvp.astralsorcery.common.lib.ColorsAS;
-import hellfirepvp.astralsorcery.common.lib.ConstellationsAS;
+
+import hellfirepvp.astralsorcery.common.registry.RegistryConstellations;
 import hellfirepvp.astralsorcery.common.tile.TileRitualPedestal;
 import hellfirepvp.astralsorcery.common.util.MiscUtils;
 import hellfirepvp.astralsorcery.common.util.block.ILocatable;
@@ -59,7 +60,7 @@ public class CEffectFornax extends CEffectAbstractList<ListEntries.PosEntry> {
     RandomSource rand = RandomSource.create();
 
     public CEffectFornax(@Nonnull ILocatable origin) {
-        super(origin, ConstellationsAS.fornax, 1, (world, pos, state) -> true);
+        super(origin, RegistryConstellations.FORNAX.get(), 1, (world, pos, state) -> true);
         this.excludeRitualPositions();
         this.selectSphericalPositions();
     }

@@ -13,7 +13,10 @@ import hellfirepvp.astralsorcery.common.lib.RegistriesAS;
 import hellfirepvp.astralsorcery.common.perk.modifier.PerkAttributeModifier;
 import hellfirepvp.astralsorcery.common.perk.reader.PerkAttributeReader;
 import hellfirepvp.astralsorcery.common.perk.source.ModifierSource; // Corregido typo ModifierSfource
+import hellfirepvp.astralsorcery.common.registry.RegistryPerkAttributeReaders;
+import hellfirepvp.astralsorcery.common.registry.RegistryPerkAttributeTypes;
 import hellfirepvp.astralsorcery.common.util.ReadWriteLockable;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.resources.ResourceLocation;
@@ -37,7 +40,7 @@ import java.util.concurrent.locks.ReentrantReadWriteLock;
  */
 public class PerkAttributeType implements ReadWriteLockable {
 
-    protected static final Random rand = new Random();
+    protected static final RandomSource rand = RandomSource.create();
     protected ResourceLocation registryName;
 
     //May be used by subclasses to more efficiently track who's got a perk applied
@@ -50,6 +53,13 @@ public class PerkAttributeType implements ReadWriteLockable {
     }
 
     protected PerkAttributeType(ResourceLocation key, boolean isMultiplicative) {
+        // --- PROTECCIÓN PARA EL CONSTRUCTOR ---
+        if (key == null) {
+            this.registryName = hellfirepvp.astralsorcery.AstralSorcery.key("none");
+            this.isOnlyMultiplicative = false;
+            return;
+        }
+
         this.registryName = key;
         this.isOnlyMultiplicative = isMultiplicative;
 
@@ -98,7 +108,15 @@ public class PerkAttributeType implements ReadWriteLockable {
 
     @Nullable
     public PerkAttributeReader getReader() {
-        return RegistriesAS.REGISTRY_PERK_ATTRIBUTE_READERS.getValue(this.getRegistryName());
+        ResourceLocation registryName = this.getRegistryName();
+        if (registryName == null) return null;
+
+        // 2. Buscamos en las entradas de tu DeferredRegister el lector que coincida con esa ID
+        return RegistryPerkAttributeReaders.REGISTER.getEntries().stream()
+                .filter(ro -> ro.getId().equals(registryName))
+                .map(net.minecraftforge.registries.RegistryObject::get)
+                .findFirst()
+                .orElse(null);
     }
 
     @Nonnull
@@ -106,7 +124,7 @@ public class PerkAttributeType implements ReadWriteLockable {
         if (isMultiplicative() && mode == ModifierType.ADDITION) {
             throw new IllegalArgumentException("Tried creating addition-modifier for a multiplicative-only modifier!");
         }
-        return new PerkAttributeModifier(this, mode, modifier);
+        return new PerkAttributeModifier(() -> this, mode, modifier);
     }
 
     public void onApply(Player player, LogicalSide side, ModifierSource source) {
@@ -141,9 +159,11 @@ public class PerkAttributeType implements ReadWriteLockable {
         });
     }
 
-    public static void clearCache(LogicalSide side) {
-        for (PerkAttributeType type : RegistriesAS.REGISTRY_PERK_ATTRIBUTE_TYPES) {
-            type.clear(side);
+    public static void clearCache(net.minecraftforge.fml.LogicalSide side) {
+        // Recorremos las entradas de tu DeferredRegister moderno
+        for (net.minecraftforge.registries.RegistryObject<PerkAttributeType> ro : RegistryPerkAttributeTypes.REGISTER.getEntries()) {
+            // Extraemos el objeto real y ejecutamos su limpieza de caché
+            ro.get().clear(side);
         }
     }
 
@@ -163,5 +183,22 @@ public class PerkAttributeType implements ReadWriteLockable {
     @Override
     public int hashCode() {
         return this.getRegistryName().hashCode();
+    }
+
+    public static final class Empty extends PerkAttributeType {
+        public Empty() {
+            super(null);
+        }
+
+        @Override
+        public void onApply(Player player, LogicalSide side, ModifierSource source) {
+            // No hacer nada
+        }
+
+        @Override
+        @Nullable
+        public PerkAttributeReader getReader() {
+            return null;
+        }
     }
 }

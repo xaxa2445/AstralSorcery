@@ -16,6 +16,7 @@ import hellfirepvp.astralsorcery.common.lib.RegistriesAS;
 import hellfirepvp.astralsorcery.common.perk.PerkConverter;
 import hellfirepvp.astralsorcery.common.perk.type.ModifierType;
 import hellfirepvp.astralsorcery.common.perk.type.PerkAttributeType;
+import hellfirepvp.astralsorcery.common.registry.RegistryPerkAttributeTypes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
@@ -42,7 +43,7 @@ public class DynamicAttributeModifier extends PerkAttributeModifier {
 
     private static final Map<UUID, Map<PerkConverter, Table<PerkAttributeType, ModifierType, PerkAttributeModifier>>> gemConverterCache = Maps.newHashMap();
 
-    public DynamicAttributeModifier(UUID uniqueId, PerkAttributeType type, ModifierType mode, float value) {
+    public DynamicAttributeModifier(UUID uniqueId, java.util.function.Supplier<PerkAttributeType> type, ModifierType mode, float value) {
         super(type, mode, value);
         this.uuid = uniqueId;
     }
@@ -58,7 +59,7 @@ public class DynamicAttributeModifier extends PerkAttributeModifier {
     @Override
     public PerkAttributeModifier convertModifier(PerkAttributeType type, ModifierType mode, float value) {
         PerkAttributeModifier mod = super.convertModifier(type, mode, value);
-        return new DynamicAttributeModifier(this.getUniqueId(), mod.getAttributeType(), mod.getMode(), mod.getRawValue());
+        return new DynamicAttributeModifier(this.getUniqueId(), mod::getAttributeType, mod.getMode(), mod.getRawValue());
     }
 
     @Override
@@ -81,7 +82,7 @@ public class DynamicAttributeModifier extends PerkAttributeModifier {
             return true;
         }
 
-        actualModifier = this.attributeType.createModifier(this.value, this.mode);
+        actualModifier = this.getAttributeType().createModifier(this.value, this.mode);
         actualModifier.setAbsolute();
         return true;
     }
@@ -173,14 +174,22 @@ public class DynamicAttributeModifier extends PerkAttributeModifier {
 
     @Nullable
     public static DynamicAttributeModifier deserialize(CompoundTag tag) {
-        PerkAttributeType attrType = RegistriesAS.REGISTRY_PERK_ATTRIBUTE_TYPES.getValue(new ResourceLocation(tag.getString("type")));
-        if (attrType == null) {
-            return null;
-        }
+        ResourceLocation typeId = new ResourceLocation(tag.getString("type"));
+
+        // En lugar de buscar el valor directamente (que podría ser null si se llama muy temprano),
+        // creamos un supplier que busque en el registro.
+        java.util.function.Supplier<PerkAttributeType> attrTypeSupplier = () ->
+                RegistryPerkAttributeTypes.REGISTER.getEntries().stream()
+                        .filter(ro -> ro.getId().equals(typeId))
+                        .map(net.minecraftforge.registries.RegistryObject::get)
+                        .findFirst()
+                        .orElse(null);
+
         UUID id = tag.getUUID("id");
         ModifierType mode = ModifierType.values()[tag.getInt("mode")];
         float val = tag.getFloat("baseValue");
-        return new DynamicAttributeModifier(id, attrType, mode, val);
+
+        return new DynamicAttributeModifier(id, attrTypeSupplier, mode, val);
     }
 
     @Override

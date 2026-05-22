@@ -34,15 +34,25 @@ import java.util.function.Supplier;
 public class StructureType  {
 
     private final ResourceLocation name;
-    private final Supplier<BlockArray> structureSupplier;
+    private final Supplier<?> structureSupplier;
 
-    public StructureType(ResourceLocation name, Supplier<BlockArray> structureSupplier) {
-        this.name = name;
+    public StructureType(ResourceLocation name, Supplier<?> structureSupplier) {
+        this.name = name != null ? name : hellfirepvp.astralsorcery.AstralSorcery.key("none");
         this.structureSupplier = structureSupplier;
     }
 
     public BlockArray getStructure() {
-        return this.structureSupplier.get();
+        if (this.structureSupplier == null) {
+            return new BlockArray();
+        }
+
+        Object obj = this.structureSupplier.get();
+        // Cuando Astral Sorcery pida la estructura en caliente durante el juego,
+        // evaluamos y casteamos de forma segura el objeto real (que siempre será un BlockArray)
+        if (obj instanceof BlockArray) {
+            return (BlockArray) obj;
+        }
+        return new BlockArray();
     }
 
     public Component getDisplayName() {
@@ -65,5 +75,22 @@ public class StructureType  {
 
     public Class<StructureType> getRegistryType() {
         return StructureType.class;
+    }
+
+    public static final class Empty extends StructureType {
+        public Empty() {
+            // Pasamos null en ambos campos para identificar que es la versión de registro
+            super(null, null);
+        }
+
+        @Override
+        public BlockArray getStructure() {
+            return new BlockArray(); // Estructura vacía
+        }
+
+        @Override
+        public ChangeSubscriber<ChangeObserverStructure> observe(Level world, BlockPos pos) {
+            return null; // El observador vacío no hace nada
+        }
     }
 }

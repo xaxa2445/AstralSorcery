@@ -22,6 +22,9 @@ import hellfirepvp.astralsorcery.common.crafting.recipe.altar.builtin.Constellat
 import hellfirepvp.astralsorcery.common.crafting.recipe.altar.builtin.ConstellationBaseNBTCopyRecipe;
 import hellfirepvp.astralsorcery.common.item.ItemResonator;
 import hellfirepvp.astralsorcery.common.lib.*;
+import hellfirepvp.astralsorcery.common.registry.RegistryConstellations;
+import hellfirepvp.astralsorcery.common.registry.RegistryFluids;
+import hellfirepvp.astralsorcery.common.registry.RegistryRecipeTypes;
 import hellfirepvp.astralsorcery.common.util.NameUtil;
 import net.minecraft.data.recipes.FinishedRecipe; // IFinishedRecipe -> FinishedRecipe
 import net.minecraft.resources.ResourceLocation; // net.minecraft.util -> net.minecraft.resources
@@ -31,6 +34,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraftforge.common.Tags;
 import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.IForgeRegistry;
+import net.minecraftforge.registries.RegistryManager;
 
 import java.util.List;
 import java.util.function.Consumer;
@@ -51,7 +56,7 @@ public class RadianceAltarRecipeProvider {
 
     private static void registerRecipes(Consumer<FinishedRecipe> registrar) {
         SimpleAltarRecipeBuilder.builder()
-                .createRecipe(ForgeRegistries.ITEMS.getKey(ItemsAS.MANTLE), AltarType.RADIANCE)
+                .createRecipe(ForgeRegistries.ITEMS.getKey(ItemsAS.MANTLE.get()), AltarType.RADIANCE)
                 .setStarlightRequirement(0.6F)
                 .setInputs(AltarRecipeGrid.builder()
                         .patternLine("     ")
@@ -61,21 +66,21 @@ public class RadianceAltarRecipeProvider {
                         .patternLine("S   S")
                         .key('C', new CrystalIngredient(false, false))
                         .key('A', Items.LEATHER_CHESTPLATE)
-                        .key('I', ItemsAS.ILLUMINATION_POWDER)
-                        .key('R', ItemsAS.RESONATING_GEM)
+                        .key('I', ItemsAS.ILLUMINATION_POWDER.get())
+                        .key('R', ItemsAS.RESONATING_GEM.get())
                         .key('S', TagsAS.Items.DUSTS_STARDUST)
                 )
                 .addRelayInput(TagsAS.Items.INGOTS_STARMETAL)
                 .addRelayInput(TagsAS.Items.DUSTS_STARDUST)
                 .addRelayInput(Tags.Items.FEATHERS)
                 .addRelayInput(Tags.Items.ENDER_PEARLS)
-                .addOutput(ItemsAS.MANTLE)
+                .addOutput(ItemsAS.MANTLE.get())
                 .build(registrar);
 
         SimpleAltarRecipeBuilder.ofType(AltarRecipeTypeHandler.NBT_COPY)
-                .createRecipe(NameUtil.suffixPath(ForgeRegistries.ITEMS.getKey(ItemsAS.RESONATOR), "_upgrade_ichosic"), AltarType.RADIANCE)
-                .modify(recipe -> recipe.addNBTCopyMatchIngredient(ItemsAS.RESONATOR))
-                .setFocusConstellation(ConstellationsAS.octans)
+                .createRecipe(NameUtil.suffixPath(ForgeRegistries.ITEMS.getKey(ItemsAS.RESONATOR.get()), "_upgrade_ichosic"), AltarType.RADIANCE)
+                .modify(recipe -> recipe.addNBTCopyMatchIngredient(ItemsAS.RESONATOR.get()))
+                .setFocusConstellation(RegistryConstellations.OCTANS.get())
                 .setStarlightRequirement(0.8F)
                 .setInputs(AltarRecipeGrid.builder()
                         .patternLine("  I  ")
@@ -83,21 +88,21 @@ public class RadianceAltarRecipeProvider {
                         .patternLine(" SLS ")
                         .patternLine("  S  ")
                         .patternLine(" GGG ")
-                        .key('R', ItemsAS.RESONATOR)
-                        .key('L', FluidsAS.LIQUID_STARLIGHT_SOURCE.get())
+                        .key('R', ItemsAS.RESONATOR.get())
+                        .key('L', RegistryFluids.LIQUID_STARLIGHT_SOURCE.get())
                         .key('S', TagsAS.Items.DUSTS_STARDUST)
-                        .key('I', ItemsAS.ILLUMINATION_POWDER)
-                        .key('G', ItemsAS.RESONATING_GEM)
+                        .key('I', ItemsAS.ILLUMINATION_POWDER.get())
+                        .key('G', ItemsAS.RESONATING_GEM.get())
                 )
                 .addOutput(ItemResonator.setCurrentUpgradeUnsafe(
-                        ItemResonator.setUpgradeUnlocked(new ItemStack(ItemsAS.RESONATOR),
+                        ItemResonator.setUpgradeUnlocked(new ItemStack(ItemsAS.RESONATOR.get()),
                                 ItemResonator.ResonatorUpgrade.STARLIGHT,
                                 ItemResonator.ResonatorUpgrade.FLUID_FIELDS),
                         ItemResonator.ResonatorUpgrade.FLUID_FIELDS))
                 .build(registrar);
 
         SimpleAltarRecipeBuilder.builder()
-                .createRecipe(ForgeRegistries.BLOCKS.getKey(BlocksAS.FOUNTAIN), AltarType.RADIANCE)
+                .createRecipe(ForgeRegistries.BLOCKS.getKey(BlocksAS.FOUNTAIN.get()), AltarType.RADIANCE)
                 .setStarlightRequirement(0.5F)
                 .setInputs(AltarRecipeGrid.builder()
                         .patternLine("WSSSW")
@@ -107,12 +112,12 @@ public class RadianceAltarRecipeProvider {
                         .patternLine("     ")
                         .key('C', new CrystalIngredient(false, false))
                         .key('G', Tags.Items.INGOTS_GOLD)
-                        .key('W', BlocksAS.INFUSED_WOOD_PLANKS)
-                        .key('S', BlocksAS.BLACK_MARBLE_RAW)
+                        .key('W', BlocksAS.INFUSED_WOOD_PLANKS.get())
+                        .key('S', BlocksAS.BLACK_MARBLE_RAW.get())
                         .key('M', TagsAS.Items.INGOTS_STARMETAL)
-                        .key('R', ItemsAS.RESONATING_GEM)
+                        .key('R', ItemsAS.RESONATING_GEM.get())
                 )
-                .addOutput(BlocksAS.FOUNTAIN)
+                .addOutput(BlocksAS.FOUNTAIN.get())
                 .addRelayInput(TagsAS.Items.FORGE_GEM_AQUAMARINE)
                 .addRelayInput(TagsAS.Items.DUSTS_STARDUST)
                 .addRelayInput(TagsAS.Items.FORGE_GEM_AQUAMARINE)
@@ -120,54 +125,54 @@ public class RadianceAltarRecipeProvider {
                 .build(registrar);
 
         SimpleAltarRecipeBuilder.builder()
-                .createRecipe(ForgeRegistries.BLOCKS.getKey(BlocksAS.FOUNTAIN_PRIME_LIQUID), AltarType.RADIANCE)
+                .createRecipe(ForgeRegistries.BLOCKS.getKey(BlocksAS.FOUNTAIN_PRIME_LIQUID.get()), AltarType.RADIANCE)
                 .setStarlightRequirement(0.7F)
-                .setFocusConstellation(ConstellationsAS.octans)
+                .setFocusConstellation(RegistryConstellations.OCTANS.get())
                 .setInputs(AltarRecipeGrid.builder()
                         .patternLine("GSSSG")
                         .patternLine("RG GR")
                         .patternLine(" MLM ")
                         .patternLine(" R R ")
                         .patternLine(" RLR ")
-                        .key('R', ItemsAS.RESONATING_GEM)
+                        .key('R', ItemsAS.RESONATING_GEM.get())
                         .key('G', Tags.Items.INGOTS_GOLD)
                         .key('M', TagsAS.Items.INGOTS_STARMETAL)
-                        .key('L', ItemsAS.GLASS_LENS)
-                        .key('S', BlocksAS.BLACK_MARBLE_RAW)
+                        .key('L', ItemsAS.GLASS_LENS.get())
+                        .key('S', BlocksAS.BLACK_MARBLE_RAW.get())
                 )
-                .addOutput(BlocksAS.FOUNTAIN_PRIME_LIQUID)
+                .addOutput(BlocksAS.FOUNTAIN_PRIME_LIQUID.get())
                 .addRelayInput(TagsAS.Items.DUSTS_STARDUST)
                 .addRelayInput(TagsAS.Items.DUSTS_STARDUST)
                 .addRelayInput(TagsAS.Items.DUSTS_STARDUST)
-                .addAltarEffect(AltarRecipeEffectsAS.LIQUID_BURST)
+                .addAltarEffect(RegistryRecipeTypes.LIQUID_BURST.get())
                 .build(registrar);
 
         SimpleAltarRecipeBuilder.builder()
-                .createRecipe(ForgeRegistries.BLOCKS.getKey(BlocksAS.FOUNTAIN_PRIME_VORTEX), AltarType.RADIANCE)
+                .createRecipe(ForgeRegistries.BLOCKS.getKey(BlocksAS.FOUNTAIN_PRIME_VORTEX.get()), AltarType.RADIANCE)
                 .setStarlightRequirement(0.7F)
-                .setFocusConstellation(ConstellationsAS.vicio)
+                .setFocusConstellation(RegistryConstellations.VICIO.get())
                 .setInputs(AltarRecipeGrid.builder()
                         .patternLine("GSSSG")
                         .patternLine(" GRG ")
                         .patternLine("M L M")
                         .patternLine("M   M")
                         .patternLine(" M M ")
-                        .key('R', ItemsAS.RESONATING_GEM)
+                        .key('R', ItemsAS.RESONATING_GEM.get())
                         .key('G', Tags.Items.INGOTS_GOLD)
                         .key('M', TagsAS.Items.INGOTS_STARMETAL)
-                        .key('L', ItemsAS.GLASS_LENS)
-                        .key('S', BlocksAS.BLACK_MARBLE_RAW)
+                        .key('L', ItemsAS.GLASS_LENS.get())
+                        .key('S', BlocksAS.BLACK_MARBLE_RAW.get())
                 )
-                .addOutput(BlocksAS.FOUNTAIN_PRIME_VORTEX)
-                .addRelayInput(ItemsAS.NOCTURNAL_POWDER)
+                .addOutput(BlocksAS.FOUNTAIN_PRIME_VORTEX.get())
+                .addRelayInput(ItemsAS.NOCTURNAL_POWDER.get())
                 .addRelayInput(TagsAS.Items.DUSTS_STARDUST)
-                .addRelayInput(ItemsAS.NOCTURNAL_POWDER)
+                .addRelayInput(ItemsAS.NOCTURNAL_POWDER.get())
                 .addRelayInput(TagsAS.Items.DUSTS_STARDUST)
-                .addAltarEffect(AltarRecipeEffectsAS.VORTEX_PLANE)
+                .addAltarEffect(RegistryRecipeTypes.VORTEX_PLANE.get())
                 .build(registrar);
 
         SimpleAltarRecipeBuilder.builder()
-                .createRecipe(ForgeRegistries.BLOCKS.getKey(BlocksAS.CHALICE), AltarType.RADIANCE)
+                .createRecipe(ForgeRegistries.BLOCKS.getKey(BlocksAS.CHALICE.get()), AltarType.RADIANCE)
                 .setStarlightRequirement(0.5F)
                 .setInputs(AltarRecipeGrid.builder()
                         .patternLine("     ")
@@ -175,22 +180,22 @@ public class RadianceAltarRecipeProvider {
                         .patternLine("RGSGR")
                         .patternLine(" MSM ")
                         .patternLine(" GSG ")
-                        .key('R', ItemsAS.RESONATING_GEM)
+                        .key('R', ItemsAS.RESONATING_GEM.get())
                         .key('G', Tags.Items.INGOTS_GOLD)
-                        .key('S', BlocksAS.BLACK_MARBLE_RAW)
+                        .key('S', BlocksAS.BLACK_MARBLE_RAW.get())
                         .key('M', TagsAS.Items.INGOTS_STARMETAL)
                 )
-                .addOutput(BlocksAS.CHALICE)
-                .addRelayInput(ItemsAS.AQUAMARINE)
-                .addRelayInput(ItemsAS.AQUAMARINE)
-                .addRelayInput(ItemsAS.AQUAMARINE)
-                .addRelayInput(ItemsAS.AQUAMARINE)
-                .addRelayInput(ItemsAS.AQUAMARINE)
+                .addOutput(BlocksAS.CHALICE.get())
+                .addRelayInput(ItemsAS.AQUAMARINE.get())
+                .addRelayInput(ItemsAS.AQUAMARINE.get())
+                .addRelayInput(ItemsAS.AQUAMARINE.get())
+                .addRelayInput(ItemsAS.AQUAMARINE.get())
+                .addRelayInput(ItemsAS.AQUAMARINE.get())
                 .build(registrar);
 
         SimpleAltarRecipeBuilder.builder()
-                .createRecipe(ForgeRegistries.BLOCKS.getKey(BlocksAS.OBSERVATORY), AltarType.RADIANCE)
-                .setFocusConstellation(ConstellationsAS.lucerna)
+                .createRecipe(ForgeRegistries.BLOCKS.getKey(BlocksAS.OBSERVATORY.get()), AltarType.RADIANCE)
+                .setFocusConstellation(RegistryConstellations.LUCERNA.get())
                 .setStarlightRequirement(0.4F)
                 .setInputs(AltarRecipeGrid.builder()
                         .patternLine("  NRL")
@@ -199,27 +204,27 @@ public class RadianceAltarRecipeProvider {
                         .patternLine("G RN ")
                         .patternLine("GGG  ")
                         .key('N', Tags.Items.NUGGETS_GOLD)
-                        .key('I', ItemsAS.INFUSED_GLASS)
+                        .key('I', ItemsAS.INFUSED_GLASS.get())
                         .key('G', Tags.Items.INGOTS_GOLD)
-                        .key('R', BlocksAS.MARBLE_RUNED)
-                        .key('L', ItemsAS.GLASS_LENS)
+                        .key('R', BlocksAS.MARBLE_RUNED.get())
+                        .key('L', ItemsAS.GLASS_LENS.get())
                 )
-                .addOutput(BlocksAS.OBSERVATORY)
-                .addRelayInput(ItemsAS.ILLUMINATION_POWDER)
-                .addRelayInput(ItemsAS.NOCTURNAL_POWDER)
-                .addRelayInput(ItemsAS.ILLUMINATION_POWDER)
+                .addOutput(BlocksAS.OBSERVATORY.get())
+                .addRelayInput(ItemsAS.ILLUMINATION_POWDER.get())
+                .addRelayInput(ItemsAS.NOCTURNAL_POWDER.get())
+                .addRelayInput(ItemsAS.ILLUMINATION_POWDER.get())
                 .addRelayInput(TagsAS.Items.DUSTS_STARDUST)
-                .addRelayInput(ItemsAS.ILLUMINATION_POWDER)
-                .addRelayInput(ItemsAS.NOCTURNAL_POWDER)
-                .addRelayInput(ItemsAS.ILLUMINATION_POWDER)
+                .addRelayInput(ItemsAS.ILLUMINATION_POWDER.get())
+                .addRelayInput(ItemsAS.NOCTURNAL_POWDER.get())
+                .addRelayInput(ItemsAS.ILLUMINATION_POWDER.get())
                 .addRelayInput(TagsAS.Items.DUSTS_STARDUST)
                 .build(registrar);
 
-        registerShiftingStarRecipe(registrar, ConstellationsAS.aevitas, ItemsAS.SHIFTING_STAR_AEVITAS);
-        registerShiftingStarRecipe(registrar, ConstellationsAS.armara, ItemsAS.SHIFTING_STAR_ARMARA);
-        registerShiftingStarRecipe(registrar, ConstellationsAS.discidia, ItemsAS.SHIFTING_STAR_DISCIDIA);
-        registerShiftingStarRecipe(registrar, ConstellationsAS.evorsio, ItemsAS.SHIFTING_STAR_EVORSIO);
-        registerShiftingStarRecipe(registrar, ConstellationsAS.vicio, ItemsAS.SHIFTING_STAR_VICIO);
+        registerShiftingStarRecipe(registrar, RegistryConstellations.AEVITAS.get(), ItemsAS.SHIFTING_STAR_AEVITAS.get());
+        registerShiftingStarRecipe(registrar, RegistryConstellations.ARMARA.get(), ItemsAS.SHIFTING_STAR_ARMARA.get());
+        registerShiftingStarRecipe(registrar, RegistryConstellations.DISCIDIA.get(), ItemsAS.SHIFTING_STAR_DISCIDIA.get());
+        registerShiftingStarRecipe(registrar, RegistryConstellations.VICIO.get(), ItemsAS.SHIFTING_STAR_EVORSIO.get());
+        registerShiftingStarRecipe(registrar, RegistryConstellations.VICIO.get(), ItemsAS.SHIFTING_STAR_VICIO.get());
     }
 
     private static void registerShiftingStarRecipe(Consumer<FinishedRecipe> registrar, IMajorConstellation constellation, Item shiftingStarItem) {
@@ -234,26 +239,27 @@ public class RadianceAltarRecipeProvider {
                         .patternLine("SIBIS")
                         .patternLine("  C  ")
                         .patternLine("  S  ")
-                        .key('B', ItemsAS.SHIFTING_STAR)
+                        .key('B', ItemsAS.SHIFTING_STAR.get())
                         .key('I', TagsAS.Items.INGOTS_STARMETAL)
                         .key('S', TagsAS.Items.DUSTS_STARDUST)
                         .key('C', signature)
                 )
                 .addOutput(shiftingStarItem)
                 .addRelayInput(signature)
-                .addRelayInput(ItemsAS.ILLUMINATION_POWDER)
+                .addRelayInput(ItemsAS.ILLUMINATION_POWDER.get())
                 .addRelayInput(TagsAS.Items.DUSTS_STARDUST)
                 .addRelayInput(signature)
-                .addRelayInput(ItemsAS.ILLUMINATION_POWDER)
+                .addRelayInput(ItemsAS.ILLUMINATION_POWDER.get())
                 .addRelayInput(TagsAS.Items.DUSTS_STARDUST)
-                .addAltarEffect(AltarRecipeEffectsAS.FOCUS_DUST_SWIRL)
-                .addAltarEffect(AltarRecipeEffectsAS.FOCUS_EDGE)
-                .addAltarEffect(AltarRecipeEffectsAS.ALTAR_FOCUS_SPARKLE)
+                .addAltarEffect(RegistryRecipeTypes.FOCUS_DUST_SWIRL.get())
+                .addAltarEffect(RegistryRecipeTypes.FOCUS_EDGE.get())
+                .addAltarEffect(RegistryRecipeTypes.ALTAR_FOCUS_SPARKLE.get())
                 .build(registrar);
     }
 
     private static void registerConstellationRecipes(Consumer<FinishedRecipe> registrar) {
-        RegistriesAS.REGISTRY_CONSTELLATIONS.forEach(cst -> {
+        IForgeRegistry<IConstellation> registry = RegistryManager.ACTIVE.getRegistry(RegistryConstellations.KEY_CONSTELLATIONS);
+        registry.getValues().forEach(cst -> {
             if (Mods.ASTRAL_SORCERY.owns(cst.getRegistryName())) {
                 registerConstellationPaperRecipe(registrar, cst);
                 if (cst instanceof IWeakConstellation) {
@@ -275,7 +281,7 @@ public class RadianceAltarRecipeProvider {
                 .createRecipe(AstralSorcery.key("mantle_" + constellation.getSimpleName()), AltarType.RADIANCE)
                 .modify(recipe ->
                         recipe.setConstellation(constellation)
-                                .addNBTCopyMatchIngredient(ItemsAS.MANTLE))
+                                .addNBTCopyMatchIngredient(ItemsAS.MANTLE.get()))
                 .setFocusConstellation(constellation)
                 .multiplyDuration(1.2F)
                 .setStarlightRequirement(0.8F)
@@ -286,9 +292,9 @@ public class RadianceAltarRecipeProvider {
                         .patternLine("  L  ")
                         .patternLine("  S  ")
                         .key('L', center)
-                        .key('M', ItemsAS.MANTLE)
+                        .key('M', ItemsAS.MANTLE.get())
                         .key('S', TagsAS.Items.DUSTS_STARDUST))
-                .addOutput(ItemsAS.MANTLE);
+                .addOutput(ItemsAS.MANTLE.get());
         signature.forEach(builder::addRelayInput);
         builder.build(registrar);
     }
@@ -313,11 +319,11 @@ public class RadianceAltarRecipeProvider {
                         .patternLine("  L  ")
                         .key('L', center)
                         .key('B', Tags.Items.DYES_BLACK)
-                        .key('P', ItemsAS.PARCHMENT)
+                        .key('P', ItemsAS.PARCHMENT.get())
                         .key('F', Tags.Items.FEATHERS)
                         .key('S', TagsAS.Items.DUSTS_STARDUST)
                 )
-                .addOutput(ItemsAS.CONSTELLATION_PAPER);
+                .addOutput(ItemsAS.CONSTELLATION_PAPER.get());
         signature.forEach(builder::addRelayInput);
         builder.build(registrar);
     }

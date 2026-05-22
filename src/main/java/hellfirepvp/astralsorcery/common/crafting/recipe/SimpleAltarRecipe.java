@@ -25,6 +25,7 @@ import hellfirepvp.astralsorcery.common.data.research.ResearchProgression;
 import hellfirepvp.astralsorcery.common.lib.AltarRecipeEffectsAS;
 import hellfirepvp.astralsorcery.common.lib.RecipeSerializersAS;
 import hellfirepvp.astralsorcery.common.lib.RecipeTypesAS;
+import hellfirepvp.astralsorcery.common.registry.RegistryRecipeTypes;
 import hellfirepvp.astralsorcery.common.tile.altar.TileAltar;
 import hellfirepvp.astralsorcery.common.util.MiscUtils;
 import hellfirepvp.astralsorcery.common.util.data.ByteBufUtils;
@@ -93,16 +94,16 @@ public class SimpleAltarRecipe extends CustomMatcherRecipe implements GatedRecip
     private void addDefaultEffects() {
         switch (this.getAltarType()) {
             case RADIANCE:
-                this.addAltarEffect(AltarRecipeEffectsAS.BUILTIN_TRAIT_FOCUS_CIRCLE);
-                this.addAltarEffect(AltarRecipeEffectsAS.BUILTIN_TRAIT_RELAY_HIGHLIGHT);
+                this.addAltarEffect(RegistryRecipeTypes.BUILTIN_TRAIT_FOCUS_CIRCLE.get());
+                this.addAltarEffect(RegistryRecipeTypes.BUILTIN_TRAIT_RELAY_HIGHLIGHT.get());
             case CONSTELLATION:
-                this.addAltarEffect(AltarRecipeEffectsAS.BUILTIN_CONSTELLATION_LINES);
-                this.addAltarEffect(AltarRecipeEffectsAS.BUILTIN_CONSTELLATION_FINISH);
-                this.addAltarEffect(AltarRecipeEffectsAS.ALTAR_DEFAULT_SPARKLE);
+                this.addAltarEffect(RegistryRecipeTypes.BUILTIN_CONSTELLATION_LINES.get());
+                this.addAltarEffect(RegistryRecipeTypes.BUILTIN_CONSTELLATION_FINISH.get());
+                this.addAltarEffect(RegistryRecipeTypes.ALTAR_DEFAULT_SPARKLE.get());
             case ATTUNEMENT:
-                this.addAltarEffect(AltarRecipeEffectsAS.BUILTIN_ATTUNEMENT_SPARKLE);
+                this.addAltarEffect(RegistryRecipeTypes.BUILTIN_ATTUNEMENT_SPARKLE.get());
             case DISCOVERY:
-                this.addAltarEffect(AltarRecipeEffectsAS.BUILTIN_DISCOVERY_CENTRAL_BEAM);
+                this.addAltarEffect(RegistryRecipeTypes.BUILTIN_DISCOVERY_CENTRAL_BEAM.get());
         }
     }
 
@@ -323,8 +324,9 @@ public class SimpleAltarRecipe extends CustomMatcherRecipe implements GatedRecip
         return RecipeTypesAS.TYPE_ALTAR.getType();
     }
 
+    @SuppressWarnings("unchecked")
     @Override
     public CustomRecipeSerializer<?> getSerializer() {
-        return RecipeSerializersAS.ALTAR_RECIPE_SERIALIZER;
+        return (CustomRecipeSerializer<?>) RecipeSerializersAS.ALTAR_RECIPE_SERIALIZER();
     }
 }

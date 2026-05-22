@@ -63,7 +63,7 @@ public class FountainEffectLiquid extends FountainEffect<LiquidContext> {
     @Nonnull
     @Override
     public BlockFountainPrime getAssociatedPrime() {
-        return BlocksAS.FOUNTAIN_PRIME_LIQUID;
+        return BlocksAS.FOUNTAIN_PRIME_LIQUID.get();
     }
 
     @Nonnull

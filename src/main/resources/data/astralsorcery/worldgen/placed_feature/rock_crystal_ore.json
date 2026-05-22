@@ -1,0 +1,16 @@
+{
+  "feature": "astralsorcery:rock_crystal_ore",
+  "placement": [
+    { "type": "minecraft:rarity_filter", "chance": 25 },
+    { "type": "minecraft:in_square" },
+    {
+      "type": "minecraft:height_range",
+      "height": {
+        "type": "minecraft:uniform",
+        "min_inclusive": { "absolute": 2 },
+        "max_inclusive": { "below_top": 40 }
+      }
+    },
+    { "type": "minecraft:biome" }
+  ]
+}

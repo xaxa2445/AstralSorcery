@@ -13,6 +13,7 @@ import hellfirepvp.astralsorcery.common.constellation.ConstellationRegistry;
 import hellfirepvp.astralsorcery.common.constellation.IWeakConstellation;
 import hellfirepvp.astralsorcery.common.lib.ItemsAS;
 import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.core.NonNullList;
 
@@ -25,17 +26,17 @@ import net.minecraft.core.NonNullList;
  */
 public class ItemAttunedRockCrystal extends ItemAttunedCrystalBase {
 
-    public ItemAttunedRockCrystal() {
-        super(new Properties());
+    public ItemAttunedRockCrystal(Item.Properties properties) {
+        super(properties);
     }
 
     @Override
     public ItemAttunedCrystalBase getTunedItemVariant() {
-        return ItemsAS.ATTUNED_ROCK_CRYSTAL;
+        return ItemsAS.ATTUNED_ROCK_CRYSTAL.get();
     }
 
     @Override
     public ItemCrystalBase getInertDuplicateItem() {
-        return ItemsAS.ROCK_CRYSTAL;
+        return ItemsAS.ROCK_CRYSTAL.get();
     }
 }

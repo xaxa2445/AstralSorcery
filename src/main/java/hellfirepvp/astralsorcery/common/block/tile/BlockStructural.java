@@ -122,7 +122,7 @@ public class BlockStructural extends Block {
     @Override
     public ItemStack getCloneItemStack(BlockState state, net.minecraft.world.phys.HitResult target, BlockGetter level, BlockPos pos, Player player) {
         if (state.getValue(BLOCK_TYPE) == BlockType.TELESCOPE) {
-            return new ItemStack(BlocksAS.TELESCOPE);
+            return new ItemStack(BlocksAS.TELESCOPE.get());
         }
         return super.getCloneItemStack(state, target, level, pos, player);
     }

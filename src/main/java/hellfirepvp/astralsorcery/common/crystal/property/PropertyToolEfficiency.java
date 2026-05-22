@@ -13,7 +13,7 @@ import hellfirepvp.astralsorcery.common.crystal.CrystalProperty;
 import hellfirepvp.astralsorcery.common.data.research.ResearchProgression;
 import net.minecraft.resources.ResourceLocation;
 
-import static hellfirepvp.astralsorcery.common.lib.CrystalPropertiesAS.Usages.USE_TOOL_EFFECTIVENESS;
+import static hellfirepvp.astralsorcery.common.registry.RegistryCrystalPropertyUsages.*;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -30,9 +30,9 @@ public class PropertyToolEfficiency extends CrystalProperty {
         super(AstralSorcery.key("tool.efficiency"));
         this.setRequiredResearch(ResearchProgression.BASIC_CRAFT);
 
-        this.addUsage(ctx -> ctx.uses(USE_TOOL_EFFECTIVENESS));
+        this.addUsage(ctx -> ctx.uses(USE_TOOL_EFFECTIVENESS.get()));
         this.addModifier((value, originalValue, propertyLevel, context) ->
-                context.withUse(USE_TOOL_EFFECTIVENESS, value, () -> value * (1.0 + (0.15 * Math.min(propertyLevel, 4)))));
+                context.withUse(USE_TOOL_EFFECTIVENESS.get(), value, () -> value * (1.0 + (0.15 * Math.min(propertyLevel, 4)))));
     }
 
     @Override

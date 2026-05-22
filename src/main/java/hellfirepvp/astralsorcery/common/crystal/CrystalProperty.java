@@ -38,7 +38,8 @@ public abstract class CrystalProperty implements IHasRegistryName, Comparable<Cr
 
     public CrystalProperty(ResourceLocation registryName) {
         this.sortingId = counter++;
-        this.setRegistryName(registryName);
+        // --- PROTECCIÓN PARA EL CONSTRUCTOR ---
+        this.setRegistryName(registryName != null ? registryName : hellfirepvp.astralsorcery.AstralSorcery.key("none"));
     }
 
     ResourceLocation registryName;
@@ -127,5 +128,17 @@ public abstract class CrystalProperty implements IHasRegistryName, Comparable<Cr
     @Override
     public int hashCode() {
         return Objects.hash(this.getRegistryName());
+    }
+
+    public static final class Empty extends CrystalProperty {
+        public Empty() {
+            // Pasamos null para que el constructor asigne "astralsorcery:none"
+            super(null);
+        }
+
+        @Override
+        public double modify(double value, int tier, CalculationContext context) {
+            return value; // No modifica el valor del cristal
+        }
     }
 }

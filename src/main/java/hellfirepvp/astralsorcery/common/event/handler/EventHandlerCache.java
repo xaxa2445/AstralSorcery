@@ -118,7 +118,7 @@ public class EventHandlerCache {
             PlayerProgress progress = ResearchHelper.getProgress(player, LogicalSide.SERVER);
             if (GeneralConfig.CONFIG.giveJournalOnJoin.get() && !progress.didReceiveTome()) {
                 // addItemStackToInventory -> getInventory().add()
-                if (player.getInventory().add(new ItemStack(ItemsAS.TOME))) {
+                if (player.getInventory().add(new ItemStack(ItemsAS.TOME.get()))) {
                     ResearchManager.setTomeReceived(player);
                 }
             }

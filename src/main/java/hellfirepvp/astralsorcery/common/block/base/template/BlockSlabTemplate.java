@@ -13,6 +13,7 @@ import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 import javax.annotation.Nullable;
+import java.util.function.Supplier;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -23,10 +24,10 @@ import javax.annotation.Nullable;
  */
 public class BlockSlabTemplate extends SlabBlock implements CustomItemBlock {
 
-    private final BlockState baseState;
+    private final Supplier<BlockState> baseStateSupplier;
 
-    public BlockSlabTemplate(BlockState baseState, Properties properties) {
+    public BlockSlabTemplate(Supplier<BlockState> baseStateSupplier, Properties properties) {
         super(properties);
-        this.baseState = baseState;
+        this.baseStateSupplier = baseStateSupplier;
     }
 }

@@ -37,26 +37,16 @@ public class RegistryContainerTypes {
 
     private RegistryContainerTypes() {}
 
-    public static void init() {
-        TOME = register("tome", new ContainerTomeProvider.Factory());
-        OBSERVATORY = register("observatory", new ContainerObservatoryProvider.Factory());
-
-        ALTAR_DISCOVERY = register("altar_discovery", new ContainerAltarDiscoveryProvider.Factory());
-        ALTAR_ATTUNEMENT = register("altar_attunement", new ContainerAltarAttunementProvider.Factory());
-        ALTAR_CONSTELLATION = register("altar_constellation", new ContainerAltarConstellationProvider.Factory());
-        ALTAR_RADIANCE = register("altar_radiance", new ContainerAltarRadianceProvider.Factory());
-    }
-
     @OnlyIn(Dist.CLIENT)
     public static void initClient() {
-        MenuScreens.register(TOME, ScreenContainerTome::new);
-        MenuScreens.<ContainerObservatory, ScreenObservatory>register(OBSERVATORY, (menu, inv, title) ->
+        MenuScreens.register(TOME(), ScreenContainerTome::new);
+        MenuScreens.<ContainerObservatory, ScreenObservatory>register(OBSERVATORY(), (menu, inv, title) ->
                 new ScreenObservatory(menu, inv, (Component) title)
         );
-        MenuScreens.register(ALTAR_DISCOVERY, ScreenContainerAltarDiscovery::new);
-        MenuScreens.register(ALTAR_ATTUNEMENT, ScreenContainerAltarAttunement::new);
-        MenuScreens.register(ALTAR_CONSTELLATION, ScreenContainerAltarConstellation::new);
-        MenuScreens.register(ALTAR_RADIANCE, ScreenContainerAltarRadiance::new);
+        MenuScreens.register(ALTAR_DISCOVERY(), ScreenContainerAltarDiscovery::new);
+        MenuScreens.register(ALTAR_ATTUNEMENT(), ScreenContainerAltarAttunement::new);
+        MenuScreens.register(ALTAR_CONSTELLATION(), ScreenContainerAltarConstellation::new);
+        MenuScreens.register(ALTAR_RADIANCE(), ScreenContainerAltarRadiance::new);
     }
 
     private static <C extends AbstractContainerMenu> MenuType<C> register(String name, IContainerFactory<C> factory) {
@@ -64,11 +54,12 @@ public class RegistryContainerTypes {
     }
 
     private static <C extends AbstractContainerMenu> MenuType<C> register(ResourceLocation name, IContainerFactory<C> factory) {
-        MenuType<C> type = new MenuType<>(factory, FeatureFlags.DEFAULT_FLAGS);
-
-        AstralSorcery.getProxy().getRegistryPrimer()
-                .register(MenuType.class, type, name);
-
-        return type;
+        // 1. Registramos en Forge.
+        // Forge creará el MenuType y le asignará el nombre internamente.
+        var registryObject = hellfirepvp.astralsorcery.common.lib.ContainerTypesAS.CONTAINERS.register(
+                name.getPath(),
+                () -> new MenuType<>(factory, FeatureFlags.DEFAULT_FLAGS)
+        );
+        return (MenuType<C>) registryObject.get();
     }
 }

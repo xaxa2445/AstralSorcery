@@ -17,6 +17,7 @@ import hellfirepvp.astralsorcery.common.lib.RegistriesAS;
 import hellfirepvp.astralsorcery.common.perk.PerkConverter;
 import hellfirepvp.astralsorcery.common.perk.ProgressGatedPerk;
 import hellfirepvp.astralsorcery.common.perk.source.AttributeConverterProvider;
+import hellfirepvp.astralsorcery.common.registry.RegistryPerkConverters;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.util.GsonHelper; // Reemplaza a JSONUtils
@@ -77,11 +78,17 @@ public class AttributeConverterPerk extends ProgressGatedPerk implements Attribu
             for (int i = 0; i < array.size(); i++) {
                 JsonObject serializedConverter = GsonHelper.convertToJsonObject(array.get(i), "converters[" + i + "]");
                 String key = GsonHelper.getAsString(serializedConverter, "name");
+                ResourceLocation converterLoc = new ResourceLocation(key);
 
-                // Obtención del convertidor desde el registro personalizado de Astral Sorcery
-                PerkConverter converter = RegistriesAS.REGISTRY_PERK_ATTRIBUTE_CONVERTERS.getValue(new ResourceLocation(key));
+                // Reemplazamos la búsqueda directa por un filtrado seguro en las entradas del DeferredRegister
+                PerkConverter converter = RegistryPerkConverters.REGISTER.getEntries().stream()
+                        .filter(ro -> ro.getId().equals(converterLoc))
+                        .map(net.minecraftforge.registries.RegistryObject::get)
+                        .findFirst()
+                        .orElse(null);
+
                 if (converter == null) {
-                    throw new JsonParseException("Unknown converter: " + key);
+                    throw new com.google.gson.JsonParseException("Unknown converter: " + key);
                 }
 
                 if (serializedConverter.has("radius")) {

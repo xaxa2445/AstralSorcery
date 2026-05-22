@@ -12,6 +12,7 @@ import hellfirepvp.astralsorcery.common.block.marble.BlockMarblePillar;
 import hellfirepvp.astralsorcery.common.lib.BlocksAS;
 import hellfirepvp.astralsorcery.common.lib.StructureTypesAS;
 import hellfirepvp.astralsorcery.common.registry.RegistryFluids;
+import hellfirepvp.astralsorcery.common.registry.RegistryStructureTypes;
 import hellfirepvp.astralsorcery.common.tile.TileCollectorCrystal;
 import hellfirepvp.observerlib.api.block.MatchableState;
 import hellfirepvp.observerlib.api.block.SimpleMatchableBlock;
@@ -34,7 +35,7 @@ public class PatternEnhancedCollectorCrystal extends PatternBlockArray {
     private boolean initialized = false; // Control de ingeniería para carga única
 
     public PatternEnhancedCollectorCrystal() {
-        super(StructureTypesAS.PTYPE_ENHANCED_COLLECTOR_CRYSTAL.getRegistryName());
+        super(RegistryStructureTypes.PTYPE_ENHANCED_COLLECTOR_CRYSTAL.get().getRegistryName());
 
     }
 
@@ -43,7 +44,7 @@ public class PatternEnhancedCollectorCrystal extends PatternBlockArray {
     public Map<BlockPos, MatchableState> getContents() {
         if (!initialized) {
             // Verificamos que los bloques de Astral ya existan en Forge
-            if (BlocksAS.MARBLE_CHISELED != null && BlocksAS.FLUID_LIQUID_STARLIGHT != null) {
+            if (BlocksAS.MARBLE_CHISELED.isPresent() && RegistryFluids.LIQUID_STARLIGHT_BLOCK.isPresent()) {
                 makeStructure();
                 initialized = true;
             }
@@ -53,14 +54,14 @@ public class PatternEnhancedCollectorCrystal extends PatternBlockArray {
 
     private void makeStructure() {
 
-        if (BlocksAS.MARBLE_CHISELED == null || BlocksAS.FLUID_LIQUID_STARLIGHT == null) {
+        if (!BlocksAS.MARBLE_CHISELED.isPresent() || !RegistryFluids.LIQUID_STARLIGHT_BLOCK.isPresent()) {
             return;
         }
 
-        BlockState chiseled = BlocksAS.MARBLE_CHISELED.defaultBlockState();
-        BlockState raw = BlocksAS.MARBLE_RAW.defaultBlockState();
-        BlockState runed = BlocksAS.MARBLE_RUNED.defaultBlockState();
-        BlockState engraved = BlocksAS.MARBLE_ENGRAVED.defaultBlockState();
+        BlockState chiseled = BlocksAS.MARBLE_CHISELED.get().defaultBlockState();
+        BlockState raw = BlocksAS.MARBLE_RAW.get().defaultBlockState();
+        BlockState runed = BlocksAS.MARBLE_RUNED.get().defaultBlockState();
+        BlockState engraved = BlocksAS.MARBLE_ENGRAVED.get().defaultBlockState();
 
         addBlockCube(raw, -1, -5, -1, 1, -5, 1);
         for (int xx = -1; xx <= 1; xx++) {
@@ -74,7 +75,7 @@ public class PatternEnhancedCollectorCrystal extends PatternBlockArray {
             addBlock(RegistryFluids.LIQUID_STARLIGHT_BLOCK.get().defaultBlockState(), offset.getX(), offset.getY(), offset.getZ());
         }
 
-        addBlock(BlocksAS.CELESTIAL_COLLECTOR_CRYSTAL.defaultBlockState(), 0, 0, 0);
+        addBlock(BlocksAS.CELESTIAL_COLLECTOR_CRYSTAL.get().defaultBlockState(), 0, 0, 0);
 
         addBlock(chiseled, 0, -2, 0);
         addBlock(getPillarState(BlockMarblePillar.PillarType.MIDDLE), 0, -3, 0);
@@ -104,11 +105,11 @@ public class PatternEnhancedCollectorCrystal extends PatternBlockArray {
     }
 
     private MatchableState getPillarState(BlockMarblePillar.PillarType type) {
-        return new SimpleMatchableBlock(BlocksAS.MARBLE_PILLAR) {
+        return new SimpleMatchableBlock(BlocksAS.MARBLE_PILLAR.get()) {
             @Nonnull
             @Override
             public BlockState getDescriptiveState(long tick) {
-                return BlocksAS.MARBLE_PILLAR.defaultBlockState().setValue(BlockMarblePillar.PILLAR_TYPE, type);
+                return BlocksAS.MARBLE_PILLAR.get().defaultBlockState().setValue(BlockMarblePillar.PILLAR_TYPE, type);
             }
         };
     }

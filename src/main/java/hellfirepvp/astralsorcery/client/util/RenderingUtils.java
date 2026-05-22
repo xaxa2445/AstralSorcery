@@ -90,7 +90,6 @@ import hellfirepvp.astralsorcery.common.util.reflection.ReflectionHelper;
 import javax.annotation.Nullable;
 import java.awt.*;
 import java.util.List;
-import java.util.Random;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
@@ -103,7 +102,7 @@ import java.util.function.Function;
  */
 public class RenderingUtils {
 
-    private static final Random rand = new Random();
+    private static final RandomSource rand = RandomSource.create();
     private static BlockAndTintGetter plainRenderWorld = null;
 
     public static long getPositionSeed(BlockPos pos) {

@@ -40,7 +40,8 @@ public abstract class AltarRecipeEffect {
     private final ResourceLocation id;
 
     protected AltarRecipeEffect(ResourceLocation id) {
-        this.id = id;
+        // --- PROTECCIÓN PARA EL CONSTRUCTOR ---
+        this.id = id != null ? id : hellfirepvp.astralsorcery.AstralSorcery.key("none");
     }
 
     public ResourceLocation getId() {
@@ -134,5 +135,23 @@ public abstract class AltarRecipeEffect {
     @Override
     public int hashCode() {
         return Objects.hash(id);
+    }
+
+    public static final class Empty extends AltarRecipeEffect {
+        public Empty() {
+            super(null);
+        }
+
+        @Override
+        @OnlyIn(Dist.CLIENT)
+        public void onTick(TileAltar altar, ActiveSimpleAltarRecipe.CraftingState state) {}
+
+        @Override
+        @OnlyIn(Dist.CLIENT)
+        public void onTESR(TileAltar altar, ActiveSimpleAltarRecipe.CraftingState state, PoseStack renderStack, MultiBufferSource buffer, float pTicks, int combinedLight) {}
+
+        @Override
+        @OnlyIn(Dist.CLIENT)
+        public void onCraftingFinish(TileAltar altar, boolean isChaining) {}
     }
 }

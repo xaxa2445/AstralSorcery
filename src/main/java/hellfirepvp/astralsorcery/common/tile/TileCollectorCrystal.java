@@ -23,6 +23,7 @@ import hellfirepvp.astralsorcery.common.crystal.CrystalAttributeTile;
 import hellfirepvp.astralsorcery.common.crystal.CrystalAttributes;
 import hellfirepvp.astralsorcery.common.lib.StructureTypesAS;
 import hellfirepvp.astralsorcery.common.lib.TileEntityTypesAS;
+import hellfirepvp.astralsorcery.common.registry.RegistryStructureTypes;
 import hellfirepvp.astralsorcery.common.starlight.IIndependentStarlightSource;
 import hellfirepvp.astralsorcery.common.starlight.transmission.base.SimpleTransmissionSourceNode;
 import hellfirepvp.astralsorcery.common.starlight.transmission.base.crystal.IndependentCrystalSource;
@@ -128,7 +129,7 @@ public class TileCollectorCrystal extends TileSourceBase<SimpleTransmissionSourc
 
             Vector3 from = new Vector3(starlightSource).add(rand.nextFloat(), 0.85F, rand.nextFloat());
             Vector3 motion = thisPos.clone().subtract(from).normalize().multiply(0.08F);
-            Color particleColor = MiscUtils.eitherOf((RandomSource) rand, Color.WHITE, c, c.brighter());
+            Color particleColor = MiscUtils.eitherOf(rand, Color.WHITE, c, c.brighter());
 
             EffectHelper.of(EffectTemplatesAS.GENERIC_PARTICLE)
                     .spawn(from)
@@ -236,7 +237,7 @@ public class TileCollectorCrystal extends TileSourceBase<SimpleTransmissionSourc
     @Override
     public StructureType getRequiredStructureType() {
         if (this.collectorType == CollectorCrystalType.CELESTIAL_CRYSTAL) {
-            return StructureTypesAS.PTYPE_ENHANCED_COLLECTOR_CRYSTAL;
+            return RegistryStructureTypes.PTYPE_ENHANCED_COLLECTOR_CRYSTAL.get();
         }
         return null;
     }

@@ -18,6 +18,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -38,6 +39,10 @@ import java.util.Map;
  * Date: 17.08.2019 / 18:26
  */
 public class ItemCrystalShovel extends ItemCrystalTierItem implements TypeEnchantableItem {
+
+    public ItemCrystalShovel(Item.Properties properties) {
+        super(properties);
+    }
 
     private static final Map<Block, BlockState> BLOCK_PAVE_MAP =
             ImmutableMap.<Block, BlockState>builder()

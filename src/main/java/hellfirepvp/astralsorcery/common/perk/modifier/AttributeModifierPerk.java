@@ -16,6 +16,8 @@ import hellfirepvp.astralsorcery.common.lib.RegistriesAS;
 import hellfirepvp.astralsorcery.common.perk.source.AttributeModifierProvider;
 import hellfirepvp.astralsorcery.common.perk.type.ModifierType;
 import hellfirepvp.astralsorcery.common.perk.type.PerkAttributeType;
+import hellfirepvp.astralsorcery.common.registry.RegistryPerkAttributeTypes;
+import hellfirepvp.astralsorcery.common.registry.RegistryPerkCustomModifiers;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -103,14 +105,30 @@ public class AttributeModifierPerk extends AttributeConverterPerk implements Att
 
                 if (serializedModifier.has("custom")) {
                     String customKey = GsonHelper.getAsString(serializedModifier, "custom");
-                    PerkAttributeModifier customModifier = RegistriesAS.REGISTRY_PERK_CUSTOM_MODIFIERS.getValue(new ResourceLocation(customKey));
+                    ResourceLocation customLoc = new ResourceLocation(customKey);
+
+                    // 1. Buscamos el modificador personalizado en su DeferredRegister correspondiente
+                    PerkAttributeModifier customModifier = RegistryPerkCustomModifiers.REGISTER.getEntries().stream()
+                            .filter(ro -> ro.getId().equals(customLoc))
+                            .map(net.minecraftforge.registries.RegistryObject::get)
+                            .findFirst()
+                            .orElse(null);
+
                     if (customModifier == null) {
                         throw new IllegalArgumentException("Unknown specified modifier: " + customKey);
                     }
                     this.addModifier(customModifier);
                 } else {
                     String typeKey = GsonHelper.getAsString(serializedModifier, "type");
-                    PerkAttributeType type = RegistriesAS.REGISTRY_PERK_ATTRIBUTE_TYPES.getValue(new ResourceLocation(typeKey));
+                    ResourceLocation typeLoc = new ResourceLocation(typeKey);
+
+                    // 2. Buscamos el tipo de atributo usando el DeferredRegister que ya estructuramos
+                    PerkAttributeType type = RegistryPerkAttributeTypes.REGISTER.getEntries().stream()
+                            .filter(ro -> ro.getId().equals(typeLoc))
+                            .map(net.minecraftforge.registries.RegistryObject::get)
+                            .findFirst()
+                            .orElse(null);
+
                     if (type == null) {
                         throw new IllegalArgumentException("Unknown modifier type: " + typeKey);
                     }

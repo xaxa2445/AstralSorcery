@@ -11,6 +11,7 @@ package hellfirepvp.astralsorcery.common.item.crystal;
 import hellfirepvp.astralsorcery.common.CommonProxy;
 import hellfirepvp.astralsorcery.common.lib.ColorsAS;
 import hellfirepvp.astralsorcery.common.lib.ItemsAS;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 import java.awt.*;
@@ -24,11 +25,8 @@ import java.awt.*;
  */
 public class ItemCelestialCrystal extends ItemCrystalBase {
 
-    public ItemCelestialCrystal() {
-        super(new Properties()
-                // En 1.20.1 esto normalmente se maneja en el registro
-                // .tab(CommonProxy.ITEM_GROUP_AS)
-                .rarity(CommonProxy.RARITY_CELESTIAL));
+    public ItemCelestialCrystal(Item.Properties properties) {
+        super(properties);
     }
 
     protected Color getItemEntityColor(ItemStack stack) {
@@ -47,11 +45,11 @@ public class ItemCelestialCrystal extends ItemCrystalBase {
 
     @Override
     public ItemAttunedCrystalBase getTunedItemVariant() {
-        return ItemsAS.ATTUNED_CELESTIAL_CRYSTAL;
+        return ItemsAS.ATTUNED_CELESTIAL_CRYSTAL.get();
     }
 
     @Override
     public ItemCrystalBase getInertDuplicateItem() {
-        return ItemsAS.CELESTIAL_CRYSTAL;
+        return ItemsAS.CELESTIAL_CRYSTAL.get();
     }
 }

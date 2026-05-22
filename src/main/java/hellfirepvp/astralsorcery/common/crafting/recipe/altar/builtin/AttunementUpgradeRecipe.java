@@ -15,6 +15,7 @@ import hellfirepvp.astralsorcery.common.crafting.recipe.altar.AltarRecipeGrid;
 import hellfirepvp.astralsorcery.common.data.research.ResearchManager;
 import hellfirepvp.astralsorcery.common.lib.AltarRecipeEffectsAS;
 import hellfirepvp.astralsorcery.common.lib.BlocksAS;
+import hellfirepvp.astralsorcery.common.registry.RegistryRecipeTypes;
 import hellfirepvp.astralsorcery.common.tile.altar.TileAltar;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
@@ -38,7 +39,7 @@ public class AttunementUpgradeRecipe extends SimpleAltarRecipe {
     public AttunementUpgradeRecipe(ResourceLocation recipeId, AltarType altarType, int duration, int starlightRequirement, AltarRecipeGrid recipeGrid) {
         super(recipeId, altarType, duration, starlightRequirement, recipeGrid);
 
-        this.addAltarEffect(AltarRecipeEffectsAS.UPGRADE_ALTAR);
+        this.addAltarEffect(RegistryRecipeTypes.UPGRADE_ALTAR.get());
     }
 
     public static AttunementUpgradeRecipe convertToThis(SimpleAltarRecipe other) {
@@ -60,7 +61,7 @@ public class AttunementUpgradeRecipe extends SimpleAltarRecipe {
     public void onRecipeCompletion(TileAltar altar, ActiveSimpleAltarRecipe activeRecipe) {
         super.onRecipeCompletion(altar, activeRecipe);
 
-        ResearchManager.informCraftedAltar(altar, activeRecipe, new ItemStack(BlocksAS.ALTAR_ATTUNEMENT));
-        altar.getLevel().setBlock(altar.getBlockPos(), BlocksAS.ALTAR_ATTUNEMENT.defaultBlockState(), Block.UPDATE_ALL);
+        ResearchManager.informCraftedAltar(altar, activeRecipe, new ItemStack(BlocksAS.ALTAR_ATTUNEMENT.get()));
+        altar.getLevel().setBlock(altar.getBlockPos(), BlocksAS.ALTAR_ATTUNEMENT.get().defaultBlockState(), Block.UPDATE_ALL);
     }
 }

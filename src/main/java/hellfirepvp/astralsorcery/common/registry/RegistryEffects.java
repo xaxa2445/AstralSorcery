@@ -42,5 +42,8 @@ public class RegistryEffects {
     public static final RegistryObject<MobEffect> EFFECT_DROP_MODIFIER =
             EFFECTS.register("drop_modifier", EffectDropModifier::new);
 
+    public static void register(net.minecraftforge.eventbus.api.IEventBus modEventBus) {
+        EFFECTS.register(modEventBus);
+    }
 
 }

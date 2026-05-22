@@ -15,6 +15,7 @@ import hellfirepvp.astralsorcery.client.effect.vfx.FXFacingParticle;
 import hellfirepvp.astralsorcery.client.lib.EffectTemplatesAS;
 import hellfirepvp.astralsorcery.common.lib.ColorsAS;
 import hellfirepvp.astralsorcery.common.lib.EntityTypesAS;
+import hellfirepvp.astralsorcery.common.registry.RegistryEntities;
 import hellfirepvp.astralsorcery.common.util.MiscUtils;
 import hellfirepvp.astralsorcery.common.util.block.BlockDiscoverer;
 import hellfirepvp.astralsorcery.common.util.block.BlockUtils;
@@ -70,16 +71,16 @@ public class EntityNocturnalSpark extends ThrowableItemProjectile {
     }
 
     public EntityNocturnalSpark(Level level) {
-        this(EntityTypesAS.NOCTURNAL_SPARK.get(), level);
+        this(RegistryEntities.NOCTURNAL_SPARK.get(), level);
     }
 
     public EntityNocturnalSpark(double x, double y, double z, Level level) {
-        this(EntityTypesAS.NOCTURNAL_SPARK.get(), level);
+        this(RegistryEntities.NOCTURNAL_SPARK.get(), level);
         this.setPos(x, y, z);
     }
 
     public EntityNocturnalSpark(LivingEntity thrower, Level level) {
-        this(EntityTypesAS.NOCTURNAL_SPARK.get(), level);
+        this(RegistryEntities.NOCTURNAL_SPARK.get(), level);
         this.setOwner(thrower);
         this.shootFromRotation(thrower, thrower.getXRot(), thrower.getYRot(), 0F, 0.7F, 0.9F);
     }

@@ -18,6 +18,7 @@ import hellfirepvp.astralsorcery.common.perk.modifier.DynamicAttributeModifier;
 import hellfirepvp.astralsorcery.common.perk.modifier.PerkAttributeModifier;
 import hellfirepvp.astralsorcery.common.perk.source.provider.equipment.EquipmentAttributeModifierProvider;
 import hellfirepvp.astralsorcery.common.perk.type.ModifierType;
+import hellfirepvp.astralsorcery.common.registry.RegistryPerkAttributeTypes;
 import hellfirepvp.astralsorcery.common.util.block.TreeDiscoverer;
 import hellfirepvp.astralsorcery.common.util.data.ByteBufUtils;
 import hellfirepvp.astralsorcery.common.util.object.CacheReference;
@@ -47,7 +48,12 @@ public class ItemInfusedCrystalAxe extends ItemCrystalAxe implements EquipmentAt
 
     private static final UUID MODIFIER_ID = UUID.fromString("85c65b91-f44c-4aba-841d-7785eae32831");
     private static final CacheReference<DynamicAttributeModifier> MINING_SPEED_MODIFIER =
-            new CacheReference<>(() -> new DynamicAttributeModifier(MODIFIER_ID, PerkAttributeTypesAS.ATTR_TYPE_INC_HARVEST_SPEED, ModifierType.ADDED_MULTIPLY, 0.1F));
+            new CacheReference<>(() -> new DynamicAttributeModifier(MODIFIER_ID, () -> RegistryPerkAttributeTypes.ATTR_TYPE_INC_HARVEST_SPEED.get(), ModifierType.ADDED_MULTIPLY, 0.1F));
+
+    public ItemInfusedCrystalAxe(Properties properties) {
+        super(properties);
+    }
+
 
     @Override
     public boolean onBlockStartBreak(ItemStack itemstack, BlockPos pos, Player player) {

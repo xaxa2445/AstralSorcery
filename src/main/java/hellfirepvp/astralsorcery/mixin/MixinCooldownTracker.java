@@ -8,8 +8,8 @@
 
 package hellfirepvp.astralsorcery.mixin;
 
+import hellfirepvp.astralsorcery.common.accessors.ServerItemCooldownsAccessor;
 import hellfirepvp.astralsorcery.common.event.CooldownSetEvent;
-import hellfirepvp.astralsorcery.mixin.ServerItemCooldownsAccessor;
 import net.minecraft.world.item.ItemCooldowns;
 import net.minecraftforge.common.MinecraftForge;
 import org.spongepowered.asm.mixin.Mixin;

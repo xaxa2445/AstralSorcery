@@ -13,7 +13,7 @@ import hellfirepvp.astralsorcery.common.crystal.CrystalProperty;
 import hellfirepvp.astralsorcery.common.data.research.ResearchProgression;
 import net.minecraft.resources.ResourceLocation;
 
-import static hellfirepvp.astralsorcery.common.lib.CrystalPropertiesAS.Usages.USE_RITUAL_RANGE;
+import static hellfirepvp.astralsorcery.common.registry.RegistryCrystalPropertyUsages.*;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -30,9 +30,9 @@ public class PropertyRitualRange extends CrystalProperty {
         super(AstralSorcery.key("ritual.range"));
         this.setRequiredResearch(ResearchProgression.ATTUNEMENT);
 
-        this.addUsage(ctx -> ctx.uses(USE_RITUAL_RANGE));
+        this.addUsage(ctx -> ctx.uses(USE_RITUAL_RANGE.get()));
         this.addModifier((value, originalValue, propertyLevel, context) -> {
-            if (context.uses(USE_RITUAL_RANGE)) {
+            if (context.uses(USE_RITUAL_RANGE.get())) {
                 return value * (1.0 + (0.1 * propertyLevel));
             }
             return value;

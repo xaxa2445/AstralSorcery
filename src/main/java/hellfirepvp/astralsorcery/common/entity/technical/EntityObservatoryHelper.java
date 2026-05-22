@@ -12,6 +12,7 @@ import com.google.common.collect.Iterables;
 import hellfirepvp.astralsorcery.common.container.ContainerObservatory;
 import hellfirepvp.astralsorcery.common.lib.BlocksAS;
 import hellfirepvp.astralsorcery.common.lib.EntityTypesAS;
+import hellfirepvp.astralsorcery.common.registry.RegistryEntities;
 import hellfirepvp.astralsorcery.common.tile.TileObservatory;
 import hellfirepvp.astralsorcery.common.util.MiscUtils;
 import hellfirepvp.astralsorcery.common.util.data.Vector3;
@@ -49,7 +50,7 @@ public class EntityObservatoryHelper extends Entity {
     }
 
     public EntityObservatoryHelper(Level world) {
-        super(EntityTypesAS.OBSERVATORY_HELPER.get(), world);
+        super(RegistryEntities.OBSERVATORY_HELPER.get(), world);
     }
 
     @Override

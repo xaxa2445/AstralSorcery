@@ -43,7 +43,6 @@ import net.minecraftforge.eventbus.api.IEventBus;
 import java.awt.*;
 import java.util.Collections;
 import java.util.List;
-import java.util.Random;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -54,7 +53,7 @@ import java.util.Random;
  */
 public class GatewayInteractionHandler {
 
-    private static final Random rand = new Random();
+    private static final RandomSource rand = RandomSource.create();
 
     public static GatewayUI.GatewayEntry focusingEntry = null;
     public static int focusTicks = 0;

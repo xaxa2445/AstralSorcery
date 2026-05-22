@@ -16,6 +16,7 @@ import hellfirepvp.astralsorcery.common.constellation.IConstellation;
 import hellfirepvp.astralsorcery.common.crafting.recipe.SimpleAltarRecipe;
 import hellfirepvp.astralsorcery.common.crafting.recipe.altar.AltarRecipeGrid;
 import hellfirepvp.astralsorcery.common.lib.RegistriesAS;
+import hellfirepvp.astralsorcery.common.registry.RegistryConstellations;
 import hellfirepvp.astralsorcery.common.tile.altar.TileAltar;
 import hellfirepvp.astralsorcery.common.util.data.ByteBufUtils;
 import net.minecraft.network.FriendlyByteBuf;
@@ -24,6 +25,7 @@ import net.minecraft.util.GsonHelper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+import net.minecraftforge.registries.RegistryManager;
 
 import javax.annotation.Nonnull;
 import java.util.List;
@@ -55,7 +57,9 @@ public class ConstellationBaseItemRecipe extends SimpleAltarRecipe {
 
         if (GsonHelper.isValidNode(recipeObject, KEY_CONSTELLATION)) {
             ResourceLocation cstName = new ResourceLocation(GsonHelper.getAsString(recipeObject, KEY_CONSTELLATION));
-            IConstellation cst = RegistriesAS.REGISTRY_CONSTELLATIONS.getValue(cstName);
+            IConstellation cst = RegistryManager.ACTIVE
+                    .getRegistry(RegistryConstellations.KEY_CONSTELLATIONS)
+                    .getValue(cstName);
             if (cst != null) {
                 this.setConstellation(cst);
             }

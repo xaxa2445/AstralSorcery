@@ -33,7 +33,7 @@ public class ContainerAltarRadianceProvider extends CustomContainerProvider<Cont
     private final TileAltar ta;
 
     public ContainerAltarRadianceProvider(TileAltar ta) {
-        super(ContainerTypesAS.ALTAR_RADIANCE);
+        super(ContainerTypesAS.ALTAR_RADIANCE());
         this.ta = ta;
     }
 

@@ -21,10 +21,12 @@ import hellfirepvp.astralsorcery.common.constellation.world.DayTimeHelper;
 import hellfirepvp.astralsorcery.common.data.config.entry.EntityConfig;
 import hellfirepvp.astralsorcery.common.item.armor.ItemMantle;
 import hellfirepvp.astralsorcery.common.lib.ColorsAS;
-import hellfirepvp.astralsorcery.common.lib.ConstellationsAS;
+
 import hellfirepvp.astralsorcery.common.lib.EntityTypesAS;
 import hellfirepvp.astralsorcery.common.network.PacketChannel;
 import hellfirepvp.astralsorcery.common.network.play.server.PktPlayEffect;
+import hellfirepvp.astralsorcery.common.registry.RegistryConstellations;
+import hellfirepvp.astralsorcery.common.registry.RegistryEntities;
 import hellfirepvp.astralsorcery.common.util.ASDamageTypes;
 import hellfirepvp.astralsorcery.common.util.DamageHelper;
 import hellfirepvp.astralsorcery.common.util.DamageUtil;
@@ -87,7 +89,7 @@ public class EntityFlare extends FlyingMob {
         if (world.random.nextInt(EntityConfig.CONFIG.flareAmbientSpawnChance.get()) == 0 && world.random.nextFloat() < nightPercent) {
             MiscUtils.executeWithChunk(world, at, () -> {
                 if (world.isEmptyBlock(at)) {
-                    EntityFlare flare = EntityTypesAS.FLARE.get().create(world);
+                    EntityFlare flare = RegistryEntities.FLARE.get().create(world);
                     flare.setPos(at.getX() + 0.5, at.getY() + 0.5, at.getZ() + 0.5);
                     flare.setAmbient(true);
                     world.addFreshEntity(flare);
@@ -183,7 +185,7 @@ public class EntityFlare extends FlyingMob {
                     if (following == null) {
                         DamageUtil.attackEntityFrom(this, DamageHelper.stellar(this.level()), 1F);
                     } else {
-                        MantleEffectBootes effect = ItemMantle.getEffect(following, ConstellationsAS.bootes);
+                        MantleEffectBootes effect = ItemMantle.getEffect(following, RegistryConstellations.BOOTES.get());
                         if (effect == null) {
                             DamageUtil.attackEntityFrom(this, DamageHelper.stellar(this.level()), 1F);
                             return;

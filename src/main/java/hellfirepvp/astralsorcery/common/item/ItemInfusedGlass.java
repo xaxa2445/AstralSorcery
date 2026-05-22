@@ -39,10 +39,8 @@ import java.util.List;
  */
 public class ItemInfusedGlass extends Item {
 
-    public ItemInfusedGlass() {
-        super(new Properties()
-                .stacksTo(1) // maxStackSize -> stacksTo
-                .durability(5)); // maxDamage -> durability
+    public ItemInfusedGlass(Item.Properties properties) {
+        super(properties);
     }
 
     @Override

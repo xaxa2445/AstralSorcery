@@ -10,6 +10,7 @@ package hellfirepvp.astralsorcery.common.structure;
 
 import hellfirepvp.astralsorcery.common.lib.BlocksAS;
 import hellfirepvp.astralsorcery.common.lib.StructureTypesAS;
+import hellfirepvp.astralsorcery.common.registry.RegistryStructureTypes;
 import hellfirepvp.observerlib.api.block.MatchableState;
 import hellfirepvp.observerlib.api.util.PatternBlockArray;
 import net.minecraft.world.level.block.Blocks;
@@ -25,7 +26,7 @@ import net.minecraft.world.level.block.state.BlockState;
 public class PatternRitualPedestal extends PatternBlockArray {
 
     public PatternRitualPedestal() {
-        super(StructureTypesAS.PTYPE_RITUAL_PEDESTAL.getRegistryName());
+        super(RegistryStructureTypes.PTYPE_RITUAL_PEDESTAL.get().getRegistryName());
 
         makeStructure();
     }
@@ -37,12 +38,12 @@ public class PatternRitualPedestal extends PatternBlockArray {
         addBlockCube(MatchableState.REQUIRES_AIR, -3, 0, -1, 3, 2, 1);
         addBlockCube(MatchableState.REQUIRES_AIR, -1, 0, -3, 1, 2, 3);
 
-        addBlock(BlocksAS.RITUAL_PEDESTAL.defaultBlockState(), 0, 0, 0);
+        addBlock(BlocksAS.RITUAL_PEDESTAL.get().defaultBlockState(), 0, 0, 0);
 
-        BlockState chiseled = BlocksAS.MARBLE_CHISELED.defaultBlockState();
-        BlockState bricks = BlocksAS.MARBLE_BRICKS.defaultBlockState();
-        BlockState raw = BlocksAS.MARBLE_RAW.defaultBlockState();
-        BlockState arch = BlocksAS.MARBLE_ARCH.defaultBlockState();
+        BlockState chiseled = BlocksAS.MARBLE_CHISELED.get().defaultBlockState();
+        BlockState bricks = BlocksAS.MARBLE_BRICKS.get().defaultBlockState();
+        BlockState raw = BlocksAS.MARBLE_RAW.get().defaultBlockState();
+        BlockState arch = BlocksAS.MARBLE_ARCH.get().defaultBlockState();
 
         addBlock(chiseled, 0, -1, 0);
 

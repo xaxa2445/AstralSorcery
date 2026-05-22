@@ -28,7 +28,6 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.fluids.FluidStack;
 
 import java.awt.*;
-import java.util.Random;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -39,7 +38,7 @@ import java.util.Random;
  */
 public class MiscPlayEffect {
 
-    private static final Random rand = new Random();
+    private static final RandomSource rand = RandomSource.create();
 
     @OnlyIn(Dist.CLIENT)
     public static void fireLightning(PktPlayEffect effect) {

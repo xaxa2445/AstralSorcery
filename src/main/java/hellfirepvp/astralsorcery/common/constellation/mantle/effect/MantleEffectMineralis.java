@@ -12,7 +12,8 @@ import hellfirepvp.astralsorcery.client.util.MiscPlayEffect;
 import hellfirepvp.astralsorcery.common.auxiliary.charge.AlignmentChargeHandler;
 import hellfirepvp.astralsorcery.common.constellation.mantle.MantleEffect;
 import hellfirepvp.astralsorcery.common.item.armor.ItemMantle;
-import hellfirepvp.astralsorcery.common.lib.ConstellationsAS;
+
+import hellfirepvp.astralsorcery.common.registry.RegistryConstellations;
 import hellfirepvp.astralsorcery.common.util.block.BlockDiscoverer;
 import hellfirepvp.astralsorcery.common.util.block.BlockPredicate;
 import hellfirepvp.astralsorcery.common.util.data.Vector3;
@@ -44,7 +45,7 @@ public class MantleEffectMineralis extends MantleEffect {
     public static MineralisConfig CONFIG = new MineralisConfig();
 
     public MantleEffectMineralis() {
-        super(ConstellationsAS.mineralis);
+        super(RegistryConstellations.MINERALIS);
     }
 
     @Override
@@ -55,7 +56,7 @@ public class MantleEffectMineralis extends MantleEffect {
 
     private void onBreak(BlockEvent.BreakEvent event) {
         Player player = event.getPlayer();
-        if (ItemMantle.getEffect(player, ConstellationsAS.mineralis) != null) {
+        if (ItemMantle.getEffect(player, RegistryConstellations.MINERALIS.get()) != null) {
             LogicalSide side = player.level().isClientSide() ? LogicalSide.CLIENT : LogicalSide.SERVER;
             if (side.isServer()) {
                 float charge = Math.min(AlignmentChargeHandler.INSTANCE.getCurrentCharge(player, side), CONFIG.chargeCostPerBreak.get());

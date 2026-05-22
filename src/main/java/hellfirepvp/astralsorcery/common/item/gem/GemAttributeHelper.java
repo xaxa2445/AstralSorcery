@@ -22,7 +22,6 @@ import net.minecraft.util.RandomSource;
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Random;
 import java.util.UUID;
 
 /**
@@ -57,10 +56,10 @@ public class GemAttributeHelper {
     private static float lessModifierHigher = -0.08F;
 
     public static boolean rollGem(ItemStack gem) {
-        return rollGem(gem, (Random) rand);
+        return rollGem(gem,  rand);
     }
 
-    public static boolean rollGem(ItemStack gem, Random random) {
+    public static boolean rollGem(ItemStack gem, RandomSource random) {
         if (!DynamicModifierHelper.getStaticModifiers(gem).isEmpty()) {
             return false;
         }
@@ -76,7 +75,7 @@ public class GemAttributeHelper {
         for (int i = 0; i < rolls; i++) {
             PerkAttributeEntry entry = null;
             if (allowDuplicateTypes) {
-                entry = MiscUtils.getWeightedRandomEntry(configuredModifiers,(RandomSource) random, PerkAttributeEntry::getWeight);
+                entry = MiscUtils.getWeightedRandomEntry(configuredModifiers, random, PerkAttributeEntry::getWeight);
             } else {
                 List<PerkAttributeEntry> keys = new ArrayList<>(configuredModifiers);
                 while (!keys.isEmpty() && entry == null) {
@@ -133,13 +132,13 @@ public class GemAttributeHelper {
                         combinedValue = existing.getRawValue() + rValue;
                     }
                     if (combinedValue != 0F) {
-                        mods.add(new DynamicAttributeModifier(UUID.randomUUID(), type, mode, isMultiplicative ? combinedValue + 1 : combinedValue));
+                        mods.add(new DynamicAttributeModifier(UUID.randomUUID(), () -> type, mode, isMultiplicative ? combinedValue + 1 : combinedValue));
                     } //If == 0 -> don't re-add anything.
                 } else {
-                    mods.add(new DynamicAttributeModifier(UUID.randomUUID(), type, mode, rValue));
+                    mods.add(new DynamicAttributeModifier(UUID.randomUUID(), () -> type, mode, rValue));
                 }
             } else {
-                mods.add(new DynamicAttributeModifier(UUID.randomUUID(), type, mode, rValue));
+                mods.add(new DynamicAttributeModifier(UUID.randomUUID(), () -> type, mode, rValue));
             }
         }
 
@@ -148,18 +147,18 @@ public class GemAttributeHelper {
     }
 
     @Nullable
-    private static PerkAttributeEntry getWeightedResultAndRemove(List<PerkAttributeEntry> list, Random random) {
+    private static PerkAttributeEntry getWeightedResultAndRemove(List<PerkAttributeEntry> list, RandomSource random) {
         if (list.isEmpty()) {
             return null;
         }
-        PerkAttributeEntry result = MiscUtils.getWeightedRandomEntry(list, (RandomSource) random, PerkAttributeEntry::getWeight);
+        PerkAttributeEntry result = MiscUtils.getWeightedRandomEntry(list, random, PerkAttributeEntry::getWeight);
         if (result != null) {
             list.remove(result);
         }
         return result;
     }
 
-    private static int getPotentialMods(Random random, float countModifier) {
+    private static int getPotentialMods(RandomSource random, float countModifier) {
         int mods = 2;
         if (random.nextFloat() < (chance3Modifiers + countModifier)) {
             mods++;

@@ -12,6 +12,7 @@ import hellfirepvp.astralsorcery.common.block.marble.BlockMarblePillar;
 import hellfirepvp.astralsorcery.common.lib.BlocksAS;
 import hellfirepvp.astralsorcery.common.lib.StructureTypesAS;
 import hellfirepvp.astralsorcery.common.registry.RegistryFluids;
+import hellfirepvp.astralsorcery.common.registry.RegistryStructureTypes;
 import hellfirepvp.observerlib.api.block.MatchableState;
 import hellfirepvp.observerlib.api.block.SimpleMatchableBlock;
 import hellfirepvp.observerlib.api.util.PatternBlockArray;
@@ -30,16 +31,16 @@ import javax.annotation.Nonnull;
 public class PatternSingularity extends PatternBlockArray {
 
     public PatternSingularity() {
-        super(StructureTypesAS.PTYPE_SINGULARITY.getRegistryName());
+        super(RegistryStructureTypes.PTYPE_SINGULARITY.get().getRegistryName());
 
         makeStructure();
     }
 
     private void makeStructure() {
-        BlockState runed = BlocksAS.MARBLE_RUNED.defaultBlockState();
-        BlockState engraved = BlocksAS.MARBLE_ENGRAVED.defaultBlockState();
-        BlockState chiseled = BlocksAS.MARBLE_CHISELED.defaultBlockState();
-        BlockState sooty = BlocksAS.BLACK_MARBLE_RAW.defaultBlockState();
+        BlockState runed = BlocksAS.MARBLE_RUNED.get().defaultBlockState();
+        BlockState engraved = BlocksAS.MARBLE_ENGRAVED.get().defaultBlockState();
+        BlockState chiseled = BlocksAS.MARBLE_CHISELED.get().defaultBlockState();
+        BlockState sooty = BlocksAS.BLACK_MARBLE_RAW.get().defaultBlockState();
 
         addBlockCube(runed, -4, -4, -4,  4, -4,  4);
         addBlockCube(sooty, -3, -4, -3,  3, -4,  3);
@@ -100,11 +101,11 @@ public class PatternSingularity extends PatternBlockArray {
     }
 
     private MatchableState getPillarState(BlockMarblePillar.PillarType type) {
-        return new SimpleMatchableBlock(BlocksAS.MARBLE_PILLAR) {
+        return new SimpleMatchableBlock(BlocksAS.MARBLE_PILLAR.get()) {
             @Nonnull
             @Override
             public BlockState getDescriptiveState(long tick) {
-                return BlocksAS.MARBLE_PILLAR.defaultBlockState().setValue(BlockMarblePillar.PILLAR_TYPE, type);
+                return BlocksAS.MARBLE_PILLAR.get().defaultBlockState().setValue(BlockMarblePillar.PILLAR_TYPE, type);
             }
         };
     }

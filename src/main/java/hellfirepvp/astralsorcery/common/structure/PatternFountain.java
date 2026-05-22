@@ -11,6 +11,7 @@ package hellfirepvp.astralsorcery.common.structure;
 import hellfirepvp.astralsorcery.common.block.marble.BlockMarblePillar;
 import hellfirepvp.astralsorcery.common.lib.BlocksAS;
 import hellfirepvp.astralsorcery.common.lib.StructureTypesAS;
+import hellfirepvp.astralsorcery.common.registry.RegistryStructureTypes;
 import hellfirepvp.observerlib.api.block.MatchableState;
 import hellfirepvp.observerlib.api.block.SimpleMatchableBlock;
 import hellfirepvp.observerlib.api.util.PatternBlockArray;
@@ -28,14 +29,14 @@ import javax.annotation.Nonnull;
 public class PatternFountain extends PatternBlockArray {
 
     public PatternFountain() {
-        super(StructureTypesAS.PTYPE_FOUNTAIN.getRegistryName());
+        super(RegistryStructureTypes.PTYPE_FOUNTAIN.get().getRegistryName());
 
         makeStructure();
     }
 
     private void makeStructure() {
-        BlockState runed = BlocksAS.MARBLE_RUNED.defaultBlockState();
-        BlockState sooty = BlocksAS.BLACK_MARBLE_RAW.defaultBlockState();
+        BlockState runed = BlocksAS.MARBLE_RUNED.get().defaultBlockState();
+        BlockState sooty = BlocksAS.BLACK_MARBLE_RAW.get().defaultBlockState();
 
         for (int xx = -3; xx <= 3; xx++) {
             for (int zz = -3; zz <= 3; zz++) {
@@ -51,7 +52,7 @@ public class PatternFountain extends PatternBlockArray {
             }
         }
 
-        addBlock(BlocksAS.FOUNTAIN, 0, 0, 0);
+        addBlock(BlocksAS.FOUNTAIN.get(), 0, 0, 0);
 
         addBlock(sooty,  4,  0,  0);
         addBlock(sooty, -4,  0,  0);
@@ -105,11 +106,11 @@ public class PatternFountain extends PatternBlockArray {
     }
 
     private MatchableState getPillarState(BlockMarblePillar.PillarType type) {
-        return new SimpleMatchableBlock(BlocksAS.MARBLE_PILLAR) {
+        return new SimpleMatchableBlock(BlocksAS.MARBLE_PILLAR.get()) {
             @Nonnull
             @Override
             public BlockState getDescriptiveState(long tick) {
-                return BlocksAS.MARBLE_PILLAR.defaultBlockState().setValue(BlockMarblePillar.PILLAR_TYPE, type);
+                return BlocksAS.MARBLE_PILLAR.get().defaultBlockState().setValue(BlockMarblePillar.PILLAR_TYPE, type);
             }
         };
     }

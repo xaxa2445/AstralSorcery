@@ -41,7 +41,7 @@ public class ContainerTome extends AbstractContainerMenu {
     private final int tomeIndex;
 
     public ContainerTome(int id, Inventory plInventory, Player owningPlayer, ItemStack tome, int tomeIndex) {
-        super(ContainerTypesAS.TOME, id);
+        super(ContainerTypesAS.TOME(), id);
         this.parentTome = tome;
         this.tomeIndex = tomeIndex;
         this.owningPlayer = owningPlayer;

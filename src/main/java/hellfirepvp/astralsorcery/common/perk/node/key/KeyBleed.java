@@ -15,6 +15,8 @@ import hellfirepvp.astralsorcery.common.lib.EffectsAS;
 import hellfirepvp.astralsorcery.common.lib.PerkAttributeTypesAS;
 import hellfirepvp.astralsorcery.common.perk.PerkAttributeHelper;
 import hellfirepvp.astralsorcery.common.perk.node.KeyPerk;
+import hellfirepvp.astralsorcery.common.registry.RegistryEffects;
+import hellfirepvp.astralsorcery.common.registry.RegistryPerkAttributeTypes;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -63,29 +65,29 @@ public class KeyBleed extends KeyPerk {
 
                 double chance = CONFIG.bleedChance.get();
                 chance = PerkAttributeHelper.getOrCreateMap(player, side)
-                        .modifyValue(player, prog, PerkAttributeTypesAS.ATTR_TYPE_BLEED_CHANCE, (float) chance);
+                        .modifyValue(player, prog, RegistryPerkAttributeTypes.ATTR_TYPE_BLEED_CHANCE.get(), (float) chance);
 
                 // Usamos el generador aleatorio de la entidad
                 if (player.getRandom().nextFloat() < chance) {
                     int stackCap = 3;
                     stackCap = Math.round(PerkAttributeHelper.getOrCreateMap(player, side)
-                            .modifyValue(player, prog, PerkAttributeTypesAS.ATTR_TYPE_BLEED_STACKS, stackCap));
+                            .modifyValue(player, prog, RegistryPerkAttributeTypes.ATTR_TYPE_BLEED_STACKS.get(), stackCap));
 
                     int duration = CONFIG.bleedDuration.get();
                     duration = Math.round(PerkAttributeHelper.getOrCreateMap(player, side)
-                            .modifyValue(player, prog, PerkAttributeTypesAS.ATTR_TYPE_BLEED_DURATION, duration));
+                            .modifyValue(player, prog, RegistryPerkAttributeTypes.ATTR_TYPE_BLEED_DURATION.get(), duration));
 
                     int setAmplifier = 0;
                     // isPotionActive -> hasEffect | getActivePotionEffect -> getEffect
-                    if (target.hasEffect(EffectsAS.EFFECT_BLEED)) {
-                        MobEffectInstance pe = target.getEffect(EffectsAS.EFFECT_BLEED);
+                    if (target.hasEffect(RegistryEffects.EFFECT_BLEED.get())) {
+                        MobEffectInstance pe = target.getEffect(RegistryEffects.EFFECT_BLEED.get());
                         if (pe != null) {
                             setAmplifier = Math.min(pe.getAmplifier() + 1, stackCap - 1);
                         }
                     }
 
                     // addPotionEffect -> addEffect | EffectInstance -> MobEffectInstance
-                    target.addEffect(new MobEffectInstance(EffectsAS.EFFECT_BLEED, duration, setAmplifier, false, true));
+                    target.addEffect(new MobEffectInstance(RegistryEffects.EFFECT_BLEED.get(), duration, setAmplifier, false, true));
                 }
             }
         }

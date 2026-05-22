@@ -44,10 +44,8 @@ public class ItemEnchantmentAmulet extends Item implements ItemDynamicColor {
 
     private static final Random rand = new Random();
 
-    public ItemEnchantmentAmulet() {
-        super(new Item.Properties()
-                .stacksTo(1));
-        // El .group() se elimina porque la firma del método ya no existe en Minecraft 1.20.1
+    public ItemEnchantmentAmulet(Item.Properties properties) {
+        super(properties);
     }
 
     @Override

@@ -54,27 +54,27 @@ public class CrystalIngredient extends Ingredient {
         List<ItemStack> stacks = new ArrayList<>();
         if (hasToBeAttuned) {
             if (hasToBeCelestial) {
-                stacks.add(new ItemStack(ItemsAS.ATTUNED_CELESTIAL_CRYSTAL));
+                stacks.add(new ItemStack(ItemsAS.ATTUNED_CELESTIAL_CRYSTAL.get()));
             } else {
-                stacks.add(new ItemStack(ItemsAS.ATTUNED_ROCK_CRYSTAL));
+                stacks.add(new ItemStack(ItemsAS.ATTUNED_ROCK_CRYSTAL.get()));
                 if (canBeCelestialCrystal) {
-                    stacks.add(new ItemStack(ItemsAS.ATTUNED_CELESTIAL_CRYSTAL));
+                    stacks.add(new ItemStack(ItemsAS.ATTUNED_CELESTIAL_CRYSTAL.get()));
                 }
             }
         } else {
             if (hasToBeCelestial) {
-                stacks.add(new ItemStack(ItemsAS.CELESTIAL_CRYSTAL));
+                stacks.add(new ItemStack(ItemsAS.CELESTIAL_CRYSTAL.get()));
                 if (canBeAttuned) {
-                    stacks.add(new ItemStack(ItemsAS.ATTUNED_CELESTIAL_CRYSTAL));
+                    stacks.add(new ItemStack(ItemsAS.ATTUNED_CELESTIAL_CRYSTAL.get()));
                 }
             } else {
-                stacks.add(new ItemStack(ItemsAS.ROCK_CRYSTAL));
+                stacks.add(new ItemStack(ItemsAS.ROCK_CRYSTAL.get()));
                 if (canBeCelestialCrystal) {
-                    stacks.add(new ItemStack(ItemsAS.CELESTIAL_CRYSTAL));
+                    stacks.add(new ItemStack(ItemsAS.CELESTIAL_CRYSTAL.get()));
                 }
                 if (canBeAttuned) {
-                    stacks.add(new ItemStack(ItemsAS.ATTUNED_ROCK_CRYSTAL));
-                    stacks.add(new ItemStack(ItemsAS.ATTUNED_CELESTIAL_CRYSTAL));
+                    stacks.add(new ItemStack(ItemsAS.ATTUNED_ROCK_CRYSTAL.get()));
+                    stacks.add(new ItemStack(ItemsAS.ATTUNED_CELESTIAL_CRYSTAL.get()));
                 }
             }
         }

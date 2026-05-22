@@ -8,6 +8,7 @@
 
 package hellfirepvp.astralsorcery.common.perk.type;
 
+import hellfirepvp.astralsorcery.AstralSorcery;
 import hellfirepvp.astralsorcery.common.data.research.ResearchHelper;
 import hellfirepvp.astralsorcery.common.event.AttributeEvent;
 import hellfirepvp.astralsorcery.common.lib.PerkAttributeTypesAS;
@@ -32,7 +33,7 @@ import net.minecraftforge.fml.LogicalSide;
 public class AttributeTypeArrowSpeed extends PerkAttributeType {
 
     public AttributeTypeArrowSpeed() {
-        super(PerkAttributeTypesAS.KEY_ATTR_TYPE_PROJ_SPEED, true);
+        super(AstralSorcery.key("projectilespeed"), true);
     }
 
     @Override

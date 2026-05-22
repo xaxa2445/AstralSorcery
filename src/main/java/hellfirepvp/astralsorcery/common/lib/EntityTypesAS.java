@@ -29,9 +29,6 @@ import net.minecraftforge.registries.RegistryObject;
  */
 public class EntityTypesAS {
 
-    public static final DeferredRegister<EntityType<?>> ENTITY_TYPES =
-            DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, AstralSorcery.MODID);
-
     public static RegistryObject<EntityType<EntityIlluminationSpark>> ILLUMINATION_SPARK;
     public static RegistryObject<EntityType<EntityNocturnalSpark>> NOCTURNAL_SPARK;
     public static RegistryObject<EntityType<EntityFlare>> FLARE;

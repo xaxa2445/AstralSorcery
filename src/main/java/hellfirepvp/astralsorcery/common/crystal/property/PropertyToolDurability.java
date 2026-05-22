@@ -13,7 +13,7 @@ import hellfirepvp.astralsorcery.common.crystal.CrystalProperty;
 import hellfirepvp.astralsorcery.common.data.research.ResearchProgression;
 import net.minecraft.resources.ResourceLocation;
 
-import static hellfirepvp.astralsorcery.common.lib.CrystalPropertiesAS.Usages.USE_TOOL_DURABILITY;
+import static hellfirepvp.astralsorcery.common.registry.RegistryCrystalPropertyUsages.*;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -30,9 +30,9 @@ public class PropertyToolDurability extends CrystalProperty {
         super(AstralSorcery.key("tool.durability"));
         this.setRequiredResearch(ResearchProgression.BASIC_CRAFT);
 
-        this.addUsage(ctx -> ctx.uses(USE_TOOL_DURABILITY));
+        this.addUsage(ctx -> ctx.uses(USE_TOOL_DURABILITY.get()));
         this.addModifier((value, originalValue, propertyLevel, context) ->
-                context.withUse(USE_TOOL_DURABILITY, value, () -> value * (1.0 + (0.25 * propertyLevel))));
+                context.withUse(USE_TOOL_DURABILITY.get(), value, () -> value * (1.0 + (0.25 * propertyLevel))));
     }
 
     @Override
