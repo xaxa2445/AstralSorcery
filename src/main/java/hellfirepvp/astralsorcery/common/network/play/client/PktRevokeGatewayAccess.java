@@ -40,9 +40,9 @@ import java.util.UUID;
  */
 public class PktRevokeGatewayAccess extends ASPacket<PktRevokeGatewayAccess> {
 
-    private ResourceKey<Level> dim = null;
+    private ResourceKey<Level> dim;
     private BlockPos pos = BlockPos.ZERO;
-    private UUID revokeUUID = null;
+    private UUID revokeUUID;
 
     public PktRevokeGatewayAccess() {}
 
@@ -68,42 +68,91 @@ public class PktRevokeGatewayAccess extends ASPacket<PktRevokeGatewayAccess> {
         return buffer -> new PktRevokeGatewayAccess(
                 ByteBufUtils.readVanillaRegistryEntry(buffer),
                 ByteBufUtils.readPos(buffer),
-                ByteBufUtils.readUUID(buffer));
+                ByteBufUtils.readUUID(buffer)
+        );
     }
 
     @Nonnull
     @Override
     public Handler<PktRevokeGatewayAccess> handler() {
         return (packet, context, side) -> {
-            if (side.isServer()) {
+
+            context.enqueueWork(() -> {
+
                 Player sender = context.getSender();
+
                 if (sender == null) {
                     return;
                 }
 
-                MinecraftServer srv = ServerLifecycleHooks.getCurrentServer();
-                Level world = srv.getLevel(packet.dim);
+                MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
 
-                TileCelestialGateway gateway = MiscUtils.getTileAt(world, packet.pos, TileCelestialGateway.class, false);
-                if (gateway != null && gateway.isLocked() && gateway.getOwner() != null && gateway.getOwner().isPlayer(sender)) {
-                    BlockPos testPos = Vector3.atEntityCorner(sender).toBlockPos();
-                    TileCelestialGateway playerGateway = MiscUtils.getTileAt(world, testPos, TileCelestialGateway.class, false);
-                    if (gateway.equals(playerGateway)) {
-                        PlayerReference removedPlayer = gateway.removeAllowedUser(packet.revokeUUID);
-                        if (removedPlayer != null) {
-                            PktPlayEffect pkt = new PktPlayEffect(PktPlayEffect.Type.GATEWAY_REVOKE_EFFECT)
-                                    .addData(buffer -> ByteBufUtils.writePos(buffer, gateway.getBlockPos()));
-                            PacketChannel.CHANNEL.sendToPlayer(sender, pkt);
-
-                            Component accessGrantedMessage = Component.translatable(
-                                    "astralsorcery.misc.link.gateway.unlink",
-                                    removedPlayer.getPlayerName())
-                                    .withStyle(ChatFormatting.GREEN);
-                            sender.sendSystemMessage(accessGrantedMessage);
-                        }
-                    }
+                if (server == null) {
+                    return;
                 }
-            }
+
+                Level world = server.getLevel(packet.dim);
+
+                if (world == null) {
+                    return;
+                }
+
+                TileCelestialGateway gateway = MiscUtils.getTileAt(
+                        world,
+                        packet.pos,
+                        TileCelestialGateway.class,
+                        false
+                );
+
+                if (gateway == null) {
+                    return;
+                }
+
+                if (!gateway.isLocked()) {
+                    return;
+                }
+
+                if (gateway.getOwner() == null) {
+                    return;
+                }
+
+                if (!gateway.getOwner().isPlayer(sender)) {
+                    return;
+                }
+
+                BlockPos playerPos = Vector3.atEntityCorner(sender).toBlockPos();
+
+                TileCelestialGateway playerGateway = MiscUtils.getTileAt(
+                        world,
+                        playerPos,
+                        TileCelestialGateway.class,
+                        false
+                );
+
+                if (!gateway.equals(playerGateway)) {
+                    return;
+                }
+
+                PlayerReference removedPlayer = gateway.removeAllowedUser(packet.revokeUUID);
+
+                if (removedPlayer != null) {
+
+                    PktPlayEffect pkt = new PktPlayEffect(PktPlayEffect.Type.GATEWAY_REVOKE_EFFECT)
+                            .addData(buffer ->
+                                    ByteBufUtils.writePos(buffer, gateway.getBlockPos())
+                            );
+
+                    PacketChannel.CHANNEL.sendToPlayer(sender, pkt);
+
+                    Component message = Component.translatable(
+                                    "astralsorcery.misc.link.gateway.unlink",
+                                    removedPlayer.getPlayerName()
+                            )
+                            .withStyle(ChatFormatting.GREEN);
+
+                    sender.sendSystemMessage(message);
+                }
+            });
         };
     }
 }

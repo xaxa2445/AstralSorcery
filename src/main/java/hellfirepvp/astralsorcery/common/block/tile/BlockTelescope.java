@@ -14,7 +14,8 @@ import hellfirepvp.astralsorcery.common.GuiType;
 import hellfirepvp.astralsorcery.common.block.base.CustomItemBlock;
 import hellfirepvp.astralsorcery.common.block.properties.PropertiesWood;
 import hellfirepvp.astralsorcery.common.lib.BlocksAS;
-import hellfirepvp.astralsorcery.common.lib.TileEntityTypesAS;
+
+import hellfirepvp.astralsorcery.common.registry.RegistryTileEntities;
 import hellfirepvp.astralsorcery.common.tile.TileTelescope;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.ParticleEngine;
@@ -111,6 +112,6 @@ public class BlockTelescope extends BaseEntityBlock implements CustomItemBlock {
     @Nullable
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return TileEntityTypesAS.TELESCOPE.create(pos, state);
+        return RegistryTileEntities.TELESCOPE.get().create(pos, state);
     }
 }

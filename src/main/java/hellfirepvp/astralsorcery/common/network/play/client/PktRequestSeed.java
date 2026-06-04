@@ -12,7 +12,6 @@ import hellfirepvp.astralsorcery.common.network.base.ASPacket;
 import hellfirepvp.astralsorcery.common.util.MiscUtils;
 import hellfirepvp.astralsorcery.common.util.data.ByteBufUtils;
 import hellfirepvp.astralsorcery.common.util.world.WorldSeedCache;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
@@ -20,7 +19,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.common.util.LogicalSidedProvider;
 import net.minecraftforge.fml.LogicalSide;
 import net.minecraftforge.network.NetworkEvent;
 import net.minecraftforge.server.ServerLifecycleHooks;
@@ -89,12 +87,18 @@ public class PktRequestSeed extends ASPacket<PktRequestSeed> {
 
             @Override
             public void handle(PktRequestSeed packet, NetworkEvent.Context context, LogicalSide side) {
+                if (side.isClient()) {
+                    // Forzamos el procesamiento del paquete de respuesta si es cliente
+                    context.enqueueWork(() -> WorldSeedCache.updateSeedCache(packet.dim, packet.session, packet.seed));
+                    return;
+                }
                 context.enqueueWork(() -> {
-                    //TODO 1.16.2 re-check once worlds are not all constantly loaded
                     MinecraftServer srv = ServerLifecycleHooks.getCurrentServer();
+                    if (srv == null || packet.dim == null) return;
                     ServerLevel w = srv.getLevel(packet.dim);
                     if (w != null) {
-                        PktRequestSeed seedResponse = new PktRequestSeed(packet.session, packet.dim);
+                        PktRequestSeed seedResponse =
+                                new PktRequestSeed(packet.session, packet.dim);
                         seedResponse.seed(MiscUtils.getRandomWorldSeed(w));
                         packet.replyWith(seedResponse, context);
                     }

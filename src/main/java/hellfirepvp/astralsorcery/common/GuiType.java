@@ -83,10 +83,7 @@ public enum GuiType {
         try {
             switch (this) {
                 case CONSTELLATION_PAPER:
-                    ResourceLocation loc = new ResourceLocation(data.getString("cst"));
-                    IForgeRegistry<IConstellation> registry = RegistryManager.ACTIVE.getRegistry(RegistryConstellations.KEY_CONSTELLATIONS);
-                    IConstellation c = registry.getValue(loc);
-                    return new ScreenConstellationPaper(c);
+                    return new ScreenConstellationPaper(RegistriesAS.REGISTRY_CONSTELLATIONS.getValue(new ResourceLocation(data.getString("cst"))));
                 case TOME:
                     return ScreenJournalProgression.getOpenJournalInstance();
                 case REFRACTION_TABLE:

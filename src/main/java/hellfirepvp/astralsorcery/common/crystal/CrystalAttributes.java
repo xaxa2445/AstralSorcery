@@ -447,12 +447,7 @@ public final class CrystalAttributes {
             ResourceLocation key = new ResourceLocation(tag.getString("property"));
 
             // Buscamos la propiedad del cristal barriendo las entradas del DeferredRegister moderno
-            CrystalProperty prop = RegistryCrystalProperties.PROPERTIES_REGISTER.getEntries().stream()
-                    .filter(ro -> ro.getId().equals(key))
-                    .map(net.minecraftforge.registries.RegistryObject::get)
-                    .findFirst()
-                    .orElse(null);
-
+            CrystalProperty prop = RegistriesAS.REGISTRY_CRYSTAL_PROPERTIES.getValue(key);
             if (prop == null) {
                 return null;
             }

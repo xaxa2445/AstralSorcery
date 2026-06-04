@@ -14,7 +14,8 @@ import hellfirepvp.astralsorcery.client.lib.EffectTemplatesAS;
 import hellfirepvp.astralsorcery.common.block.tile.BlockGemCrystalCluster;
 import hellfirepvp.astralsorcery.common.constellation.world.DayTimeHelper;
 import hellfirepvp.astralsorcery.common.lib.BlocksAS;
-import hellfirepvp.astralsorcery.common.lib.TileEntityTypesAS;
+
+import hellfirepvp.astralsorcery.common.registry.RegistryTileEntities;
 import hellfirepvp.astralsorcery.common.tile.base.TileEntityTick;
 import hellfirepvp.astralsorcery.common.util.MiscUtils;
 import hellfirepvp.astralsorcery.common.util.data.Vector3;
@@ -36,7 +37,7 @@ public class TileGemCrystals extends TileEntityTick {
     public static final int TICK_GROWTH_CHANCE = 10_000;
 
     public TileGemCrystals(BlockPos pos, BlockState state) {
-        super(TileEntityTypesAS.GEM_CRYSTAL_CLUSTER, pos, state);
+        super(RegistryTileEntities.GEM_CRYSTAL_CLUSTER.get(), pos, state);
     }
 
     @Override

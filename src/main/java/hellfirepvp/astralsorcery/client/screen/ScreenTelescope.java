@@ -9,9 +9,7 @@
 package hellfirepvp.astralsorcery.client.screen;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.*;
 import hellfirepvp.astralsorcery.client.ClientScheduler;
 import hellfirepvp.astralsorcery.client.lib.TexturesAS;
 import hellfirepvp.astralsorcery.client.screen.base.NavigationArrowScreen;
@@ -31,6 +29,7 @@ import hellfirepvp.astralsorcery.common.tile.TileTelescope;
 import hellfirepvp.astralsorcery.common.util.MiscUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.Tuple;
@@ -38,6 +37,7 @@ import org.lwjgl.opengl.GL11;
 
 import javax.annotation.Nonnull;
 import java.awt.*;
+import java.awt.geom.Rectangle2D;
 import java.util.List;
 import java.util.*;
 
@@ -73,23 +73,28 @@ public class ScreenTelescope extends TileConstellationDiscoveryScreen<TileTelesc
     protected void fillConstellations(WorldContext ctx, List<TelescopeRotationDrawArea> drawAreas) {
         RandomSource gen = ctx.getDayRandom();
         PlayerProgress prog = ResearchHelper.getClientProgress();
-
-        List<IWeakConstellation> cst = new ArrayList<>();
+        List<IConstellation> cst = new ArrayList<>();
         for (IConstellation active : ctx.getActiveCelestialsHandler().getCurrentRenderPositions().keySet()) {
-            if (active instanceof IWeakConstellation && active.canDiscover(Minecraft.getInstance().player, prog)) {
-                cst.add((IWeakConstellation) active);
+            if (active instanceof IConstellation && active.canDiscover(Minecraft.getInstance().player, prog)) {
+                cst.add(active);
             }
         }
         Collections.shuffle(cst, new java.util.Random());
-        cst = cst.subList(0, Math.min(drawAreas.size(), cst.size()));
-        for (IWeakConstellation constellation : cst) {
-            Point foundPoint;
-            TelescopeRotationDrawArea associatedArea;
-            do {
-                associatedArea = MiscUtils.getRandomEntry(drawAreas, gen);
-                foundPoint = findEmptySpace(gen, associatedArea);
-            } while (foundPoint == null);
-            associatedArea.addConstellationToArea(constellation, foundPoint, DEFAULT_CONSTELLATION_SIZE);
+        int areaIndex = 0;
+        for (IConstellation constellation : cst) {
+            TelescopeRotationDrawArea targetArea = drawAreas.get(areaIndex % drawAreas.size());
+            Point foundPoint = findEmptySpace(ctx.getDayRandom(), targetArea);
+
+            // Si no encuentra espacio en esa área, intenta la siguiente hasta encontrar una
+            if (foundPoint == null) {
+                targetArea = drawAreas.get((areaIndex + 1) % drawAreas.size());
+                foundPoint = findEmptySpace(ctx.getDayRandom(), targetArea);
+            }
+
+            if (foundPoint != null) {
+                targetArea.addConstellationToArea(constellation, foundPoint, DEFAULT_CONSTELLATION_SIZE);
+            }
+            areaIndex++;
         }
     }
 
@@ -112,13 +117,11 @@ public class ScreenTelescope extends TileConstellationDiscoveryScreen<TileTelesc
 
     @Override
     public void render(GuiGraphics renderStack, int mouseX, int mouseY, float pTicks) {
+
         RenderSystem.enableDepthTest();
         super.render(renderStack, mouseX, mouseY, pTicks);
-
         this.drawWHRect(renderStack, TexturesAS.TEX_GUI_TELESCOPE);
-
         this.drawConstellationCell(renderStack, pTicks);
-
         this.drawNavArrows(renderStack, mouseX, mouseY, pTicks);
     }
 
@@ -126,8 +129,8 @@ public class ScreenTelescope extends TileConstellationDiscoveryScreen<TileTelesc
         RenderSystem.enableBlend();
         Blending.DEFAULT.apply();
 
-        this.rectArrowCCW = this.drawArrow(renderStack.pose(), guiLeft - 40, guiTop + (guiHeight / 2), this.getGuiZLevel(), Type.LEFT, mouseX, mouseY, pTicks);
-        this.rectArrowCW = this.drawArrow(renderStack.pose(), guiLeft + guiWidth + 10, guiTop + (guiHeight / 2), this.getGuiZLevel(), Type.RIGHT, mouseX, mouseY, pTicks);
+        this.rectArrowCCW = this.drawArrow(renderStack, guiLeft - 40, guiTop + (guiHeight / 2), this.getGuiZLevel(), Type.LEFT, mouseX, mouseY, pTicks);
+        this.rectArrowCW = this.drawArrow(renderStack, guiLeft + guiWidth + 10, guiTop + (guiHeight / 2), this.getGuiZLevel(), Type.RIGHT, mouseX, mouseY, pTicks);
 
         RenderSystem.disableBlend();
     }
@@ -135,21 +138,15 @@ public class ScreenTelescope extends TileConstellationDiscoveryScreen<TileTelesc
     private void drawConstellationCell(GuiGraphics renderStack, float pTicks) {
         boolean canSeeSky = this.canObserverSeeSky(this.getTile().getBlockPos(), 1);
 
+
         RenderSystem.enableBlend();
         Blending.DEFAULT.apply();
-        RenderSystem.disableCull();
 
+        // Fondo (Original: setBlitOffset(-10))
         renderStack.pose().pushPose();
-        renderStack.pose().translate(0,0,-10);
+        renderStack.pose().translate(0, 0, -10);
         this.drawSkyBackground(renderStack, pTicks, canSeeSky);
-
-        if (!this.isInitialized()) {
-            renderStack.pose().popPose(); // Reset a 0
-
-            Blending.DEFAULT.apply();
-            RenderSystem.disableBlend();
-            return;
-        }
+        renderStack.pose().popPose();
 
         WorldContext ctx = this.getContext();
         if (ctx != null && canSeeSky) {
@@ -157,13 +154,20 @@ public class ScreenTelescope extends TileConstellationDiscoveryScreen<TileTelesc
             PlayerProgress prog = ResearchHelper.getClientProgress();
 
             for (int i = 0; i < this.rotation.ordinal(); i++) {
-                gen.nextFloat(); //Flush
+                gen.nextFloat();
             }
 
+            // ==========================================
+            // 1. CAPA DE ESTRELLAS (Original: setBlitOffset(-9))
+            // ==========================================
             renderStack.pose().pushPose();
-            renderStack.pose().translate(0,0,-9);
+            renderStack.pose().translate(0, 0, -9);
             float starSize = 5F;
-            TexturesAS.TEX_STAR_1.bindTexture();
+
+            // Enlazado de textura y shader obligatorio para 1.20.1
+            RenderSystem.setShaderTexture(0, TexturesAS.TEX_STAR_1.getTextureLocation());
+            RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
+
             RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX, buf -> {
                 for (int i = 0; i < 72 + gen.nextInt(108); i++) {
                     float innerOffsetX = starSize + gen.nextFloat() * (guiWidth  - starSize * 2) + this.getGuiLeft();
@@ -177,11 +181,13 @@ public class ScreenTelescope extends TileConstellationDiscoveryScreen<TileTelesc
                             .color(brightness, brightness, brightness, brightness)
                             .draw();
                 }
-                renderStack.pose().popPose();
             });
-
+            renderStack.pose().popPose();
+            // ==========================================
+            // 2. CAPA DE CONSTELACIONES (Original: setBlitOffset(-7))
+            // ==========================================
             renderStack.pose().pushPose();
-            renderStack.pose().translate(0,0,-7);
+            renderStack.pose().translate(0, 0, -7);
             for (TelescopeRotationDrawArea area : this.getVisibleDrawAreas()) {
                 for (IConstellation cst : area.getDisplayMap().keySet()) {
                     ConstellationDisplayInformation info = area.getDisplayMap().get(cst);
@@ -191,8 +197,10 @@ public class ScreenTelescope extends TileConstellationDiscoveryScreen<TileTelesc
                     int size = (int) info.getRenderSize();
 
                     float rainBr = 1F - Minecraft.getInstance().level.getRainLevel(pTicks);
-                    Map<StarLocation, Rectangle.Float> cstRenderInfo = RenderingConstellationUtils.renderConstellationIntoGUI(
-                            cst, renderStack.pose(),
+
+                    // CORREGIDO: Rectangle.Float migrado a Rectangle2D.Float por compatibilidad nativa en 1.20.1
+                    Map<StarLocation, Rectangle2D.Float> cstRenderInfo = RenderingConstellationUtils.renderConstellationIntoGUI(
+                            cst, renderStack,
                             pos.x + guiLeft,
                             pos.y + guiTop,
                             this.getGuiZLevel(),
@@ -207,18 +215,19 @@ public class ScreenTelescope extends TileConstellationDiscoveryScreen<TileTelesc
             }
             renderStack.pose().popPose();
 
+            // ==========================================
+            // 3. CAPA DE LÍNEAS (Original: setBlitOffset(-5))
+            // ==========================================
             renderStack.pose().pushPose();
-            renderStack.pose().translate(0,0,-5);
+            renderStack.pose().translate(0, 0, -5);
             this.renderDrawnLines(renderStack, gen, pTicks);
             renderStack.pose().popPose();
         }
 
-        renderStack.pose().translate(0,0,0);
-
+        // Limpieza final de estados (El AlphaTest antiguo ha sido removido)
         Blending.DEFAULT.apply();
         RenderSystem.disableBlend();
     }
-
     private void drawSkyBackground(GuiGraphics renderStack, float pTicks, boolean canSeeSky) {
         Tuple<Color, Color> rgbFromTo = SkyScreen.getSkyGradient(canSeeSky, 1F, pTicks);
         RenderingDrawUtils.drawGradientRect(renderStack.pose(), this.getGuiZLevel(),

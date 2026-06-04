@@ -69,9 +69,7 @@ public class BlockTransmutationSerializer extends CustomRecipeSerializer<BlockTr
         IWeakConstellation matchConstellation = null;
         if (json.has("constellation")) {
             ResourceLocation cstKey = new ResourceLocation(GsonHelper.getAsString(json, "constellation"));
-            IConstellation cst = RegistryManager.ACTIVE
-                    .getRegistry(RegistryConstellations.KEY_CONSTELLATIONS)
-                    .getValue(cstKey);
+            IConstellation cst = RegistriesAS.REGISTRY_CONSTELLATIONS.getValue(cstKey);
             if (cst == null) {
                 throw new JsonSyntaxException(String.format("Unknown constellation %s!", cstKey.toString()));
             }

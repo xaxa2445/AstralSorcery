@@ -105,12 +105,11 @@ public class ScreenConstellationPaper extends WidthHeightScreen {
     }
 
     private void drawConstellation(GuiGraphics graphics) {
-        PoseStack renderStack = graphics.pose();
         RenderSystem.enableBlend();
         Blending.DEFAULT.apply();
 
         RenderingConstellationUtils.renderConstellationIntoGUI(ColorsAS.CONSTELLATION_TYPE_BLANK,
-                constellation, renderStack,
+                constellation, graphics,
                 width / 2F - 145 / 2F, guiTop + 84,
                 this.getGuiZLevel(),
                 145, 145, 2F, () -> 0.5F,

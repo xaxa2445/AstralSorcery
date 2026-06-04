@@ -36,8 +36,5 @@ public class ScreenContainerTome extends ScreenCustomContainer<ContainerTome> {
 
     @Override
     protected void renderLabels(GuiGraphics guiGraphics, int mouseX, int mouseY) {
-        // Reemplaza a drawGuiContainerForegroundLayer.
-        // Se deja vacío para no dibujar los nombres del contenedor (inventario/tome),
-        // manteniendo la estética limpia original del mod.
     }
 }

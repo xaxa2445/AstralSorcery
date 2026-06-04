@@ -10,7 +10,8 @@ package hellfirepvp.astralsorcery.common.tile;
 
 import hellfirepvp.astralsorcery.common.block.tile.BlockPrism;
 import hellfirepvp.astralsorcery.common.item.lens.LensColorType;
-import hellfirepvp.astralsorcery.common.lib.TileEntityTypesAS;
+
+import hellfirepvp.astralsorcery.common.registry.RegistryTileEntities;
 import hellfirepvp.astralsorcery.common.starlight.transmission.IPrismTransmissionNode;
 import hellfirepvp.astralsorcery.common.tile.network.StarlightTransmissionPrism;
 import net.minecraft.core.BlockPos;
@@ -33,7 +34,7 @@ import javax.annotation.Nullable;
 public class TilePrism extends TileLens {
 
     public TilePrism(BlockPos pos, BlockState state) {
-        super(TileEntityTypesAS.PRISM, pos, state);
+        super(RegistryTileEntities.PRISM.get(), pos, state);
     }
 
     @Override

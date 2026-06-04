@@ -40,6 +40,7 @@ import hellfirepvp.astralsorcery.common.util.nbt.NBTHelper;
 import hellfirepvp.observerlib.client.util.BufferDecoratorBuilder;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.core.BlockPos;
@@ -66,6 +67,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.fml.LogicalSide;
@@ -124,11 +126,13 @@ public class ItemExchangeWand extends Item implements ItemBlockStorage, ItemOver
     }
 
     @Override
+    @OnlyIn(Dist.CLIENT)
     public boolean renderInHand(ItemStack stack, PoseStack renderStack, float pTicks) {
         Minecraft mc = Minecraft.getInstance();
         Player player = mc.player;
         if (player == null) return true;
 
+        // Ejecutar el Raycast moderno (BlockRayTraceResult -> BlockHitResult)
         BlockHitResult hitResult = MiscUtils.rayTraceLookBlock(player, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, 60F);
         if (hitResult == null) {
             return true;
@@ -142,34 +146,34 @@ public class ItemExchangeWand extends Item implements ItemBlockStorage, ItemOver
             return true;
         }
 
-        // ❌ BlockAtlasTexture → eliminado
-        // ✔ ahora:
-        RenderSystem.setShaderTexture(0, InventoryMenu.BLOCK_ATLAS);
-
-        int light = LightTexture.FULL_BRIGHT;
-
-        Vector3 offset = RenderingVectorUtils.getStandardTranslationRemovalVector(pTicks);
-
+        // 1. Configurar el pipeline moderno para renderizar terrenos/bloques translúcidos
         RenderSystem.enableBlend();
-        Blending.ADDITIVEDARK.apply(); // reemplazo temporal de ADDITIVEDARK
+        Blending.ADDITIVEDARK.apply(); // Recupera el efecto espectral oscuro original de Astral
         RenderSystem.disableDepthTest();
 
-        // ❌ GL11.GL_QUADS → eliminado
-        // ✔ nuevo:
-        RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.BLOCK, buf -> {
+        // CORREGIDO: Enlazado del Atlas de bloques y su Shader correspondiente
+        RenderSystem.setShaderTexture(0, InventoryMenu.BLOCK_ATLAS);
+        RenderSystem.setShader(GameRenderer::getRendertypeSolidShader);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
 
+        // CORREGIDO: Reemplazar el cálculo antiguo de offset por la posición real de la cámara moderna
+        Vec3 offset = mc.gameRenderer.getMainCamera().getPosition();
+
+        // 2. Ejecutar el dibujo mediante tu utilidad interna (RenderingUtils.draw)
+        RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.BLOCK, buf -> {
             placeStates.forEach((pos, state) -> {
                 renderStack.pushPose();
 
+                // Aplicar el desfase matemático usando las coordenadas de la cámara
                 renderStack.translate(
-                        pos.getX() - offset.getX() + 0.1F,
-                        pos.getY() - offset.getY() + 0.1F,
-                        pos.getZ() - offset.getZ() + 0.1F
+                        pos.getX() - offset.x + 0.1F,
+                        pos.getY() - offset.y + 0.1F,
+                        pos.getZ() - offset.z + 0.1F
                 );
 
                 renderStack.scale(0.8F, 0.8F, 0.8F);
 
-                // ⚠️ IMPORTANTE: tu método también hay que adaptarlo
+                // Dibuja el modelo del bloque pasando el buffer activo de forma segura
                 RenderingUtils.renderSimpleBlockModel(
                         state,
                         renderStack,
@@ -183,6 +187,7 @@ public class ItemExchangeWand extends Item implements ItemBlockStorage, ItemOver
             });
         });
 
+        // 3. Limpieza de estados globales (Olvídate del AlphaTest obsoleto aquí)
         RenderSystem.enableDepthTest();
         Blending.DEFAULT.apply();
         RenderSystem.disableBlend();
@@ -192,7 +197,7 @@ public class ItemExchangeWand extends Item implements ItemBlockStorage, ItemOver
 
     @Override
     @OnlyIn(Dist.CLIENT)
-    public boolean renderOverlay(PoseStack renderStack, ItemStack stack, float pTicks) {
+    public boolean renderOverlay(GuiGraphics renderStack, ItemStack stack, float pTicks) {
         List<Tuple<ItemStack, Integer>> foundStacks = ItemBlockStorage.getInventoryMatchingItemStacks(Minecraft.getInstance().player, stack);
         RenderingOverlayUtils.renderDefaultItemDisplay(renderStack, foundStacks);
         return true;

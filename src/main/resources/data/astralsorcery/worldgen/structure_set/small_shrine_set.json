@@ -2,13 +2,13 @@
   "structures": [
     {
       "structure": "astralsorcery:small_shrine",
-      "weight": 1
+      "weight": 10
     }
   ],
   "placement": {
     "type": "minecraft:random_spread",
-    "spacing": 18,
-    "separation": 4,
+    "spacing": 20,
+    "separation": 8,
     "salt": 14357617
   }
 }

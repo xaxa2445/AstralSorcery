@@ -20,10 +20,11 @@ import hellfirepvp.astralsorcery.common.constellation.world.DayTimeHelper;
 import hellfirepvp.astralsorcery.common.data.config.base.ConfigEntry;
 import hellfirepvp.astralsorcery.common.lib.BlocksAS;
 
-import hellfirepvp.astralsorcery.common.lib.TileEntityTypesAS;
+
 import hellfirepvp.astralsorcery.common.network.PacketChannel;
 import hellfirepvp.astralsorcery.common.network.play.server.PktPlayEffect;
 import hellfirepvp.astralsorcery.common.registry.RegistryConstellations;
+import hellfirepvp.astralsorcery.common.registry.RegistryTileEntities;
 import hellfirepvp.astralsorcery.common.tile.base.TileAreaOfInfluence;
 import hellfirepvp.astralsorcery.common.tile.base.network.TileReceiverBase;
 import hellfirepvp.astralsorcery.common.tile.network.StarlightReceiverTreeBeacon;
@@ -76,7 +77,7 @@ public class TileTreeBeacon extends TileReceiverBase<StarlightReceiverTreeBeacon
     private float starlight = 0F;
 
     public TileTreeBeacon(BlockPos pos, BlockState state) {
-        super(TileEntityTypesAS.TREE_BEACON, pos, state);
+        super(RegistryTileEntities.TREE_BEACON.get(), pos, state);
     }
 
     @Override

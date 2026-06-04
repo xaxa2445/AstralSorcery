@@ -14,6 +14,7 @@ import hellfirepvp.astralsorcery.common.lib.PerkAttributeTypesAS;
 import hellfirepvp.astralsorcery.common.perk.PerkConverter;
 import hellfirepvp.astralsorcery.common.perk.modifier.PerkAttributeModifier;
 import hellfirepvp.astralsorcery.common.perk.node.focus.KeyGelu;
+import hellfirepvp.astralsorcery.common.perk.reader.PerkAttributeReader;
 import hellfirepvp.astralsorcery.common.perk.source.ModifierSource;
 import hellfirepvp.astralsorcery.common.perk.type.ModifierType;
 import net.minecraft.core.Registry;
@@ -25,6 +26,10 @@ import net.minecraftforge.registries.RegistryObject;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -44,6 +49,16 @@ public class RegistryPerkConverters {
     // 2. El DeferredRegister maestro enganchado al bus de Forge
     public static final DeferredRegister<PerkConverter> REGISTER =
             DeferredRegister.create(KEY_PERK_ATTRIBUTE_CONVERTERS, AstralSorcery.MODID);
+
+    private static final List<PerkConverter> EFFECTS = new ArrayList<>();
+
+    public static void addConverter(PerkConverter effect) {
+        EFFECTS.add(effect);
+    }
+
+    public static Collection<PerkConverter> getConverter() {
+        return Collections.unmodifiableCollection(EFFECTS);
+    }
 
     public static final RegistryObject<PerkConverter> IDENTITY = REGISTER.register("identity", () ->
             new PerkConverter(AstralSorcery.key("identity")) {

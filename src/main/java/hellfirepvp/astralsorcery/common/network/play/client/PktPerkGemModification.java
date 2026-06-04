@@ -69,6 +69,7 @@ public class PktPerkGemModification extends ASPacket<PktPerkGemModification> {
     @Override
     public Decoder<PktPerkGemModification> decoder() {
         return buffer -> {
+
             PktPerkGemModification pkt = new PktPerkGemModification();
 
             pkt.action = buffer.readInt();
@@ -83,49 +84,90 @@ public class PktPerkGemModification extends ASPacket<PktPerkGemModification> {
     @Override
     public Handler<PktPerkGemModification> handler() {
         return (packet, context, side) -> {
+
             context.enqueueWork(() -> {
+
+                Player player = context.getSender();
+
+                if (player == null) {
+                    return;
+                }
+
+                if (packet.perkKey == null) {
+                    return;
+                }
+
+                if (packet.action < 0 || packet.action > 1) {
+                    return;
+                }
+
                 PerkTree.PERK_TREE.getPerk(side, packet.perkKey).ifPresent(perk -> {
-                    Player player = context.getSender();
-                    if (!(perk instanceof GemSocketPerk)) { //Exclusively for socketable gem perks.
+
+                    if (!(perk instanceof GemSocketPerk socketPerk)) {
                         return;
                     }
 
                     switch (packet.action) {
-                        case 0:
-                            this.tryInsertPerk(perk, player, packet);
-                            break;
-                        case 1:
-                            if (((GemSocketPerk) perk).hasItem(player, LogicalSide.SERVER)) {
-                                ((GemSocketPerk) perk).dropItemToPlayer(player);
+
+                        case 0 -> tryInsertPerk(socketPerk, player, packet);
+
+                        case 1 -> {
+                            if (socketPerk.hasItem(player, LogicalSide.SERVER)) {
+                                socketPerk.dropItemToPlayer(player);
                             }
-                            break;
-                        default:
-                            break;
+                        }
                     }
                 });
             });
         };
     }
 
-    private <T extends AbstractPerk & GemSocketPerk> void tryInsertPerk(AbstractPerk perk, Player player, PktPerkGemModification packet) {
+    private void tryInsertPerk(
+            GemSocketPerk socketPerk,
+            Player player,
+            PktPerkGemModification packet
+    ) {
+
+        if (packet.slotId < 0 || packet.slotId >= player.getInventory().getContainerSize()) {
+            return;
+        }
+
         PlayerProgress prog = ResearchHelper.getProgress(player, LogicalSide.SERVER);
+
         if (!prog.isValid()) {
             return;
         }
-        T socketPerk = (T) perk;
 
         ItemStack stack = player.getInventory().getItem(packet.slotId);
+
         if (stack.isEmpty()) {
             return;
         }
+
         ItemStack toInsert = ItemUtils.copyStackWithSize(stack, 1);
-        if (!toInsert.isEmpty() && toInsert.getItem() instanceof GemSocketItem) {
-            GemSocketItem socketItem = (GemSocketItem) toInsert.getItem();
-            if (socketItem.canBeInserted(toInsert, socketPerk, player, prog, LogicalSide.SERVER) &&
-                    !socketPerk.hasItem(player, LogicalSide.SERVER) &&
-                    socketPerk.setContainedItem(player, LogicalSide.SERVER, toInsert)) {
-                player.getInventory().setItem(packet.slotId, ItemUtils.copyStackWithSize(stack, stack.getCount() - 1));
-            }
+
+        if (toInsert.isEmpty()) {
+            return;
+        }
+
+        if (!(toInsert.getItem() instanceof GemSocketItem socketItem)) {
+            return;
+        }
+
+        if (socketItem.canBeInserted(
+                toInsert,
+                socketPerk,
+                player,
+                prog,
+                LogicalSide.SERVER
+        ) &&
+                !socketPerk.hasItem(player, LogicalSide.SERVER) &&
+                socketPerk.setContainedItem(player, LogicalSide.SERVER, toInsert)) {
+
+            player.getInventory().setItem(
+                    packet.slotId,
+                    ItemUtils.copyStackWithSize(stack, stack.getCount() - 1)
+            );
         }
     }
 }

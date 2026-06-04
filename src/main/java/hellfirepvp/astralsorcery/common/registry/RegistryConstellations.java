@@ -152,7 +152,7 @@ public class RegistryConstellations {
         c.addConnection(sl3, sl5);
         c.addConnection(sl4, sl5);
         c.addConnection(sl5, sl6);
-        return (IMajorConstellation) c;
+        return c;
     });
 
     public static final RegistryObject<IMajorConstellation> ARMARA = CONSTELLATIONS.register("armara", () -> {
@@ -172,7 +172,7 @@ public class RegistryConstellations {
         c.addConnection(sl5, sl6);
         c.addConnection(sl3, sl6);
         c.addConnection(sl6, sl7);
-        return (IMajorConstellation) c;
+        return c;
     });
 
     public static final RegistryObject<IMajorConstellation> VICIO = CONSTELLATIONS.register("vicio", () ->{
@@ -190,7 +190,7 @@ public class RegistryConstellations {
         c.addConnection(sl4, sl5);
         c.addConnection(sl5, sl6);
         c.addConnection(sl6, sl1);
-        return (IMajorConstellation) c;
+        return c;
     });
 
     public static final RegistryObject<IMajorConstellation> AEVITAS = CONSTELLATIONS.register("aevitas", () ->{
@@ -209,7 +209,7 @@ public class RegistryConstellations {
         c.addConnection(sl5, sl6);
         c.addConnection(sl6, sl1);
         c.addConnection(sl1, sl7);
-        return (IMajorConstellation) c;
+        return c;
     });
 
     public static final RegistryObject<IMajorConstellation> EVORSIO = CONSTELLATIONS.register("evorsio", () ->{
@@ -227,7 +227,7 @@ public class RegistryConstellations {
         c.addConnection(sl4, sl5);
         c.addConnection(sl4, sl6);
         c.addConnection(sl6, sl7);
-        return (IMajorConstellation) c;
+        return c;
     });
 
     public static final RegistryObject<IWeakConstellation> LUCERNA = CONSTELLATIONS.register("lucerna", () ->{
@@ -243,7 +243,7 @@ public class RegistryConstellations {
         c.addConnection(sl3, sl4);
         c.addConnection(sl4, sl5);
         c.addConnection(sl5, sl6);
-        return (IWeakConstellation) c;
+        return c;
     });
 
     public static final RegistryObject<IWeakConstellation> MINERALIS = CONSTELLATIONS.register("mineralis", () ->{
@@ -263,7 +263,7 @@ public class RegistryConstellations {
         c.addConnection(sl4, sl6);
         c.addConnection(sl7, sl5);
         c.addConnection(sl7, sl6);
-        return (IWeakConstellation) c;
+        return c;
     });
 
     public static final RegistryObject<IWeakConstellation> HOROLOGIUM = CONSTELLATIONS.register("horologium", () ->{
@@ -290,7 +290,7 @@ public class RegistryConstellations {
         c.addConnection(sl3, sl4);
         c.addConnection(sl4, sl5);
         c.addConnection(sl5, sl6);
-        return (IWeakConstellation) c;
+        return c;
     });
 
     public static final RegistryObject<IWeakConstellation> OCTANS = CONSTELLATIONS.register("octans", () ->{
@@ -303,7 +303,7 @@ public class RegistryConstellations {
         c.addConnection(sl1, sl3);
         c.addConnection(sl2, sl3);
         c.addConnection(sl3, sl4);
-        return (IWeakConstellation) c;
+        return c;
     });
 
     public static final RegistryObject<IWeakConstellation> BOOTES = CONSTELLATIONS.register("bootes", () ->{
@@ -342,7 +342,7 @@ public class RegistryConstellations {
         c.addConnection(sl4, sl7);
         c.addConnection(sl7, sl8);
 
-        return (IWeakConstellation) c;
+        return c;
     });
 
     public static final RegistryObject<IWeakConstellation> PELOTRIO = CONSTELLATIONS.register("pelotrio", () ->{
@@ -377,7 +377,7 @@ public class RegistryConstellations {
         c.addConnection(sl5, sl6);
         c.addConnection(sl6, sl7);
         c.addConnection(sl7, sl4);
-        return (IWeakConstellation) c;
+        return c;
     });
 
     public static final  RegistryObject<IMinorConstellation> GELU = CONSTELLATIONS.register("gelu", () ->{
@@ -400,7 +400,7 @@ public class RegistryConstellations {
         c.addConnection(sl4, sl5);
         c.addConnection(sl5, sl6);
         c.addConnection(sl6, sl1);
-        return (IMinorConstellation) c;
+        return c;
     });
 
     public static final RegistryObject<IMinorConstellation> ULTERIA = CONSTELLATIONS.register("ulteria", () ->{
@@ -420,7 +420,7 @@ public class RegistryConstellations {
         c.addConnection(sl4, sl5);
         c.addConnection(sl5, sl6);
 
-        return (IMinorConstellation) c;
+        return c;
     });
 
     public static final RegistryObject<IMinorConstellation> ALCARA = CONSTELLATIONS.register("alcara", () ->{
@@ -446,7 +446,7 @@ public class RegistryConstellations {
         c.addConnection(sl2, sl6);
         c.addConnection(sl6, sl7);
         c.addConnection(sl7, sl3);
-        return (IMinorConstellation) c;
+        return c;
     });
 
     public static final  RegistryObject<IMinorConstellation> VORUX = CONSTELLATIONS.register("vorux", () ->{
@@ -467,7 +467,7 @@ public class RegistryConstellations {
         c.addConnection(sl2, sl3);
         c.addConnection(sl3, sl4);
         c.addConnection(sl2, sl5);
-        return (IMinorConstellation) c;
+        return c;
     });
 }
 

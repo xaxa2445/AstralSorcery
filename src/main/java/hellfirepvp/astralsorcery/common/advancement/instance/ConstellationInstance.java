@@ -109,7 +109,7 @@ public class ConstellationInstance extends AbstractCriterionTriggerInstance {
             String key = GsonHelper.convertToString(element, String.format("constellations[%s]", idx));
 
             // Buscamos la constelación usando el ResourceLocation que viene del JSON
-            IConstellation cst = (registry != null) ? registry.getValue(new ResourceLocation(key)) : null;
+            IConstellation cst = RegistriesAS.REGISTRY_CONSTELLATIONS.getValue(new ResourceLocation(key));
 
             if (cst == null) {
                 throw new JsonSyntaxException(String.format("Unknown constellation: %s - at constellations[%s]", key, idx));

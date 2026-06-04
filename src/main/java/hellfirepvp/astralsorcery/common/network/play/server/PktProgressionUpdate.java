@@ -20,6 +20,8 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.ChatFormatting;
 import net.minecraft.world.entity.player.Player;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.fml.LogicalSide;
 import net.minecraftforge.network.NetworkEvent;
 
@@ -64,36 +66,40 @@ public class PktProgressionUpdate extends ASPacket<PktProgressionUpdate> {
     @Nonnull
     @Override
     public Decoder<PktProgressionUpdate> decoder() {
-        return buffer ->
-                new PktProgressionUpdate(
-                        ByteBufUtils.readOptional(buffer, buf -> ByteBufUtils.readEnumValue(buf, ProgressionTier.class)),
-                        ByteBufUtils.readOptional(buffer, buf -> ByteBufUtils.readEnumValue(buf, ResearchProgression.class)));
+        return buffer -> new PktProgressionUpdate(
+                ByteBufUtils.readOptional(buffer, buf -> ByteBufUtils.readEnumValue(buf, ProgressionTier.class)),
+                ByteBufUtils.readOptional(buffer, buf -> ByteBufUtils.readEnumValue(buf, ResearchProgression.class))
+        );
     }
 
     @Nonnull
     @Override
     public Handler<PktProgressionUpdate> handler() {
-        return new Handler<PktProgressionUpdate>() {
-            @Override
-            public void handleClient(PktProgressionUpdate packet, NetworkEvent.Context context) {
-                context.enqueueWork(() -> {
-                    if (packet.tier != null) {
-                        Minecraft.getInstance().player.sendSystemMessage(
-                                Component.translatable("astralsorcery.progress.gain.progress.chat")
-                                        .withStyle(ChatFormatting.BLUE));
-                    }
-                    if (packet.prog != null) {
-                        Minecraft.getInstance().player.sendSystemMessage(
-                                Component.translatable("astralsorcery.progress.gain.research.chat", packet.prog.getName())
-                                        .withStyle(ChatFormatting.AQUA));
-                    }
-                    packet.refreshJournal();
-                });
+        return (packet, context, side) -> {
+            if (side.isClient()) {
+                handleClient(packet, context);
             }
-
-            @Override
-            public void handle(PktProgressionUpdate packet, NetworkEvent.Context context, LogicalSide side) {}
         };
+    }
+
+    @OnlyIn(Dist.CLIENT)
+    private void handleClient(PktProgressionUpdate packet, NetworkEvent.Context context) {
+        context.enqueueWork(() -> {
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.player != null) {
+                if (packet.tier != null) {
+                    mc.player.sendSystemMessage(
+                            Component.translatable("astralsorcery.progress.gain.progress.chat")
+                                    .withStyle(ChatFormatting.BLUE));
+                }
+                if (packet.prog != null) {
+                    mc.player.sendSystemMessage(
+                            Component.translatable("astralsorcery.progress.gain.research.chat", packet.prog.getName())
+                                    .withStyle(ChatFormatting.AQUA));
+                }
+                packet.refreshJournal();
+            }
+        });
     }
 
     private void refreshJournal() {

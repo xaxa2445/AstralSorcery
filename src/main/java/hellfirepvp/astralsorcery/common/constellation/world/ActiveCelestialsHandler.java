@@ -24,13 +24,22 @@ public class ActiveCelestialsHandler {
 
     public static LinkedList<RenderPosition> availablePositions = new LinkedList<>();
 
-    private final Map<IConstellation, RenderPosition> activePositions = new HashMap<>();
+    private volatile Map<IConstellation, RenderPosition> activePositions = Map.of();
 
     public void updatePositions(LinkedList<IConstellation> activeConstellations) {
-        activePositions.clear();
-        for (int i = 0; i < Math.min(activeConstellations.size(), availablePositions.size()); i++) {
-            activePositions.put(activeConstellations.get(i), availablePositions.get(i));
+        if (activeConstellations == null) return;
+
+        // CORRECCIÓN: Construimos el nuevo estado en un mapa local aislado
+        Map<IConstellation, RenderPosition> newPositions = new HashMap<>();
+        int limit = Math.min(activeConstellations.size(), availablePositions.size());
+
+        for (int i = 0; i < limit; i++) {
+            newPositions.put(activeConstellations.get(i), availablePositions.get(i));
         }
+
+        // SWAP ATÓMICO: Reemplazamos el mapa viejo por el nuevo de un solo golpe.
+        // El renderizador jamás volverá a leer un mapa limpio o incompleto.
+        this.activePositions = Collections.unmodifiableMap(newPositions);
     }
 
     public Map<IConstellation, RenderPosition> getCurrentRenderPositions() {

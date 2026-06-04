@@ -31,7 +31,6 @@ public class SkyRenderEventHandler {
     private static ChainingSkyRenderer astralSkyRenderer;
 
     public static void onRender(RenderLevelStageEvent event) {
-        // En 1.20.1, el renderizado de cielo personalizado se inyecta en la etapa AFTER_SKY
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_SKY) {
             return;
         }
@@ -40,27 +39,27 @@ public class SkyRenderEventHandler {
         if (world != null) {
             DimensionSpecialEffects effects = world.effects();
 
-            // SkyType.NORMAL equivale al antiguo FogType.NORMAL
             if (effects.skyType() == DimensionSpecialEffects.SkyType.NORMAL) {
                 String strDimKey = world.dimension().location().toString();
 
-                if (RenderingConfig.CONFIG.dimensionsWithSkyRendering.get().contains(strDimKey)) {
+                // --- APLICAR PARCHE DE SEGURIDAD AQUÍ TAMBIÉN ---
+                try {
+                    if (RenderingConfig.CONFIG.dimensionsWithSkyRendering.get().contains(strDimKey)) {
+                        if (astralSkyRenderer == null) {
+                            astralSkyRenderer = new ChainingSkyRenderer(effects);
+                        }
 
-                    // --- AQUÍ ESTÁ EL TRUCO ---
-                    // Solo creamos el objeto si es nulo (la primera vez que entramos al mundo)
-                    if (astralSkyRenderer == null) {
-                        // Le pasamos los 'effects' que el constructor original pide
-                        astralSkyRenderer = new ChainingSkyRenderer(effects);
+                        astralSkyRenderer.render(
+                                mc.levelRenderer,
+                                event.getPoseStack(),
+                                event.getPartialTick(),
+                                world,
+                                mc
+                        );
                     }
-                    int ticks = Minecraft.getInstance().gui.getGuiTicks();
-                    // Llamamos al renderizado
-                    astralSkyRenderer.render(
-                            mc.levelRenderer,           // 1. LevelRenderer (Lo que pedía el error)
-                            event.getPoseStack(),       // 2. PoseStack
-                            event.getPartialTick(),     // 3. float (pTicks)
-                            world,                      // 4. ClientLevel
-                            mc                          // 5. Minecraft instance
-                    );
+                } catch (IllegalStateException e) {
+                    // Si la configuración aún no está cargada, omitimos este frame de renderizado
+                    // para evitar el crash de acceso temprano.
                 }
             }
         }
@@ -72,19 +71,27 @@ public class SkyRenderEventHandler {
             String strDimKey = world.dimension().location().toString();
             DimensionSpecialEffects effects = world.effects();
 
-            if (effects.skyType() == DimensionSpecialEffects.SkyType.NORMAL &&
-                    RenderingConfig.CONFIG.dimensionsWithSkyRendering.get().contains(strDimKey) &&
-                    !RenderingConfig.CONFIG.dimensionsWithOnlyConstellationRendering.get().contains(strDimKey)) {
+            if (effects.skyType() == DimensionSpecialEffects.SkyType.NORMAL) {
+                // --- PARCHE DE SEGURIDAD ---
+                try {
+                    boolean hasSkyRendering = RenderingConfig.CONFIG.dimensionsWithSkyRendering.get().contains(strDimKey);
+                    boolean onlyConstellations = RenderingConfig.CONFIG.dimensionsWithOnlyConstellationRendering.get().contains(strDimKey);
 
-                WorldContext ctx = SkyHandler.getContext(world, LogicalSide.CLIENT);
+                    if (hasSkyRendering && !onlyConstellations) {
+                        WorldContext ctx = SkyHandler.getContext(world, LogicalSide.CLIENT);
 
-                if (ctx != null && ctx.getCelestialEventHandler().getSolarEclipse().isActiveNow()) {
-                    float perc = ctx.getCelestialEventHandler().getSolarEclipsePercent();
-                    perc = 0.05F + (perc * 0.95F);
+                        if (ctx != null && ctx.getCelestialEventHandler().getSolarEclipse().isActiveNow()) {
+                            float perc = ctx.getCelestialEventHandler().getSolarEclipsePercent();
+                            perc = 0.05F + (perc * 0.95F);
 
-                    event.setRed(event.getRed() * perc);
-                    event.setGreen(event.getGreen() * perc);
-                    event.setBlue(event.getBlue() * perc);
+                            event.setRed(event.getRed() * perc);
+                            event.setGreen(event.getGreen() * perc);
+                            event.setBlue(event.getBlue() * perc);
+                        }
+                    }
+                } catch (IllegalStateException e) {
+                    // Si la configuración no está lista, simplemente no aplicamos efectos personalizados esta vez.
+                    // Esto permite que el renderizado de niebla por defecto de Minecraft continúe sin crashear.
                 }
             }
         }

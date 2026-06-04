@@ -45,7 +45,6 @@ public class AssetPreLoader implements ResourceManagerReloadListener {
 
         initialized = true;
     }
-    // Método para registrar el listener en el bus de eventos de Forge
     public static void register(RegisterClientReloadListenersEvent event) {
         event.registerReloadListener(INSTANCE);
     }

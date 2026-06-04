@@ -81,9 +81,7 @@ public class SimpleAltarRecipeSerializer extends CustomRecipeSerializer<SimpleAl
 
         if (json.has("focus_constellation")) {
             ResourceLocation key = new ResourceLocation(GsonHelper.getAsString(json, "focus_constellation"));
-            IConstellation cst = RegistryManager.ACTIVE
-                    .getRegistry(RegistryConstellations.KEY_CONSTELLATIONS)
-                    .getValue(key);
+            IConstellation cst = RegistriesAS.REGISTRY_CONSTELLATIONS.getValue(key);
             if (cst == null) {
                 throw new JsonSyntaxException("Unknown constellation " + key.toString());
             }
@@ -131,12 +129,7 @@ public class SimpleAltarRecipeSerializer extends CustomRecipeSerializer<SimpleAl
                 final ResourceLocation finalKey = effectKey;
 
                 // Buscamos el efecto del altar barriendo las entradas de tu DeferredRegister moderno
-                AltarRecipeEffect effect = RegistryRecipeTypes.getEffects().stream()
-                        .filter(ro -> ro.getId().equals(finalKey))
-                        .map(net.minecraftforge.registries.RegistryObject::get)
-                        .findFirst()
-                        .orElse(null);
-
+                AltarRecipeEffect effect = RegistriesAS.REGISTRY_ALTAR_EFFECTS.getValue(effectKey);
                 if (effect == null) {
                     throw new com.google.gson.JsonSyntaxException("No altar effect for name " + effectKey + "! (Found at: effects[" + i + "])");
                 }

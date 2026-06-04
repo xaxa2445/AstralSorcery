@@ -49,11 +49,7 @@ public class PerkAttributeEntry implements ConfigDataSet {
             return null;
         }
         ResourceLocation keyAttributeType = new ResourceLocation(split[0]);
-        PerkAttributeType type = RegistryPerkAttributeTypes.REGISTER.getEntries().stream()
-                .filter(ro -> ro.getId().equals(keyAttributeType))
-                .map(net.minecraftforge.registries.RegistryObject::get)
-                .findFirst()
-                .orElse(null);
+        PerkAttributeType type = RegistriesAS.REGISTRY_PERK_ATTRIBUTE_TYPES.getValue(keyAttributeType);
         if (type == null) {
             return null;
         }

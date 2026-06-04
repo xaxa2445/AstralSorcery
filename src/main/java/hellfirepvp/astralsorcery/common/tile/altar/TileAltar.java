@@ -22,9 +22,10 @@ import hellfirepvp.astralsorcery.common.item.base.IConstellationFocus;
 import hellfirepvp.astralsorcery.common.item.wand.WandInteractable;
 import hellfirepvp.astralsorcery.common.lib.RecipeTypesAS;
 import hellfirepvp.astralsorcery.common.lib.SoundsAS;
-import hellfirepvp.astralsorcery.common.lib.TileEntityTypesAS;
+
 import hellfirepvp.astralsorcery.common.network.PacketChannel;
 import hellfirepvp.astralsorcery.common.network.play.server.PktPlayEffect;
+import hellfirepvp.astralsorcery.common.registry.RegistryTileEntities;
 import hellfirepvp.astralsorcery.common.structure.types.StructureType;
 import hellfirepvp.astralsorcery.common.tile.TileSpectralRelay;
 import hellfirepvp.astralsorcery.common.tile.base.network.TileReceiverBase;
@@ -94,7 +95,7 @@ public class TileAltar extends TileReceiverBase<StarlightReceiverAltar> implemen
     private Object clientWaitSound = null;
 
     public TileAltar(BlockPos pos, BlockState state) {
-        super(TileEntityTypesAS.ALTAR, pos, state);
+        super(RegistryTileEntities.ALTAR.get(), pos, state);
         this.inventory = new TileInventoryFiltered(this, () -> 25);
     }
 

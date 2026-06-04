@@ -19,26 +19,20 @@ import java.awt.*;
  * Created by HellFirePvP
  * Date: 03.08.2019 / 17:52
  */
-public class JournalCluster extends Rectangle {
-
+public class JournalCluster {
     public final AbstractRenderableTexture cloudTexture, clusterBackgroundTexture;
-    public int maxX, maxY;
+    public final int x, y, width, height; // En lugar de extender AWT Rectangle
+    public final int maxX, maxY;
 
-    /**
-     * Keep in mind: negative coords are left upper side of the GUI
-     * <p>
-     * uppermost = most negative Y, lowermost = most positive Y
-     * leftmost =  most negative X, rightmost = most positive X
-     * <p>
-     * A wrong definition doesn't affect size calculation, but rendering.
-     */
     public JournalCluster(AbstractRenderableTexture cloudTexture, AbstractRenderableTexture clusterBackgroundTexture,
                           int leftMost, int upperMost, int rightMost, int lowerMost) {
-        super(leftMost, upperMost, rightMost - leftMost, lowerMost - upperMost);
         this.cloudTexture = cloudTexture;
         this.clusterBackgroundTexture = clusterBackgroundTexture;
+        this.x = leftMost;
+        this.y = upperMost;
+        this.width = rightMost - leftMost;
+        this.height = lowerMost - upperMost;
         this.maxX = rightMost;
         this.maxY = lowerMost;
     }
-
 }

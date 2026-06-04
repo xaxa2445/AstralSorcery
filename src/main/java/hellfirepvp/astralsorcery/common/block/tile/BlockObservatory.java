@@ -12,7 +12,8 @@ import hellfirepvp.astralsorcery.common.block.base.CustomItemBlock;
 import hellfirepvp.astralsorcery.common.block.base.LargeBlock;
 import hellfirepvp.astralsorcery.common.block.properties.PropertiesMisc;
 import hellfirepvp.astralsorcery.common.container.factory.ContainerObservatoryProvider;
-import hellfirepvp.astralsorcery.common.lib.TileEntityTypesAS;
+
+import hellfirepvp.astralsorcery.common.registry.RegistryTileEntities;
 import hellfirepvp.astralsorcery.common.tile.TileObservatory;
 import hellfirepvp.astralsorcery.common.util.MiscUtils;
 import net.minecraft.core.BlockPos;
@@ -71,7 +72,7 @@ public class BlockObservatory extends BaseEntityBlock implements LargeBlock, Cus
         // worldIn.isRemote -> worldIn.isClientSide
         if (!worldIn.isClientSide()) {
             TileObservatory observatory = MiscUtils.getTileAt(worldIn, pos, TileObservatory.class, false);
-            // !player.isCrouching() -> !player.isCrouching()
+            // !player. -> !player.isCrouching()
             if (observatory != null && observatory.isUsable() && !player.isCrouching()) {
                 Entity entity = observatory.findRideableObservatoryEntity();
                 if (entity != null) {
@@ -104,6 +105,6 @@ public class BlockObservatory extends BaseEntityBlock implements LargeBlock, Cus
     @Nullable
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return TileEntityTypesAS.OBSERVATORY.create(pos, state);
+        return RegistryTileEntities.OBSERVATORY.get().create(pos, state);
     }
 }

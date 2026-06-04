@@ -92,9 +92,7 @@ public class DistributionHandler {
             this.dayDistributionMap.put(ph.ordinal(), Maps.newHashMap());
         }
         int phaseCount = MoonPhase.values().length;
-
-        IForgeRegistry<IConstellation> registry = RegistryManager.ACTIVE.getRegistry(RegistryConstellations.KEY_CONSTELLATIONS);
-        for (IConstellation cst : registry.getValues()) {
+        for (IConstellation cst : RegistriesAS.REGISTRY_CONSTELLATIONS) {
             if (cst instanceof IWeakConstellation) {
                 MoonPhase offsetPhase = this.ctx.getConstellationHandler().getOffset(cst);
                 // If it didn't get a mapping by the constellation handler it won't show up either.

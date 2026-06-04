@@ -25,6 +25,7 @@ import hellfirepvp.astralsorcery.common.util.data.Vector3;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import org.joml.Matrix4f;
 import org.lwjgl.opengl.GL11;
@@ -383,35 +384,49 @@ public class ScreenJournalProgressionRenderer {
         RenderSystem.disableBlend();
     }
 
-    private void drawBackground(GuiGraphics renderStack, float zLevel) {
-        float br = 0.35F;
-        TexturesAS.TEX_GUI_BACKGROUND_DEFAULT.bindTexture();
-        RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX, buf -> {
-            Matrix4f offset = renderStack.pose().last().pose();
-            buf.vertex(offset, realCoordLowerX,                   realCoordLowerY + realRenderHeight, zLevel).color(br, br, br, 1.0F).uv(0, 1).endVertex();
-            buf.vertex(offset, realCoordLowerX + realRenderWidth, realCoordLowerY + realRenderHeight, zLevel).color(br, br, br, 1.0F).uv(1, 1).endVertex();
-            buf.vertex(offset, realCoordLowerX + realRenderWidth, realCoordLowerY,                    zLevel).color(br, br, br, 1.0F).uv(1, 0).endVertex();
-            buf.vertex(offset, realCoordLowerX,                   realCoordLowerY,                    zLevel).color(br, br, br, 1.0F).uv(0, 0).endVertex();
-        });
+    private void drawBackground(GuiGraphics guiGraphics, float zLevel) {
+        // 1. Obtener el ResourceLocation de forma directa
+        ResourceLocation textureLoc = TexturesAS.TEX_GUI_BACKGROUND_DEFAULT.getTextureLocation();
+
+        // 2. IMPORTANTE: Esto asegura que el shader sepa que va a dibujar una textura
+        RenderSystem.setShader(GameRenderer::getPositionTexShader);
+        RenderSystem.setShaderTexture(0, textureLoc);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F); // Aseguramos que no haya tintes
+
+        // 3. Dibujar usando el sistema nativo de GuiGraphics
+        // Esto evita usar el VertexFormat antiguo que suele fallar en 1.20.1
+        guiGraphics.blit(textureLoc,
+                (int)realCoordLowerX, (int)realCoordLowerY,
+                0, 0,
+                (int)realRenderWidth, (int)realRenderHeight,
+                (int)realRenderWidth, (int)realRenderHeight);
     }
 
-    private void drawStarParallaxLayers(GuiGraphics renderStack, float scalePosX, float scalePosY, float zLevel) {
-        TexturesAS.TEX_GUI_STARFIELD_OVERLAY.bindTexture();
+    private void drawStarParallaxLayers(GuiGraphics graphics, float scalePosX, float scalePosY, float zLevel) {
+        // 1. Configurar Shader y Textura (reemplaza bindTexture)
+        RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.setShaderTexture(0, TexturesAS.TEX_GUI_STARFIELD_OVERLAY.getTextureLocation());
+
+        // 2. Aplicar el blending definido en tu clase Blending
         RenderSystem.enableBlend();
         Blending.OVERLAYDARK.apply();
 
         float offsetX = scalePosX / 2000F;
         float offsetY = scalePosY / 1000F;
 
+        // 3. Renderizado modernizado
         RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX, buf -> {
-            drawStarOverlay(buf, renderStack, zLevel, offsetX, offsetY, 2F);
-            drawStarOverlay(buf, renderStack, zLevel, offsetX, offsetY, 1.5F);
-            drawStarOverlay(buf, renderStack, zLevel, offsetX, offsetY, 1F);
-            drawStarOverlay(buf, renderStack, zLevel, offsetX, offsetY, 0.75F);
-            drawStarOverlay(buf, renderStack, zLevel, offsetX, offsetY, 0.5F);
-            drawStarOverlay(buf, renderStack, zLevel, offsetX, offsetY, 0.3F);
+            // Pasamos el PoseStack proveniente de GuiGraphics
+            drawStarOverlay(buf, graphics, zLevel, offsetX, offsetY, 2F);
+            drawStarOverlay(buf, graphics, zLevel, offsetX, offsetY, 1.5F);
+            drawStarOverlay(buf, graphics, zLevel, offsetX, offsetY, 1F);
+            drawStarOverlay(buf, graphics, zLevel, offsetX, offsetY, 0.75F);
+            drawStarOverlay(buf, graphics, zLevel, offsetX, offsetY, 0.5F);
+            drawStarOverlay(buf, graphics, zLevel, offsetX, offsetY, 0.3F);
         });
 
+        // 4. Limpieza del estado de renderizado
         RenderSystem.defaultBlendFunc();
         RenderSystem.disableBlend();
     }

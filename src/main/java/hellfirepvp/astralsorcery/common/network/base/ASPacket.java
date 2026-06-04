@@ -10,6 +10,7 @@ package hellfirepvp.astralsorcery.common.network.base;
 
 import hellfirepvp.astralsorcery.common.network.PacketChannel;
 import net.minecraft.network.FriendlyByteBuf; // PacketBuffer -> FriendlyByteBuf
+import net.minecraft.util.RandomSource;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.fml.LogicalSide;
@@ -30,7 +31,7 @@ import java.util.function.Supplier;
  */
 public abstract class ASPacket<T extends ASPacket<T>> {
 
-    protected static Random rand = new Random();
+    protected static final Random rand = new Random();
 
     @Nonnull
     public abstract Encoder<T> encoder();
@@ -41,40 +42,40 @@ public abstract class ASPacket<T extends ASPacket<T>> {
     @Nonnull
     public abstract Handler<T> handler();
 
-    public static interface Encoder<T extends ASPacket<T>> extends BiConsumer<T, FriendlyByteBuf> {}
+    public interface Encoder<T extends ASPacket<T>>
+            extends BiConsumer<T, FriendlyByteBuf> {}
 
-    public static interface Decoder<T extends ASPacket<T>> extends Function<FriendlyByteBuf, T> {}
+    public interface Decoder<T extends ASPacket<T>>
+            extends Function<FriendlyByteBuf, T> {}
 
-    public static interface Handler<T extends ASPacket<T>> extends BiConsumer<T, NetworkEvent.Context> {
+    protected final void replyWith(T packet, NetworkEvent.Context ctx) {
+        PacketChannel.CHANNEL.reply(packet, ctx);
+    }
+
+    public interface Handler<T extends ASPacket<T>>
+            extends BiConsumer<T, NetworkEvent.Context> {
 
         @Override
-        default void accept(T t, NetworkEvent.Context ctx) {
-            // Ya no necesitamos llamar a contextSupplier.get()
-            switch (ctx.getDirection().getReceptionSide()) {
-                case CLIENT:
-                    this.handleClient(t, ctx);
-                    break;
-                case SERVER:
-                    this.handleServer(t, ctx);
-                    break;
+        default void accept(T packet, NetworkEvent.Context ctx) {
+
+            if (ctx.getDirection().getReceptionSide().isClient()) {
+                handleClient(packet, ctx);
+            } else {
+                handleServer(packet, ctx);
             }
+
             ctx.setPacketHandled(true);
         }
 
         @OnlyIn(Dist.CLIENT)
         default void handleClient(T packet, NetworkEvent.Context context) {
-            this.handle(packet, context, LogicalSide.CLIENT);
+            handle(packet, context, LogicalSide.CLIENT);
         }
 
         default void handleServer(T packet, NetworkEvent.Context context) {
-            this.handle(packet, context, LogicalSide.SERVER);
+            handle(packet, context, LogicalSide.SERVER);
         }
 
         void handle(T packet, NetworkEvent.Context context, LogicalSide side);
-
-    }
-
-    protected final void replyWith(T packet, NetworkEvent.Context ctx) {
-        PacketChannel.CHANNEL.reply(packet, ctx);
     }
 }

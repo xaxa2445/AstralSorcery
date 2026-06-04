@@ -17,6 +17,7 @@ import hellfirepvp.astralsorcery.common.crystal.property.*;
 import hellfirepvp.astralsorcery.common.crystal.source.Crystal;
 import hellfirepvp.astralsorcery.common.crystal.source.Ritual;
 
+import hellfirepvp.astralsorcery.common.perk.modifier.PerkAttributeModifier;
 import hellfirepvp.astralsorcery.common.starlight.transmission.base.crystal.IndependentCrystalSource;
 import hellfirepvp.astralsorcery.common.tile.TileCollectorCrystal;
 import hellfirepvp.astralsorcery.common.tile.TileRitualPedestal;
@@ -29,6 +30,10 @@ import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.RegistryObject;
 
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
 import java.util.function.Supplier;
 
 import static hellfirepvp.astralsorcery.common.lib.CrystalPropertiesAS.*;
@@ -57,6 +62,16 @@ public class RegistryCrystalProperties {
     public static final DeferredRegister<CrystalAttributes> ATTRIBUTES_REGISTER =
             DeferredRegister.create(KEY_CRYSTAL_ATTRIBUTES, AstralSorcery.MODID);
 
+    private static final List<CrystalProperty> EFFECTS = new ArrayList<>();
+
+    public static void addProperty(CrystalProperty effect) {
+        EFFECTS.add(effect);
+    }
+
+    public static Collection<CrystalProperty> getProperty() {
+        return Collections.unmodifiableCollection(EFFECTS);
+    }
+
     public static final RegistryObject<CrystalProperty> PROPERTY_SIZE = PROPERTIES_REGISTER.register("size", PropertySize::new);
     public static final RegistryObject<CrystalProperty> PROPERTY_PURITY = PROPERTIES_REGISTER.register("purity", PropertyPurity::new);
     public static final RegistryObject<CrystalProperty> PROPERTY_SHAPE = PROPERTIES_REGISTER.register("shape", PropertyShape::new);
@@ -84,6 +99,16 @@ public class RegistryCrystalProperties {
     public static PropertySource<TileRitualPedestal, Ritual> SOURCE_TILE_RITUAL_PEDESTAL;
     public static PropertySource<IndependentCrystalSource, Crystal> SOURCE_COLLECTOR_CRYSTAL;
     public static PropertySource<TileCollectorCrystal, Crystal> SOURCE_TILE_COLLECTOR_CRYSTAL;
+
+    private static final List<CrystalAttributes> ATTRIBUTES = new ArrayList<>();
+
+    public static void addAttribute(CrystalAttributes effect) {
+        ATTRIBUTES.add(effect);
+    }
+
+    public static Collection<CrystalAttributes> getAttribute() {
+        return Collections.unmodifiableCollection(ATTRIBUTES);
+    }
 
     public static CrystalAttributes CREATIVE_CRYSTAL_TOOL_ATTRIBUTES;
     public static CrystalAttributes WORLDGEN_SHRINE_COLLECTOR_ATTRIBUTES;

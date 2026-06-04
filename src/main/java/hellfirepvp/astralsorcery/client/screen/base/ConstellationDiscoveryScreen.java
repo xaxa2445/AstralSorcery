@@ -297,8 +297,8 @@ public abstract class ConstellationDiscoveryScreen<D extends ConstellationDiscov
 
             boolean didMatch = true;
             for (StarConnection cstConnection : cst.getStarConnections()) {
-                Rectangle.Float rctFrom = info.frameDrawInformation.get(cstConnection.getLeft());
-                Rectangle.Float rctTo = info.frameDrawInformation.get(cstConnection.getRight());
+                Rectangle.Float rctFrom = info.getRectForStar(cstConnection.getLeft());
+                Rectangle.Float rctTo = info.getRectForStar(cstConnection.getRight());
                 if (rctFrom == null || rctTo == null) {
                     didMatch = false;
                     break;
@@ -390,6 +390,21 @@ public abstract class ConstellationDiscoveryScreen<D extends ConstellationDiscov
         protected ConstellationDisplayInformation(Point renderPosition, float renderSize) {
             this.renderPosition = renderPosition;
             this.renderSize = renderSize;
+        }
+
+        public Rectangle.Float getRectForStar(StarLocation location) {
+            // 1. Intentar acceso directo (lo más rápido)
+            Rectangle.Float rct = this.frameDrawInformation.get(location);
+            if (rct != null) return rct;
+
+            // 2. Acceso de respaldo: buscar por valor (x, y) si la llave falló
+            for (Map.Entry<StarLocation, Rectangle.Float> entry : this.frameDrawInformation.entrySet()) {
+                StarLocation key = entry.getKey();
+                if (key.x == location.x && key.y == location.y) {
+                    return entry.getValue();
+                }
+            }
+            return null; // Realmente no existe
         }
 
         public Point getRenderPosition() {

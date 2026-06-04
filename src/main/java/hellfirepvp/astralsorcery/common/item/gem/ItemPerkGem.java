@@ -61,9 +61,9 @@ public abstract class ItemPerkGem extends Item implements GemSocketItem {
     }
 
     @Override
-    public <T extends AbstractPerk & GemSocketPerk> boolean canBeInserted(
+    public boolean canBeInserted(
             ItemStack stack,
-            T perk,
+            GemSocketPerk perk,
             Player player,
             PlayerProgress progress,
             LogicalSide side
@@ -72,9 +72,9 @@ public abstract class ItemPerkGem extends Item implements GemSocketItem {
     }
 
     @Override
-    public <T extends AbstractPerk & GemSocketPerk> List<DynamicAttributeModifier> getModifiers(
+    public List<DynamicAttributeModifier> getModifiers(
             ItemStack stack,
-            T perk,
+            GemSocketPerk perk,
             Player player,
             LogicalSide side
     ) {

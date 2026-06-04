@@ -8,6 +8,7 @@
 
 package hellfirepvp.astralsorcery.client.screen.base;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.systems.RenderSystem;
 import hellfirepvp.astralsorcery.client.resource.AbstractRenderableTexture;
@@ -29,11 +30,12 @@ import java.awt.*;
  * Created by HellFirePvP
  * Date: 02.08.2019 / 20:33
  */
-public class WidthHeightScreen extends InputScreen {
+public class WidthHeightScreen extends InputScreen implements IWidthHeightScreen {
 
     protected final int guiHeight;
     protected final int guiWidth;
     protected int guiLeft, guiTop;
+    private float blitOffset = 0F;
 
     protected boolean closeWithInventoryKey = true;
 
@@ -58,8 +60,8 @@ public class WidthHeightScreen extends InputScreen {
         return this.guiTop;
     }
 
-    public int getGuiZLevel() {
-        return 0;
+    public float getGuiZLevel() {
+        return this.blitOffset; // Devuelve el entero como antes
     }
 
     public int getGuiWidth() {
@@ -75,36 +77,47 @@ public class WidthHeightScreen extends InputScreen {
     }
 
     private void initComponents() {
-        guiLeft = width / 2 - guiWidth / 2;
-        guiTop = height / 2 - guiHeight / 2;
+        // 'width' y 'height' pertenecen a la clase Screen nativa de Minecraft
+        this.guiLeft = this.width / 2 - this.guiWidth / 2;
+        this.guiTop = this.height / 2 - this.guiHeight / 2;
     }
 
-    protected void drawWHRect(GuiGraphics renderStack, AbstractRenderableTexture resource) {
-        PoseStack poseStack = renderStack.pose();
-        //Whoever disables blending on GUI overlays, your states bleed into following GUIs
+    protected void drawWHRect(GuiGraphics graphics, AbstractRenderableTexture resource) {
         RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
+        Blending.DEFAULT.apply();
+
+        // Cambia el shader a uno que acepte colores, ya que tu formato es POSITION_COLOR_TEX
+        RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
+
+        // AHORA SÍ: El shader recibirá este color blanco y el azul desaparecerá
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
 
-        resource.bindTexture();
+        RenderSystem.setShaderTexture(0, resource.getTextureLocation());
 
-        Matrix4f matrix = poseStack.last().pose();
-        RenderingGuiUtils.drawRect(matrix, guiLeft, guiTop, this.getGuiZLevel(), guiWidth, guiHeight);
+        Matrix4f matrix = graphics.pose().last().pose();
+
+        RenderingGuiUtils.drawTexturedRect(
+                matrix,
+                guiLeft, guiTop,
+                this.getGuiZLevel(),
+                guiWidth, guiHeight,
+                resource.getUOffset(), resource.getVOffset(),
+                resource.getUWidth(), resource.getVWidth()
+        );
+
+        RenderSystem.disableBlend();
     }
 
     @Override
-    public boolean charTyped(char charCode, int keyModifiers) {
-        if (super.charTyped(charCode, keyModifiers)) {
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (super.keyPressed(keyCode, scanCode, modifiers)) {
             return true;
         }
 
-        if (closeWithInventoryKey && Minecraft.getInstance().options.keyInventory.isDown()) {
+        // Verifica si es la tecla de inventario configurada por el jugador de forma dinámica
+        if (this.closeWithInventoryKey && Minecraft.getInstance().options.keyInventory.isActiveAndMatches(InputConstants.getKey(keyCode, scanCode))) {
             this.onClose();
-
-            if (Minecraft.getInstance().screen == null) {
-                Minecraft.getInstance().mouseHandler.grabMouse();
-            }
+            return true;
         }
         return false;
     }
@@ -117,10 +130,6 @@ public class WidthHeightScreen extends InputScreen {
 
         if (button == 1 && shouldRightClickCloseScreen(mouseX, mouseY)) {
             this.onClose();
-
-            if (Minecraft.getInstance().screen == null) {
-                Minecraft.getInstance().mouseHandler.grabMouse();
-            }
             return true;
         }
         return false;

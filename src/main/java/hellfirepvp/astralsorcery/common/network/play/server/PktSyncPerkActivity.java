@@ -98,45 +98,36 @@ public class PktSyncPerkActivity extends ASPacket<PktSyncPerkActivity> {
     @Nonnull
     @Override
     public Handler<PktSyncPerkActivity> handler() {
-        return new Handler<PktSyncPerkActivity>() {
-            @Override
-            @OnlyIn(Dist.CLIENT)
-            public void handleClient(PktSyncPerkActivity packet, NetworkEvent.Context context) {
-                context.enqueueWork(() -> {
-                    Player player = Minecraft.getInstance().player;
-                    if (player == null) {
-                        return;
-                    }
-
-                    switch (packet.type) {
-                        case CLEARALL:
-                            PerkEffectHelper.clientClearAllPerks();
-                            break;
-                        case REMOVE_LISTED:
-                            List<AbstractPerk> perks = packet.perkKeys.stream()
-                                    .map(key -> PerkTree.PERK_TREE.getPerk(LogicalSide.CLIENT, key))
-                                    .filter(Optional::isPresent)
-                                    .map(Optional::get)
-                                    .collect(Collectors.toList());
-                            PerkEffectHelper.modifySources(player, LogicalSide.CLIENT, perks, PerkEffectHelper.Action.REMOVE);
-                            break;
-                        case UNLOCKALL:
-                            PerkEffectHelper.clientRefreshAllPerks();
-                            break;
-                        case DATACHANGE:
-                            PerkTree.PERK_TREE.getPerk(LogicalSide.CLIENT, packet.perkKey).ifPresent(perk -> {
-                                PerkEffectHelper.clientChangePerkData(perk, packet.oldData, packet.newData);
-                            });
-                            break;
-                        default:
-                            break;
-                    }
-                });
+        return (packet, context, side) -> {
+            if (side.isClient()) {
+                handleClient(packet, context);
             }
-
-            @Override
-            public void handle(PktSyncPerkActivity packet, NetworkEvent.Context context, LogicalSide side) {}
         };
+    }
+
+    @OnlyIn(Dist.CLIENT)
+    private void handleClient(PktSyncPerkActivity packet, NetworkEvent.Context context) {
+        context.enqueueWork(() -> {
+            Player player = Minecraft.getInstance().player;
+            if (player == null) return;
+
+            if (packet.type == null) return;
+
+            switch (packet.type) {
+                case CLEARALL -> PerkEffectHelper.clientClearAllPerks();
+                case REMOVE_LISTED -> {
+                    List<AbstractPerk> perks = packet.perkKeys.stream()
+                            .map(key -> PerkTree.PERK_TREE.getPerk(LogicalSide.CLIENT, key))
+                            .filter(Optional::isPresent)
+                            .map(Optional::get)
+                            .collect(Collectors.toList());
+                    PerkEffectHelper.modifySources(player, LogicalSide.CLIENT, perks, PerkEffectHelper.Action.REMOVE);
+                }
+                case UNLOCKALL -> PerkEffectHelper.clientRefreshAllPerks();
+                case DATACHANGE -> PerkTree.PERK_TREE.getPerk(LogicalSide.CLIENT, packet.perkKey)
+                        .ifPresent(perk -> PerkEffectHelper.clientChangePerkData(perk, packet.oldData, packet.newData));
+            }
+        });
     }
 
     public static enum Type {

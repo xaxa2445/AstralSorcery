@@ -46,8 +46,6 @@ import net.minecraftforge.registries.RegistryObject;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Consumer;
-import static hellfirepvp.astralsorcery.common.lib.WorldGenerationAS.Features.*;
-import static hellfirepvp.astralsorcery.common.lib.WorldGenerationAS.Structures.*;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -63,22 +61,20 @@ import java.util.function.Consumer;
  */
 public class RegistryWorldGeneration {
 
-    public static final DeferredRegister<Feature<?>> FEATURES =
-            DeferredRegister.create(ForgeRegistries.FEATURES, AstralSorcery.MODID);
-
+    // Registro de los TIPOS de estructura (CODEC)
     public static final DeferredRegister<StructureType<?>> STRUCTURE_TYPES =
             DeferredRegister.create(Registries.STRUCTURE_TYPE, AstralSorcery.MODID);
 
+    // Registro de las PIEZAS de estructura (el constructor de tus piezas)
     public static final DeferredRegister<StructurePieceType> STRUCTURE_PIECES =
             DeferredRegister.create(Registries.STRUCTURE_PIECE, AstralSorcery.MODID);
 
     public static void init(IEventBus bus) {
-        FEATURES.register(bus);
         STRUCTURE_TYPES.register(bus);
         STRUCTURE_PIECES.register(bus);
     }
 
-    // Registro de Piezas con Lambda Explícita para evitar el error de constructor
+    // Registro de las Piezas (Esto es lo que necesita tu clase AncientShrineStructure)
     public static final RegistryObject<StructurePieceType> ANCIENT_SHRINE_PIECE =
             STRUCTURE_PIECES.register("ancient_shrine", () -> AncientShrineStructure::new);
 
@@ -88,7 +84,7 @@ public class RegistryWorldGeneration {
     public static final RegistryObject<StructurePieceType> SMALL_SHRINE_PIECE =
             STRUCTURE_PIECES.register("small_shrine", () -> SmallShrineStructure::new);
 
-    // Tipos de Estructura
+    // Registro de los Tipos
     public static final RegistryObject<StructureType<FeatureAncientShrineStructure>> ANCIENT_SHRINE =
             STRUCTURE_TYPES.register("ancient_shrine", () -> () -> FeatureAncientShrineStructure.CODEC);
 

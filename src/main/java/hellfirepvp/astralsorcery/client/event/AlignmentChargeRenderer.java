@@ -13,6 +13,7 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import hellfirepvp.astralsorcery.client.lib.SpritesAS;
 import hellfirepvp.astralsorcery.client.resource.BlockAtlasTexture;
+import hellfirepvp.astralsorcery.client.util.Blending;
 import hellfirepvp.astralsorcery.client.util.RenderingGuiUtils;
 import hellfirepvp.astralsorcery.client.util.RenderingUtils;
 import hellfirepvp.astralsorcery.common.auxiliary.charge.AlignmentChargeHandler;
@@ -22,8 +23,10 @@ import hellfirepvp.astralsorcery.common.lib.ColorsAS;
 import hellfirepvp.observerlib.common.util.tick.ITickHandler;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.world.entity.EquipmentSlot; // EquipmentSlotType -> EquipmentSlot
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.util.Tuple;
 import net.minecraft.world.level.GameType;
@@ -78,10 +81,9 @@ public class AlignmentChargeRenderer implements ITickHandler {
         int screenHeight = graphics.guiHeight();
         int barWidth = 194;
         int offsetLeft = screenWidth / 2 - barWidth / 2;
-        int offsetTop = screenHeight + 3 - 81; //*sigh* vanilla
+        int offsetTop = screenHeight + 3 - 81; // *sigh* vanilla
 
-        Player
-                player = Minecraft.getInstance().player;
+        Player player = Minecraft.getInstance().player;
         float percFilled = AlignmentChargeHandler.INSTANCE.getFilledPercentage(player, LogicalSide.CLIENT);
 
         boolean hasEnoughCharge = true;
@@ -109,26 +111,35 @@ public class AlignmentChargeRenderer implements ITickHandler {
         Color usageColor = hasEnoughCharge ? ColorsAS.OVERLAY_CHARGE_USAGE : ColorsAS.OVERLAY_CHARGE_MISSING;
 
         RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
+        Blending.DEFAULT.apply(); // Integra tu enum de mezclas
 
-        SpritesAS.SPR_OVERLAY_CHARGE.bindTexture();
+        // CORREGIDO: Configurar el Shader para el renderizado del buffer
+        RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
+
+        // CORREGIDO: Enlazado de textura moderno para la barra cargada
+        RenderSystem.setShaderTexture(0, SpritesAS.SPR_OVERLAY_CHARGE.getTextureLocation());
         RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX, buf -> {
             RenderingGuiUtils.rect(buf, graphics, offsetLeft, offsetTop, 10, width, 54)
-                    .color(1F, 1F, 1F, this.alphaReveal)
+                    .color(1.0F, 1.0F, 1.0F, this.alphaReveal)
                     .tex(uColored, vColored + 0.002F, uLengthCharge, SpritesAS.SPR_OVERLAY_CHARGE.getVWidth() - 0.002F)
                     .draw();
         });
 
-        SpritesAS.SPR_OVERLAY_CHARGE_COLORLESS.bindTexture();
+        // CORREGIDO: Enlazado de textura moderno para la barra de uso/costo
+        RenderSystem.setShaderTexture(0, SpritesAS.SPR_OVERLAY_CHARGE_COLORLESS.getTextureLocation());
         RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX, buf -> {
+            // CORREGIDO: Conversión a float de los canales RGB pasándolos de 0.0f a 1.0f
             RenderingGuiUtils.rect(buf, graphics, offsetLeft + width, offsetTop, 10, usageWidth, 54)
-                    .color(usageColor.getRed(), usageColor.getGreen(), usageColor.getBlue(), (int) (this.alphaReveal * 255F))
+                    .color(usageColor.getRed() / 255.0F, usageColor.getGreen() / 255.0F, usageColor.getBlue() / 255.0F, this.alphaReveal)
                     .tex(uColorless + uLengthCharge, vColorless + 0.002F, uLengthUsage, SpritesAS.SPR_OVERLAY_CHARGE_COLORLESS.getVWidth() - 0.002F)
                     .draw();
         });
 
+        // Limpieza de estados
         RenderSystem.disableBlend();
-        BlockAtlasTexture.getInstance().bindTexture();
+
+        // CORREGIDO: Restaurar el enlazado del Atlas de texturas de bloques al canal 0 de forma moderna
+        RenderSystem.setShaderTexture(0, InventoryMenu.BLOCK_ATLAS);
     }
 
     @Override

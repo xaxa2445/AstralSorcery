@@ -53,25 +53,28 @@ public class PktOpenGui extends ASPacket<PktOpenGui> {
     @Nonnull
     @Override
     public Decoder<PktOpenGui> decoder() {
-        return buffer -> {
-            return new PktOpenGui(ByteBufUtils.readEnumValue(buffer, GuiType.class), ByteBufUtils.readNBTTag(buffer));
-        };
+        return buffer -> new PktOpenGui(
+                ByteBufUtils.readEnumValue(buffer, GuiType.class),
+                ByteBufUtils.readNBTTag(buffer)
+        );
     }
 
     @Nonnull
     @Override
     public Handler<PktOpenGui> handler() {
-        return new Handler<PktOpenGui>() {
-            @Override
-            @OnlyIn(Dist.CLIENT)
-            public void handleClient(PktOpenGui packet, NetworkEvent.Context context) {
-                if (Minecraft.getInstance().player != null) {
-                    context.enqueueWork(() -> AstralSorcery.getProxy().openGuiClient(packet.type, packet.data));
-                }
+        return (packet, context, side) -> {
+            if (side.isClient()) {
+                handleClient(packet, context);
             }
-
-            @Override
-            public void handle(PktOpenGui packet, NetworkEvent.Context context, LogicalSide side) {}
         };
+    }
+
+    @OnlyIn(Dist.CLIENT)
+    private void handleClient(PktOpenGui packet, NetworkEvent.Context context) {
+        context.enqueueWork(() -> {
+            if (Minecraft.getInstance().player != null) {
+                AstralSorcery.getProxy().openGuiClient(packet.type, packet.data);
+            }
+        });
     }
 }

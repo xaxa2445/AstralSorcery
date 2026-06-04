@@ -13,7 +13,6 @@ import com.mojang.blaze3d.vertex.*;
 import hellfirepvp.astralsorcery.client.ClientScheduler;
 import hellfirepvp.astralsorcery.client.lib.TexturesAS;
 import hellfirepvp.astralsorcery.client.screen.base.NavigationArrowScreen;
-import hellfirepvp.astralsorcery.client.util.Blending;
 import hellfirepvp.astralsorcery.client.util.RenderingConstellationUtils;
 import hellfirepvp.astralsorcery.client.util.RenderingDrawUtils;
 import hellfirepvp.astralsorcery.client.util.RenderingUtils;
@@ -22,13 +21,11 @@ import hellfirepvp.astralsorcery.common.constellation.IConstellation;
 import hellfirepvp.astralsorcery.common.data.research.PlayerProgress;
 import hellfirepvp.astralsorcery.common.data.research.ResearchHelper;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.Pose;
 import org.joml.Matrix4f;
 
 import java.awt.*;
@@ -77,45 +74,52 @@ public class ScreenJournalConstellationOverview extends ScreenJournal implements
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
-        PoseStack poseStack = graphics.pose();
-        drawConstellationBackground(poseStack);
+        drawConstellationBackground(graphics);
         drawDefault(graphics, TexturesAS.TEX_GUI_BOOK_FRAME_FULL, mouseX, mouseY);
 
-        // 🔥 equivalente a setBlitOffset(250)
-        poseStack.pushPose();
-        poseStack.translate(0, 0, 250);
+        graphics.pose().pushPose();
+        graphics.pose().translate(0, 0, 250);
 
-        drawNavArrows(poseStack, partialTicks, mouseX, mouseY);
+        drawNavArrows(graphics, partialTicks, mouseX, mouseY);
         drawConstellations(graphics, partialTicks, mouseX, mouseY);
 
-        poseStack.popPose();
+        graphics.pose().popPose();
     }
 
-    private void drawConstellationBackground(PoseStack renderStack) {
-        TexturesAS.TEX_BLACK.bindTexture();
+    private void drawConstellationBackground(GuiGraphics guiGraphics) {
+        // 1. Configurar el shader para TODOS los quads que vienen a continuación
+        RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+
+        // DIBUJAR TEX_BLACK
+        RenderSystem.setShaderTexture(0, TexturesAS.TEX_BLACK.getTextureLocation());
         RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX, buf -> {
-            Matrix4f offset = renderStack.last().pose();
-            buf.vertex(offset, guiLeft + 15,            guiTop + guiHeight - 10, this.getGuiZLevel()).color(1F, 1F, 1F, 1F).uv(0, 1).endVertex();
+            Matrix4f offset = guiGraphics.pose().last().pose();
+            // Nota: He mantenido tu lógica de vértices, solo asegurando que el color pase bien
+            buf.vertex(offset, guiLeft + 15, guiTop + guiHeight - 10, this.getGuiZLevel()).color(1F, 1F, 1F, 1F).uv(0, 1).endVertex();
             buf.vertex(offset, guiLeft + guiWidth - 15, guiTop + guiHeight - 10, this.getGuiZLevel()).color(1F, 1F, 1F, 1F).uv(1, 1).endVertex();
-            buf.vertex(offset, guiLeft + guiWidth - 15, guiTop + 10,             this.getGuiZLevel()).color(1F, 1F, 1F, 1F).uv(1, 0).endVertex();
-            buf.vertex(offset, guiLeft + 15,            guiTop + 10,             this.getGuiZLevel()).color(1F, 1F, 1F, 1F).uv(0, 0).endVertex();
+            buf.vertex(offset, (float)(guiLeft + guiWidth - 15), (float)(guiTop + 10), this.getGuiZLevel()).color(1F, 1F, 1F, 1F).uv(1, 0).endVertex();
+            buf.vertex(offset, guiLeft + 15, guiTop + 10, this.getGuiZLevel()).color(1F, 1F, 1F, 1F).uv(0, 0).endVertex();
         });
 
+        // DIBUJAR TEX_GUI_BACKGROUND_CONSTELLATIONS
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
-        TexturesAS.TEX_GUI_BACKGROUND_CONSTELLATIONS.bindTexture();
+
+        RenderSystem.setShaderTexture(0, TexturesAS.TEX_GUI_BACKGROUND_CONSTELLATIONS.getTextureLocation());
         RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX, buf -> {
-            Matrix4f offset = renderStack.last().pose();
-            buf.vertex(offset, guiLeft + 15,            guiTop + guiHeight - 10, this.getGuiZLevel()).color(0.8F, 0.8F, 1F, 0.7F).uv(0.1F, 0.9F).endVertex();
+            Matrix4f offset = guiGraphics.pose().last().pose();
+            // Usamos tu color especial: azulado con transparencia
+            buf.vertex(offset, guiLeft + 15, guiTop + guiHeight - 10, this.getGuiZLevel()).color(0.8F, 0.8F, 1F, 0.7F).uv(0.1F, 0.9F).endVertex();
             buf.vertex(offset, guiLeft + guiWidth - 15, guiTop + guiHeight - 10, this.getGuiZLevel()).color(0.8F, 0.8F, 1F, 0.7F).uv(0.9F, 0.9F).endVertex();
-            buf.vertex(offset, guiLeft + guiWidth - 15, guiTop + 10,             this.getGuiZLevel()).color(0.8F, 0.8F, 1F, 0.7F).uv(0.9F, 0.1F).endVertex();
-            buf.vertex(offset, guiLeft + 15,            guiTop + 10,             this.getGuiZLevel()).color(0.8F, 0.8F, 1F, 0.7F).uv(0.1F, 0.1F).endVertex();
+            buf.vertex(offset, guiLeft + guiWidth - 15, guiTop + 10, this.getGuiZLevel()).color(0.8F, 0.8F, 1F, 0.7F).uv(0.9F, 0.1F).endVertex();
+            buf.vertex(offset, guiLeft + 15, guiTop + 10, this.getGuiZLevel()).color(0.8F, 0.8F, 1F, 0.7F).uv(0.1F, 0.1F).endVertex();
         });
+
         RenderSystem.disableBlend();
     }
 
     private void drawConstellations(GuiGraphics graphics, float partial, int mouseX, int mouseY) {
-        PoseStack renderStack = graphics.pose();
         this.rectCRenderMap.clear();
         List<IConstellation> cs = constellations.subList(pageId * CONSTELLATIONS_PER_PAGE, Math.min((pageId + 1) * CONSTELLATIONS_PER_PAGE, constellations.size()));
         for (int i = 0; i < cs.size(); i++) {
@@ -128,21 +132,20 @@ public class ScreenJournalConstellationOverview extends ScreenJournal implements
 
     private Rectangle drawConstellation(GuiGraphics graphics, IConstellation display, double offsetX, double offsetY, float zLevel, float partial, int mouseX, int mouseY) {
         Rectangle rect = new Rectangle(Mth.floor(offsetX), Mth.floor(offsetY), width, height);
-        PoseStack renderStack = graphics.pose();
 
-        renderStack.pushPose();
-        renderStack.translate(offsetX + (width / 2F), offsetY + (width / 2F), zLevel);
+        graphics.pose().pushPose();
+        graphics.pose().translate(offsetX + (width / 2F), offsetY + (width / 2F), zLevel);
         if (rect.contains(mouseX, mouseY)) {
-            renderStack.scale(1.1F, 1.1F, 1F);
+            graphics.pose().scale(1.1F, 1.1F, 1F);
         }
-        renderStack.translate(-(width / 2F), -(width / 2F), zLevel);
+        graphics.pose().translate(-(width / 2F), -(width / 2F), zLevel);
 
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
 
         RandomSource rand = RandomSource.create(0x4196A15C91A5E199L);
         RenderingConstellationUtils.renderConstellationIntoGUI(
-                display.getConstellationColor(), display, renderStack,
+                display.getConstellationColor(), display, graphics,
                 0, 0, 0,
                 95, 95, 1.6F,
                 () -> 0.5F + 0.5F * RenderingConstellationUtils.conCFlicker(ClientScheduler.getClientTick(), partial, 12 + rand.nextInt(10)),
@@ -153,14 +156,14 @@ public class ScreenJournalConstellationOverview extends ScreenJournal implements
         Component cstName = display.getConstellationName();
         float fullLength = (width / 2F) - (font.width(cstName) / 2F);
 
-        renderStack.translate(fullLength, 90, 10);
+        graphics.pose().translate(fullLength, 90, 10);
         RenderingDrawUtils.renderStringAt(font, graphics, cstName, 0xBBDDDDDD);
 
-        renderStack.popPose();
+        graphics.pose().popPose();
         return rect;
     }
 
-    private void drawNavArrows(PoseStack renderStack, float partialTicks, int mouseX, int mouseY) {
+    private void drawNavArrows(GuiGraphics renderStack, float partialTicks, int mouseX, int mouseY) {
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
 

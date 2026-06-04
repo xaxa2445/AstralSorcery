@@ -8,9 +8,6 @@
 
 package hellfirepvp.astralsorcery.datagen.data.perks;
 
-
-import hellfirepvp.astralsorcery.common.lib.PerkConvertersAS;
-import hellfirepvp.astralsorcery.common.lib.PerkCustomModifiersAS;
 import hellfirepvp.astralsorcery.common.perk.data.PerkTypeHandler;
 import hellfirepvp.astralsorcery.common.perk.data.builder.PerkDataBuilder;
 import hellfirepvp.astralsorcery.common.perk.data.builder.PerkDataProvider;
@@ -27,7 +24,6 @@ import net.minecraft.resources.ResourceLocation;
 import java.util.function.Consumer;
 
 import static hellfirepvp.astralsorcery.AstralSorcery.key;
-import static hellfirepvp.astralsorcery.common.lib.PerkAttributeTypesAS.*;
 import static hellfirepvp.astralsorcery.common.lib.PerkNamesAS.*;
 import static hellfirepvp.astralsorcery.common.perk.data.PerkTypeHandler.*;
 

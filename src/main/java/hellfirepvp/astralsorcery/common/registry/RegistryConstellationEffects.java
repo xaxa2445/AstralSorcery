@@ -24,6 +24,10 @@ import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.*;
 
 import javax.annotation.Nullable;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
@@ -44,11 +48,14 @@ public class RegistryConstellationEffects {
     public static final DeferredRegister<ConstellationEffectProvider> REGISTER =
             DeferredRegister.create(KEY_CONSTELLATION_EFFECTS, AstralSorcery.MODID);
 
+    private static final List<ConstellationEffectProvider> EFFECTS = new ArrayList<>();
 
-    public static IForgeRegistry<ConstellationEffectProvider> getRegistry() {
-        // 1. Accedemos al registro a través del RegistryAccess de Minecraft
-        // 2. No necesitamos casts peligrosos si lo hacemos bien
-        return (IForgeRegistry<ConstellationEffectProvider>) BuiltInRegistries.REGISTRY.get(KEY_CONSTELLATION_EFFECTS.location());
+    public static void addEffect(ConstellationEffectProvider effect) {
+        EFFECTS.add(effect);
+    }
+
+    public static Collection<ConstellationEffectProvider> getEffects() {
+        return Collections.unmodifiableCollection(EFFECTS);
     }
 
     public static final RegistryObject<ConstellationEffectProvider> AEVITAS = REGISTER.register("aevitas",

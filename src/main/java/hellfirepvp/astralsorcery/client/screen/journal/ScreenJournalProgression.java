@@ -48,11 +48,6 @@ import java.util.List;
  */
 public class ScreenJournalProgression extends ScreenJournal {
 
-    protected int leftPos;
-    protected int topPos;
-    protected int imageWidth = 256; // Ancho estándar de la textura del libro de Astral
-    protected int imageHeight = 256; // Alto estándar
-
     private static ScreenJournalProgression currentInstance = null;
     private boolean expectReinit = false;
     private boolean rescaleAndRefresh = true;
@@ -116,9 +111,6 @@ public class ScreenJournalProgression extends ScreenJournal {
     protected void init() {
         super.init();
 
-        this.leftPos = (this.width - this.imageWidth) / 2;
-        this.topPos = (this.height - this.imageHeight) / 2;
-
         if (expectReinit) {
             expectReinit = false;
             return; //We ASSUME, that the state is valid.
@@ -150,8 +142,6 @@ public class ScreenJournalProgression extends ScreenJournal {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float pTicks) {
-        super.render(graphics, mouseX, mouseY, pTicks);
-
         this.searchPrevRct = null;
         this.searchNextRct = null;
         this.searchHoverNode = null;
@@ -166,13 +156,9 @@ public class ScreenJournalProgression extends ScreenJournal {
     }
 
     private void renderSearchView(GuiGraphics guiGraphics, int mouseX, int mouseY, float pTicks) {
-        // 1. Dibujar el fondo del libro (Blanco/Blank)
-        // drawDefault ahora debe recibir GuiGraphics
         this.drawDefault(guiGraphics, TexturesAS.TEX_GUI_BOOK_BLANK, mouseX, mouseY);
 
 
-        // 2. Gestionar el BlitOffset (Z-Level)
-        // En 1.20.1, en lugar de setBlitOffset(300), movemos la matriz de pose en el eje Z
         guiGraphics.pose().pushPose();
         guiGraphics.pose().translate(0, 0, 300);
 
@@ -191,28 +177,27 @@ public class ScreenJournalProgression extends ScreenJournal {
     }
 
     private void renderProgressView(GuiGraphics guiGraphics, int mouseX, int mouseY, float pTicks) {
-        Window window = Minecraft.getInstance().getWindow();
-        double guiFactor = window.getGuiScale();
 
         // El Scissor se mantiene similar pero con la nueva API de Window
-        GL11.glEnable(GL11.GL_SCISSOR_TEST);
-        GL11.glScissor(
-                (int) ((leftPos + 27) * guiFactor),
-                (int) (window.getHeight() - (topPos + height - 27) * guiFactor), // OpenGL mide de abajo hacia arriba
-                (int) ((imageWidth - 54) * guiFactor),
-                (int) ((imageHeight - 54) * guiFactor)
-        );
-
-        progressionRenderer.drawProgressionPart(guiGraphics, (float) this.getGuiZLevel(), mouseX, mouseY);
-        GL11.glDisable(GL11.GL_SCISSOR_TEST);
+        guiGraphics.enableScissor(guiLeft + 27, guiTop + 27, guiLeft + 27 + (guiWidth - 54), guiTop + 27 + (guiHeight - 54));
+        progressionRenderer.drawProgressionPart(guiGraphics, this.getGuiZLevel(), mouseX, mouseY);
+        guiGraphics.disableScissor();
 
         // Frame del libro
-        RenderSystem.disableDepthTest();
-        this.drawDefault(guiGraphics, TexturesAS.TEX_GUI_BOOK_FRAME_FULL, mouseX, mouseY);
-        RenderSystem.enableDepthTest();
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+// Eliminamos el disableDepthTest para ver si el Z-Buffer corrige el "blanqueo"
+        drawDefault(guiGraphics, TexturesAS.TEX_GUI_BOOK_FRAME_FULL, mouseX, mouseY);
+        RenderSystem.disableBlend();
 
-        this.drawSearchBox(guiGraphics);
-        progressionRenderer.drawMouseHighlight(guiGraphics, (float) this.getGuiZLevel(), mouseX, mouseY);
+        guiGraphics.pose().pushPose();
+        guiGraphics.pose().translate(0,0,300);
+        drawSearchBox(guiGraphics);
+        guiGraphics.pose().popPose();
+
+        guiGraphics.pose().translate(0,0,150);
+        drawMouseHighlight(guiGraphics, this.getGuiZLevel(), mouseX, mouseY);
+        guiGraphics.pose().popPose();
     }
 
     private void drawSearchResults(GuiGraphics guiGraphics, int mouseX, int mouseY, float pTicks) {
@@ -220,8 +205,8 @@ public class ScreenJournalProgression extends ScreenJournal {
         int lineHeight = 12;
 
         // 1.20.1 usa leftPos y topPos
-        int offsetX = this.leftPos + 35;
-        int offsetY = this.topPos + 26;
+        int offsetX = this.getGuiLeft() + 35;
+        int offsetY = this.getGuiTop() + 26;
 
         // Lógica de color dinámica (brillo intermitente)
         double effectPart = (Math.sin(Math.toRadians(((ClientScheduler.getClientTick()) * 5D) % 360D)) + 1D) / 2D;
@@ -239,8 +224,10 @@ public class ScreenJournalProgression extends ScreenJournal {
             float maxLength = 0;
 
             for (FormattedCharSequence line : nodeTitle) {
-                // Dibujamos directamente usando guiGraphics
+                guiGraphics.pose().pushPose();
+                guiGraphics.pose().translate(offsetX, offsetY, this.getGuiZLevel());
                 guiGraphics.drawString(font, line, offsetX, offsetY, 0x00D0D0D0, false);
+                guiGraphics.pose().popPose();
 
                 float length = font.width(line);
                 if (length > maxLength) {
@@ -261,8 +248,8 @@ public class ScreenJournalProgression extends ScreenJournal {
         }
 
         // --- PÁGINA DERECHA ---
-        offsetX = this.leftPos + 225;
-        offsetY = this.topPos + 39;
+        offsetX = this.getGuiLeft() + 225;
+        offsetY = this.getGuiTop() + 39;
         entries = this.searchResultPageIndex.getOrDefault(this.searchPageOffset + 1, new ArrayList<>());
         for (ResearchNode node : entries) {
             int startOffsetY = offsetY;

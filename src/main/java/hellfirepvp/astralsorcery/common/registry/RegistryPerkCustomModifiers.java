@@ -11,6 +11,7 @@ package hellfirepvp.astralsorcery.common.registry;
 import hellfirepvp.astralsorcery.AstralSorcery;
 import hellfirepvp.astralsorcery.common.data.research.PlayerProgress;
 import hellfirepvp.astralsorcery.common.lib.PerkAttributeTypesAS;
+import hellfirepvp.astralsorcery.common.perk.PerkConverter;
 import hellfirepvp.astralsorcery.common.perk.modifier.PerkAttributeModifier;
 import hellfirepvp.astralsorcery.common.perk.type.ModifierType;
 import net.minecraft.core.Registry;
@@ -22,6 +23,8 @@ import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.RegistryObject;
 
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 
 import static hellfirepvp.astralsorcery.common.lib.PerkCustomModifiersAS.*;
@@ -44,6 +47,16 @@ public class RegistryPerkCustomModifiers {
     // 2. El DeferredRegister maestro enganchado al bus de Forge
     public static final DeferredRegister<PerkAttributeModifier> REGISTER =
             DeferredRegister.create(KEY_PERK_ATTRIBUTE_MODIFIERS, AstralSorcery.MODID);
+
+    private static final List<PerkAttributeModifier> EFFECTS = new ArrayList<>();
+
+    public static void addModifier(PerkAttributeModifier effect) {
+        EFFECTS.add(effect);
+    }
+
+    public static Collection<PerkAttributeModifier> getModifier() {
+        return Collections.unmodifiableCollection(EFFECTS);
+    }
 
     public static final RegistryObject<PerkAttributeModifier> FOCUS_GELU = REGISTER.register("focus_gelu", () ->
             new PerkAttributeModifier(AstralSorcery.key("focus_gelu"),

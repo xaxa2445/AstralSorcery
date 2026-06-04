@@ -258,8 +258,7 @@ public class RadianceAltarRecipeProvider {
     }
 
     private static void registerConstellationRecipes(Consumer<FinishedRecipe> registrar) {
-        IForgeRegistry<IConstellation> registry = RegistryManager.ACTIVE.getRegistry(RegistryConstellations.KEY_CONSTELLATIONS);
-        registry.getValues().forEach(cst -> {
+        RegistriesAS.REGISTRY_CONSTELLATIONS.forEach(cst -> {
             if (Mods.ASTRAL_SORCERY.owns(cst.getRegistryName())) {
                 registerConstellationPaperRecipe(registrar, cst);
                 if (cst instanceof IWeakConstellation) {

@@ -178,12 +178,7 @@ public class DynamicAttributeModifier extends PerkAttributeModifier {
 
         // En lugar de buscar el valor directamente (que podría ser null si se llama muy temprano),
         // creamos un supplier que busque en el registro.
-        java.util.function.Supplier<PerkAttributeType> attrTypeSupplier = () ->
-                RegistryPerkAttributeTypes.REGISTER.getEntries().stream()
-                        .filter(ro -> ro.getId().equals(typeId))
-                        .map(net.minecraftforge.registries.RegistryObject::get)
-                        .findFirst()
-                        .orElse(null);
+        java.util.function.Supplier<PerkAttributeType> attrTypeSupplier = () -> RegistriesAS.REGISTRY_PERK_ATTRIBUTE_TYPES.getValue(new ResourceLocation(tag.getString("type")));
 
         UUID id = tag.getUUID("id");
         ModifierType mode = ModifierType.values()[tag.getInt("mode")];

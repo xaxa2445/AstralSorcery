@@ -12,8 +12,10 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack; // MatrixStack -> PoseStack
 import hellfirepvp.astralsorcery.client.effect.handler.EffectHandler;
+import hellfirepvp.astralsorcery.client.util.Blending;
 import net.minecraft.client.Camera; // ActiveRenderInfo -> Camera
 import net.minecraft.client.particle.ParticleEngine; // ParticleManager -> ParticleEngine
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource; // IRenderTypeBuffer -> MultiBufferSource
 import net.minecraft.client.renderer.culling.Frustum; // ClippingHelper -> Frustum
@@ -37,16 +39,21 @@ public class MixinParticleManager {
             at = @At("RETURN")
     )
     public void renderParticles(PoseStack poseStack, MultiBufferSource.BufferSource buffer, LightTexture lightTexture, Camera camera, float partialTick, Frustum frustum, CallbackInfo ci) {
-        // Renderizamos los efectos personalizados de Astral
+        // 1. Ejecutar el renderizado de los efectos especiales del mod
         EffectHandler.getInstance().render(poseStack, buffer, partialTick);
 
-        // En 1.20.1, enableAlphaTest() ya no existe. El blending se maneja así:
+        // 2. Restaurar los estados originales de Minecraft usando tus herramientas
         RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
+
+        // ¡Usando tu enum portado! Hace exactamente lo mismo que tenías escrito a mano
+        Blending.DEFAULT.apply();
+
         RenderSystem.enableDepthTest();
 
-        // El estado de textura se asume habilitado en el pipeline moderno de Shaders,
-        // pero podemos asegurar el estado de profundidad si es necesario.
-        RenderSystem.depthMask(true);
+        // Asegurar que el color global no quede teñido por algún efecto previo
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+
+        // Recordarle al pipeline gráfico el shader de partículas nativo
+        RenderSystem.setShader(GameRenderer::getParticleShader);
     }
 }

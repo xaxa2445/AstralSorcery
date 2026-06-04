@@ -16,8 +16,9 @@ import hellfirepvp.astralsorcery.client.lib.EffectTemplatesAS;
 import hellfirepvp.astralsorcery.common.item.armor.ItemMantle;
 import hellfirepvp.astralsorcery.common.lib.ColorsAS;
 
-import hellfirepvp.astralsorcery.common.lib.TileEntityTypesAS;
+
 import hellfirepvp.astralsorcery.common.registry.RegistryConstellations;
+import hellfirepvp.astralsorcery.common.registry.RegistryTileEntities;
 import hellfirepvp.astralsorcery.common.tile.base.TileEntityTick;
 import hellfirepvp.astralsorcery.common.util.data.Vector3;
 import net.minecraft.core.BlockPos;
@@ -41,7 +42,7 @@ public class TileVanishing extends TileEntityTick {
     private static final AABB SEARCH_BOX = new AABB(-4,0, -4, 4, 3, 4);
 
     public TileVanishing(BlockPos pos, BlockState state) {
-        super(TileEntityTypesAS.VANISHING, pos, state);
+        super(RegistryTileEntities.VANISHING.get(), pos, state);
     }
 
     @Override

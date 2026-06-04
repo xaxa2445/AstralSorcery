@@ -70,26 +70,49 @@ public class PktAttunePlayerConstellation extends ASPacket<PktAttunePlayerConste
         };
     }
 
-    @Nonnull
     @Override
+    @Nonnull
     public Handler<PktAttunePlayerConstellation> handler() {
         return (packet, context, side) -> {
             context.enqueueWork(() -> {
-                IMajorConstellation cst = packet.attunement;
-                if (cst != null) {
-                    MinecraftServer srv = ServerLifecycleHooks.getCurrentServer();
-                    if (srv.forgeGetWorldMap().containsKey(packet.world)) {
-                        Level world = srv.getLevel(packet.world);
-                        TileAttunementAltar ta = MiscUtils.getTileAt(world, packet.at, TileAttunementAltar.class, false);
-                        if (ta != null && ta.getActiveRecipe() instanceof ActivePlayerAttunementRecipe) {
-                            if (context.getSender().getUUID().equals(((ActivePlayerAttunementRecipe) ta.getActiveRecipe()).getPlayerUUID()) &&
-                                    AttunePlayerRecipe.isEligablePlayer(context.getSender(), ta.getActiveConstellation())) {
-
-                                ta.finishActiveRecipe();
-                            }
-                        }
-                    }
+                if (context.getSender() == null) {
+                    return;
                 }
+                IMajorConstellation constellation = packet.attunement;
+                if (constellation == null) {
+                    return;
+                }
+                ServerLevel level =
+                        context.getSender()
+                                .server
+                                .getLevel(packet.world);
+                if (level == null) {
+                    return;
+                }
+                TileAttunementAltar altar =
+                        MiscUtils.getTileAt(
+                                level,
+                                packet.at,
+                                TileAttunementAltar.class,
+                                false
+                        );
+                if (altar == null) {
+                    return;
+                }
+                if (!(altar.getActiveRecipe() instanceof ActivePlayerAttunementRecipe recipe)) {
+                    return;
+                }
+                if (!context.getSender().getUUID().equals(recipe.getPlayerUUID())) {
+                    return;
+                }
+                if (!AttunePlayerRecipe.isEligablePlayer(
+                        context.getSender(),
+                        altar.getActiveConstellation()
+                )) {
+                    return;
+                }
+                altar.finishActiveRecipe();
+
             });
         };
     }

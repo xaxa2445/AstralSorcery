@@ -9,11 +9,8 @@
 package hellfirepvp.astralsorcery.common.network;
 
 import hellfirepvp.astralsorcery.AstralSorcery;
-import hellfirepvp.astralsorcery.common.network.base.ASLoginPacket;
 import hellfirepvp.astralsorcery.common.network.base.ASPacket;
-import hellfirepvp.astralsorcery.common.network.channel.BufferedReplyChannel;
 import hellfirepvp.astralsorcery.common.network.channel.SimpleSendChannel;
-import hellfirepvp.astralsorcery.common.network.login.client.PktLoginAcknowledge;
 import hellfirepvp.astralsorcery.common.network.login.server.PktLoginSyncDataHolder;
 import hellfirepvp.astralsorcery.common.network.login.server.PktLoginSyncGateway;
 import hellfirepvp.astralsorcery.common.network.login.server.PktLoginSyncPerkInformation;
@@ -21,16 +18,11 @@ import hellfirepvp.astralsorcery.common.network.play.client.*;
 import hellfirepvp.astralsorcery.common.network.play.server.*;
 import net.minecraft.core.Vec3i;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.network.NetworkDirection;
 import net.minecraftforge.network.NetworkEvent;
 import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.PacketDistributor;
-import org.apache.commons.lang3.tuple.Pair;
 
-import java.util.Collections;
-import java.util.function.BiConsumer;
 import java.util.function.Supplier;
 
 /**
@@ -43,22 +35,26 @@ import java.util.function.Supplier;
 public class PacketChannel {
 
     private static int packetIndex = 0;
-    private static final String NET_COMM_VERSION = "0"; //AS network version
 
-    public static final SimpleSendChannel CHANNEL = new BufferedReplyChannel(NetworkRegistry.newSimpleChannel(
-            AstralSorcery.key("net_channel"),
-            () -> NET_COMM_VERSION,
-            NET_COMM_VERSION::equals,
-            NET_COMM_VERSION::equals));
+    private static final String NET_COMM_VERSION = "0";
+
+    public static final SimpleSendChannel CHANNEL =
+            new SimpleSendChannel(
+                    NetworkRegistry.newSimpleChannel(
+                            AstralSorcery.key("net_channel"),
+                            () -> NET_COMM_VERSION,
+                            NET_COMM_VERSION::equals,
+                            NET_COMM_VERSION::equals
+                    )
+            );
+
 
     public static void registerPackets() {
-        // LOGIN DEDICATED_SERVER -> CLIENT
-        registerLoginMessage(PktLoginSyncDataHolder::new, PktLoginSyncDataHolder::makeLogin);
-        registerLoginMessage(PktLoginSyncGateway::new, PktLoginSyncGateway::makeLogin);
-        registerLoginMessage(PktLoginSyncPerkInformation::new, PktLoginSyncPerkInformation::makeLogin);
 
-        // LOGIN CLIENT -> DEDICATED_SERVER
-        registerLoginMessage(PktLoginAcknowledge::new, PktLoginAcknowledge::new);
+        // SYNC / LOGIN DATA
+        registerMessage(PktLoginSyncDataHolder::new);
+        registerMessage(PktLoginSyncGateway::new);
+        registerMessage(PktLoginSyncPerkInformation::new);
 
         // PLAY DEDICATED_SERVER -> CLIENT
         registerMessage(PktOreScan::new);
@@ -89,23 +85,6 @@ public class PacketChannel {
         registerMessage(PktRevokeGatewayAccess::new);
     }
 
-    private static <T extends ASLoginPacket<T>> void registerLoginMessage(Supplier<T> pktSupplier, Supplier<T> makeLoginPacket) {
-        T packet = pktSupplier.get();
-        int index = packetIndex++;
-        CHANNEL.messageBuilder((Class<T>) packet.getClass(), index)
-                .loginIndex(ASLoginPacket::getLoginIndex, ASLoginPacket::setLoginIndex)
-                .encoder(packet.encoder())
-                .decoder(packet.decoder())
-                .consumerNetworkThread((pkt, ctxSupplier) -> {
-                    NetworkEvent.Context ctx = ctxSupplier.get();
-                    packet.handler().accept(pkt, ctx);
-                    ctx.setPacketHandled(true);
-
-                })
-                .buildLoginPacketList((local) -> Collections.singletonList(Pair.of(packet.getClass().getName(), makeLoginPacket.get())))
-                .add();
-    }
-
     private static <T extends ASPacket<T>> void registerMessage(Supplier<T> pktSupplier) {
         T packet = pktSupplier.get();
         CHANNEL.messageBuilder((Class<T>) packet.getClass(), packetIndex++)
@@ -113,7 +92,9 @@ public class PacketChannel {
                 .decoder(packet.decoder())
                 .consumerNetworkThread((pkt, ctxSupplier) -> {
                     NetworkEvent.Context ctx = ctxSupplier.get();
-                    packet.handler().accept(pkt, ctx);
+                    ctx.enqueueWork(() -> {
+                        packet.handler().accept(pkt, ctx);
+                    });
                     ctx.setPacketHandled(true);
                 })
                 .add();
@@ -124,6 +105,12 @@ public class PacketChannel {
     }
 
     public static PacketDistributor.TargetPoint pointFromPos(ResourceKey<Level> world, Vec3i pos, double range) {
-        return new PacketDistributor.TargetPoint(pos.getX(), pos.getY(), pos.getZ(), range, world);
+        return new PacketDistributor.TargetPoint(
+                pos.getX(),
+                pos.getY(),
+                pos.getZ(),
+                range,
+                world
+        );
     }
 }

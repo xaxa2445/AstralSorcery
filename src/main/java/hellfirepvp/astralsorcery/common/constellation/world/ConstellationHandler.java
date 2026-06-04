@@ -94,16 +94,17 @@ public class ConstellationHandler {
         }
 
         RandomSource rand = ctx.getRandom();
+        Random src = new Random();
 
         boolean[] occupiedSlots = new boolean[MoonPhase.values().length];
         Arrays.fill(occupiedSlots, false);
 
         LinkedList<IWeakConstellation> weakAndMajor = Lists.newLinkedList(ConstellationRegistry.getWeakConstellations());
-        Collections.shuffle(weakAndMajor, new java.util.Random());
+        Collections.shuffle(weakAndMajor, src);
         weakAndMajor.forEach(c -> addConstellationCycle(c, rand, occupiedSlots));
 
         LinkedList<IConstellation> constellations = Lists.newLinkedList(ConstellationRegistry.getMinorConstellations());
-        Collections.shuffle(constellations, new java.util.Random());
+        Collections.shuffle(constellations, src);
         constellations.forEach(c -> addConstellationCycle(c, rand, occupiedSlots));
     }
 

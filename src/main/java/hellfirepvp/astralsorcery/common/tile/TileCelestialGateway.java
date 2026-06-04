@@ -21,9 +21,10 @@ import hellfirepvp.astralsorcery.common.data.world.GatewayCache;
 import hellfirepvp.astralsorcery.common.lib.ColorsAS;
 import hellfirepvp.astralsorcery.common.lib.DataAS;
 import hellfirepvp.astralsorcery.common.lib.StructureTypesAS;
-import hellfirepvp.astralsorcery.common.lib.TileEntityTypesAS;
+
 import hellfirepvp.astralsorcery.common.network.play.server.PktPlayEffect;
 import hellfirepvp.astralsorcery.common.registry.RegistryStructureTypes;
+import hellfirepvp.astralsorcery.common.registry.RegistryTileEntities;
 import hellfirepvp.astralsorcery.common.structure.types.StructureType;
 import hellfirepvp.astralsorcery.common.tile.base.TileEntityTick;
 import hellfirepvp.astralsorcery.common.tile.base.TileOwned;
@@ -101,7 +102,7 @@ public class TileCelestialGateway extends TileEntityTick implements Nameable, Ti
     private Object clientGatewaySphereEffect = null;
 
     public TileCelestialGateway(BlockPos pos, BlockState state) {
-        super(TileEntityTypesAS.GATEWAY, pos, state);
+        super(RegistryTileEntities.GATEWAY.get(), pos, state);
     }
 
     @Override

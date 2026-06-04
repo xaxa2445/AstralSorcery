@@ -40,6 +40,7 @@ import hellfirepvp.astralsorcery.common.item.ItemConstellationPaper;
 import hellfirepvp.astralsorcery.common.lib.*;
 import hellfirepvp.astralsorcery.common.registry.RegistryConstellations;
 import hellfirepvp.astralsorcery.common.registry.RegistryStructureTypes;
+import hellfirepvp.astralsorcery.common.registry.RegistryTileEntities;
 import hellfirepvp.astralsorcery.common.structure.types.StructureType;
 import hellfirepvp.astralsorcery.common.tile.base.TileEntityTick;
 import hellfirepvp.astralsorcery.common.util.MiscUtils;
@@ -99,7 +100,7 @@ public class TileAttunementAltar extends TileEntityTick {
     public boolean animate = false, tesrLocked = true;
 
     public TileAttunementAltar(BlockPos pos, BlockState state) {
-        super(TileEntityTypesAS.ATTUNEMENT_ALTAR, pos, state);
+        super(RegistryTileEntities.ATTUNEMENT_ALTAR.get(), pos, state);
     }
 
     @Override
@@ -473,8 +474,7 @@ public class TileAttunementAltar extends TileEntityTick {
         }
         ConstellationHandler cstHandler = ctx.getConstellationHandler();
         IConstellation match = null;
-        IForgeRegistry<IConstellation> registry = RegistryManager.ACTIVE.getRegistry(RegistryConstellations.KEY_CONSTELLATIONS);
-        for (IConstellation cst : registry.getValues()) {
+        for (IConstellation cst : RegistriesAS.REGISTRY_CONSTELLATIONS.getValues()) {
             boolean isValid = true;
             for (BlockPos expectedRelayPos : getConstellationPositions(cst)) {
                 if (expectedRelayPos.equals(this.getBlockPos())) {

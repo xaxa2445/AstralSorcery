@@ -23,7 +23,6 @@ import java.util.Locale;
  * Date: 08.07.2019 / 20:49
  */
 public enum Blending {
-
     DEFAULT(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA),
     ALPHA(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.SRC_ALPHA),
     PREALPHA(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA),
@@ -49,10 +48,6 @@ public enum Blending {
         this.alphaDstFactor = dstAlpha;
     }
 
-    public void apply() {
-        RenderSystem.blendFuncSeparate(this.colorSrcFactor, this.colorDstFactor, this.alphaSrcFactor, this.alphaDstFactor);
-    }
-
     public RenderStateShard.TransparencyStateShard asState() {
         return new RenderStateShard.TransparencyStateShard(AstralSorcery.key("blending_" + this.name().toLowerCase(Locale.ROOT)).toString(), () -> {
             RenderSystem.enableBlend();
@@ -61,5 +56,9 @@ public enum Blending {
             RenderSystem.defaultBlendFunc();
             RenderSystem.disableBlend();
         });
+    }
+
+    public void apply() {
+        RenderSystem.blendFuncSeparate(this.colorSrcFactor, this.colorDstFactor, this.alphaSrcFactor, this.alphaDstFactor);
     }
 }

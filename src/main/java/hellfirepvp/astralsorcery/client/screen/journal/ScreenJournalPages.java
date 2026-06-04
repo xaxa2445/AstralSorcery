@@ -109,8 +109,7 @@ public class ScreenJournalPages extends ScreenJournal implements NavigationArrow
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float pTicks) {
         super.render(graphics, mouseX, mouseY, pTicks);
 
-        PoseStack renderStack = graphics.pose(); // 🔥 clave
-
+        // 1. Fondo (Z base)
         if (origin != null) {
             drawDefault(graphics, TexturesAS.TEX_GUI_BOOK_BLANK, mouseX, mouseY);
         } else {
@@ -120,80 +119,58 @@ public class ScreenJournalPages extends ScreenJournal implements NavigationArrow
             RenderSystem.disableBlend();
         }
 
-        renderStack.pushPose();
-        renderStack.translate(0, 0, 100);
+        // 2. Contenido (Z = 100)
+        graphics.pose().pushPose();
+        graphics.pose().translate(0, 0, 100);
 
         int pageYOffset = 20;
 
-        // Headline
         if (this.currentPageOffset == 0) {
             int width = font.width(this.getTitle());
-
-            renderStack.pushPose();
-            renderStack.translate(guiLeft + 117, guiTop + 22, this.getGuiZLevel());
-            renderStack.scale(1.3F, 1.3F, 1F);
-            renderStack.translate(-width / 2F, 0, 0);
-
+            graphics.pose().pushPose();
+            graphics.pose().translate(guiLeft + 117, guiTop + 22, 0); // Z relativo a 100
+            graphics.pose().scale(1.3F, 1.3F, 1F);
+            graphics.pose().translate(-width / 2F, 0, 0);
             RenderingDrawUtils.renderStringAt(font, graphics, this.getTitle(), 0x00DDDDDD);
-
-            renderStack.popPose();
+            graphics.pose().popPose();
 
             RenderSystem.enableBlend();
-            Blending.DEFAULT.apply();
-            TexturesAS.TEX_GUI_BOOK_UNDERLINE.bindTexture();
+            RenderSystem.defaultBlendFunc();
+            // Reemplazo moderno de bindTexture():
+            RenderSystem.setShaderTexture(0, TexturesAS.TEX_GUI_BOOK_UNDERLINE.getTextureLocation());
 
-            // 🔴 IMPORTANTE: usa matrix, no PoseStack
-            RenderingGuiUtils.drawRect(
-                    renderStack.last().pose(),
-                    guiLeft + 30, guiTop + 35,
-                    this.getGuiZLevel(),
-                    175, 6
-            );
+            // Si tu drawRect espera que la textura esté activa, esto debería funcionar:
+            RenderingGuiUtils.drawRect(graphics.pose().last().pose(), guiLeft + 30, guiTop + 35, (float)this.getGuiZLevel(), 175, 6);
 
             RenderSystem.disableBlend();
-
             pageYOffset += 30;
         }
 
         int index = currentPageOffset * 2;
-
-        if (pages.size() > index) {
-            pages.get(index).render(graphics, guiLeft + 30, guiTop + pageYOffset, this.getGuiZLevel(), pTicks, mouseX, mouseY);
-        }
-
+        // IMPORTANTE: Pasamos 0 como Z porque ya estamos dentro de un translate(0,0,100)
+        if (pages.size() > index) pages.get(index).render(graphics, guiLeft + 30, guiTop + pageYOffset, 0, pTicks, mouseX, mouseY);
         index++;
+        if (pages.size() > index) pages.get(index).render(graphics, guiLeft + 220, guiTop + 20, 0, pTicks, mouseX, mouseY);
 
-        if (pages.size() > index) {
-            pages.get(index).render(graphics, guiLeft + 220, guiTop + 20, this.getGuiZLevel(), pTicks, mouseX, mouseY);
-        }
+        graphics.pose().popPose();
 
-        renderStack.popPose();
+        // 3. Flechas (Z = 120)
+        graphics.pose().pushPose();
+        graphics.pose().translate(0, 0, 120);
+        drawNavArrows(graphics, pTicks, mouseX, mouseY);
+        graphics.pose().popPose();
 
-        // 🔥 Z = 120
-        renderStack.pushPose();
-        renderStack.translate(0, 0, 120);
-        drawNavArrows(renderStack, pTicks, mouseX, mouseY);
-        renderStack.popPose();
-
-        renderStack.pushPose();
-        renderStack.translate(0, 0, 100);
-
+        // 4. Post-Render (Z = 100)
+        graphics.pose().pushPose();
+        graphics.pose().translate(0, 0, 100);
         index = currentPageOffset * 2;
-
-        if (pages.size() > index) {
-            pages.get(index).postRender(graphics, guiLeft + 30, guiTop + pageYOffset, this.getGuiZLevel(), pTicks, mouseX, mouseY);
-        }
-
+        if (pages.size() > index) pages.get(index).postRender(graphics, guiLeft + 30, guiTop + pageYOffset, 0, pTicks, mouseX, mouseY);
         index++;
-
-        if (pages.size() > index) {
-            pages.get(index).postRender(graphics, guiLeft + 220, guiTop + 20, this.getGuiZLevel(), pTicks, mouseX, mouseY);
-        }
-
-        renderStack.popPose();
+        if (pages.size() > index) pages.get(index).postRender(graphics, guiLeft + 220, guiTop + 20, 0, pTicks, mouseX, mouseY);
+        graphics.pose().popPose();
     }
 
-    private void drawNavArrows(PoseStack renderStack, float partialTicks, int mouseX, int mouseY) {
+    private void drawNavArrows(GuiGraphics renderStack, float partialTicks, int mouseX, int mouseY) {
         RenderSystem.enableBlend();
         Blending.DEFAULT.apply();
 

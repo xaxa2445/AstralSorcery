@@ -8,7 +8,8 @@
 
 package hellfirepvp.astralsorcery.common.tile;
 
-import hellfirepvp.astralsorcery.common.lib.TileEntityTypesAS;
+
+import hellfirepvp.astralsorcery.common.registry.RegistryTileEntities;
 import hellfirepvp.astralsorcery.common.tile.base.TileFakedState;
 import hellfirepvp.astralsorcery.common.util.nbt.NBTHelper;
 import net.minecraft.core.BlockPos;
@@ -30,7 +31,7 @@ public class TileTranslucentBlock extends TileFakedState {
     private UUID playerUUID = null;
 
     public TileTranslucentBlock(BlockPos pos, BlockState state) {
-        super(TileEntityTypesAS.TRANSLUCENT_BLOCK, pos , state);
+        super(RegistryTileEntities.TRANSLUCENT_BLOCK.get(), pos , state);
     }
 
     @Nullable

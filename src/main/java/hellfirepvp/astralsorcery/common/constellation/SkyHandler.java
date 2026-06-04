@@ -76,6 +76,11 @@ public class SkyHandler implements ITickHandler {
             WorldContext ctx = worldHandlersClient.get(dimKey);
             if (ctx == null) {
                 Optional<Long> seedOpt = WorldSeedCache.getSeedIfPresent(dimKey);
+
+                if (!seedOpt.isPresent()) {
+                    System.out.println("DEBUG: El cliente NO tiene la semilla del mundo: " + dimKey);
+                }
+
                 if (!seedOpt.isPresent()) {
                     return;
                 }

@@ -22,6 +22,7 @@ import hellfirepvp.astralsorcery.client.util.RenderingUtils;
 import hellfirepvp.astralsorcery.common.util.MiscUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.locale.Language;
@@ -61,12 +62,6 @@ public class ScreenJournal extends WidthHeightScreen {
         this.bookmarkIndex = bookmarkIndex;
     }
 
-    @Override
-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        this.renderBackground(guiGraphics);
-        super.render(guiGraphics, mouseX, mouseY, partialTicks);
-    }
-
     public static boolean addBookmark(BookmarkProvider bookmarkProvider) {
         int index = bookmarkProvider.getIndex();
         if (MiscUtils.contains(bookmarks, bm -> bm.getIndex() == index)) {
@@ -76,11 +71,7 @@ public class ScreenJournal extends WidthHeightScreen {
         return true;
     }
 
-    protected FormattedCharSequence localize(FormattedCharSequence txt) {
-        return txt; // ya no hace falta convertir manualmente
-    }
-
-    protected void drawDefault(GuiGraphics graphics, AbstractRenderableTexture texture, int mouseX, int mouseY) {
+    protected void drawTextureOnly(GuiGraphics graphics, AbstractRenderableTexture texture) {
         PoseStack renderStack = graphics.pose();
         renderStack.pushPose();
         renderStack.translate(0, 0, 100);
@@ -88,13 +79,15 @@ public class ScreenJournal extends WidthHeightScreen {
         Blending.DEFAULT.apply();
         drawWHRect(graphics, texture);
         RenderSystem.disableBlend();
-
-        drawBookmarks(graphics, mouseX, mouseY);
         renderStack.popPose();
     }
 
+    protected void drawDefault(GuiGraphics graphics, AbstractRenderableTexture texture, int mouseX, int mouseY) {
+        drawTextureOnly(graphics, texture);
+        drawBookmarks(graphics, mouseX, mouseY); // Los marcadores se dibujan aquí una vez
+    }
+
     private void drawBookmarks(GuiGraphics graphics, int mouseX, int mouseY) {
-        PoseStack renderStack = graphics.pose();
         drawnBookmarks.clear();
 
         int bookmarkWidth  = 67;
@@ -113,7 +106,7 @@ public class ScreenJournal extends WidthHeightScreen {
                         bookmarkWidth, bookmarkHeight,
                         bookmarkWidth + (bookmarkIndex == bookmarkProvider.getIndex() ? 0 : 5),
                         this.getGuiZLevel(),
-                        bookmarkProvider.getUnlocalizedName(), 0xDDDDDDDD, mouseX, mouseY,
+                        bookmarkProvider.getUnlocalizedName(), 0x00000000, mouseX, mouseY,
                         bookmarkProvider.getTextureBookmark(), bookmarkProvider.getTextureBookmarkStretched());
                 drawnBookmarks.put(r, bookmarkProvider);
                 offsetY += bookmarkGap;
@@ -125,41 +118,46 @@ public class ScreenJournal extends WidthHeightScreen {
                                    float offsetX, float offsetY, int width, int height, int mouseOverWidth,
                                    float zLevel, Component title, int titleRGBColor, int mouseX, int mouseY,
                                    AbstractRenderableTexture texture, AbstractRenderableTexture textureStretched) {
-        PoseStack renderStack = graphics.pose();
-        texture.bindTexture();
 
+        // 1. Determinar qué textura usar
         Rectangle r = new Rectangle(Mth.floor(offsetX), Mth.floor(offsetY), Mth.floor(width), Mth.floor(height));
-        if (r.contains(mouseX, mouseY)) {
-            if (mouseOverWidth > width) {
-                textureStretched.bindTexture();
-            }
-            width = mouseOverWidth;
-            r = new Rectangle(Mth.floor(offsetX), Mth.floor(offsetY), Mth.floor(width), Mth.floor(height));
-        }
+        boolean hovered = r.contains(mouseX, mouseY);
+        AbstractRenderableTexture toDraw = hovered ? textureStretched : texture;
+        int actualWidth = hovered ? mouseOverWidth : width;
 
+        // 2. Configurar el shader moderno (POSITION_TEX para tu formato DefaultVertexFormat.POSITION_TEX)
+        RenderSystem.setShader(GameRenderer::getPositionTexShader);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.setShaderTexture(0, toDraw.getTextureLocation());
+
+        // 3. Renderizado modernizado
         RenderSystem.enableBlend();
-        Blending.DEFAULT.apply();
-        int actualWidth = width;
-        Tesselator tessellator = Tesselator.getInstance();
-        BufferBuilder buffer = tessellator.getBuilder();
+        // Reemplazo de Blending.DEFAULT.apply() si fuera necesario,
+        // pero usualmente RenderSystem.defaultBlendFunc() es suficiente
+        RenderSystem.defaultBlendFunc();
 
-        buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+        Matrix4f matrix = graphics.pose().last().pose();
 
-// 🔥 CLAVE: obtener la matriz
-        Matrix4f matrix = renderStack.last().pose();
+        // Usamos blit moderno o el método de dibujo directo corregido
+        graphics.blit(toDraw.getTextureLocation(),
+                (int)offsetX, (int)offsetY,
+                0, 0, // u, v
+                actualWidth, height,
+                actualWidth, height);
 
-// 🔥 CLAVE: usar buffer como VertexConsumer
-        RenderingGuiUtils.rect(buffer, matrix, offsetX, offsetY, zLevel, actualWidth, height);
-
-        tessellator.end();
         RenderSystem.disableBlend();
 
-        renderStack.pushPose();
-        renderStack.translate(offsetX + 2, offsetY + 4, zLevel + 50);
-        renderStack.scale(0.7F, 0.7F, 0.7F);
+        // 4. Renderizado del texto (se mantiene igual)
+        graphics.pose().pushPose();
+        graphics.pose().translate(offsetX + 2, offsetY + 4, zLevel + 50);
+        graphics.pose().scale(0.7F, 0.7F, 0.7F);
+
+        // Asegúrate de que RenderingDrawUtils no llame a bindTexture internamente
         RenderingDrawUtils.renderStringAt(null, graphics, title, titleRGBColor);
-        renderStack.popPose();
-        return r;
+
+        graphics.pose().popPose();
+
+        return new Rectangle(Mth.floor(offsetX), Mth.floor(offsetY), Mth.floor(actualWidth), Mth.floor(height));
     }
 
     protected boolean handleBookmarkClick(double mouseX, double mouseY) {

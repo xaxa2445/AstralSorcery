@@ -108,15 +108,7 @@ public class PerkAttributeType implements ReadWriteLockable {
 
     @Nullable
     public PerkAttributeReader getReader() {
-        ResourceLocation registryName = this.getRegistryName();
-        if (registryName == null) return null;
-
-        // 2. Buscamos en las entradas de tu DeferredRegister el lector que coincida con esa ID
-        return RegistryPerkAttributeReaders.REGISTER.getEntries().stream()
-                .filter(ro -> ro.getId().equals(registryName))
-                .map(net.minecraftforge.registries.RegistryObject::get)
-                .findFirst()
-                .orElse(null);
+        return RegistriesAS.REGISTRY_PERK_ATTRIBUTE_READERS.getValue(this.getRegistryName());
     }
 
     @Nonnull
@@ -160,10 +152,8 @@ public class PerkAttributeType implements ReadWriteLockable {
     }
 
     public static void clearCache(net.minecraftforge.fml.LogicalSide side) {
-        // Recorremos las entradas de tu DeferredRegister moderno
-        for (net.minecraftforge.registries.RegistryObject<PerkAttributeType> ro : RegistryPerkAttributeTypes.REGISTER.getEntries()) {
-            // Extraemos el objeto real y ejecutamos su limpieza de caché
-            ro.get().clear(side);
+        for (PerkAttributeType type : RegistriesAS.REGISTRY_PERK_ATTRIBUTE_TYPES) {
+            type.clear(side);
         }
     }
 

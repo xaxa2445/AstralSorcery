@@ -79,32 +79,25 @@ public class PktSyncModifierSource extends ASPacket<PktSyncModifierSource> {
     @Nonnull
     @Override
     public Handler<PktSyncModifierSource> handler() {
-        return new Handler<PktSyncModifierSource>() {
-            @Override
-            @OnlyIn(Dist.CLIENT)
-            public void handleClient(PktSyncModifierSource packet, NetworkEvent.Context context) {
-                context.enqueueWork(() -> {
-                    Player player = Minecraft.getInstance().player;
-                    if (player == null) {
-                        return;
-                    }
-                    switch (packet.actionType) {
-                        case UPDATE:
-                            PerkEffectHelper.updateSource(player, LogicalSide.CLIENT, packet.source, packet.newSource);
-                            break;
-                        case ADD:
-                            PerkEffectHelper.modifySource(player, LogicalSide.CLIENT, packet.source, PerkEffectHelper.Action.ADD);
-                            break;
-                        case REMOVE:
-                            PerkEffectHelper.modifySource(player, LogicalSide.CLIENT, packet.source, PerkEffectHelper.Action.REMOVE);
-                            break;
-                    }
-                });
+        return (packet, context, side) -> {
+            if (side.isClient()) {
+                handleClient(packet, context);
             }
-
-            @Override
-            public void handle(PktSyncModifierSource packet, NetworkEvent.Context context, LogicalSide side) {}
         };
+    }
+
+    @OnlyIn(Dist.CLIENT)
+    private void handleClient(PktSyncModifierSource packet, NetworkEvent.Context context) {
+        context.enqueueWork(() -> {
+            Player player = Minecraft.getInstance().player;
+            if (player != null) {
+                switch (packet.actionType) {
+                    case UPDATE -> PerkEffectHelper.updateSource(player, LogicalSide.CLIENT, packet.source, packet.newSource);
+                    case ADD -> PerkEffectHelper.modifySource(player, LogicalSide.CLIENT, packet.source, PerkEffectHelper.Action.ADD);
+                    case REMOVE -> PerkEffectHelper.modifySource(player, LogicalSide.CLIENT, packet.source, PerkEffectHelper.Action.REMOVE);
+                }
+            }
+        });
     }
 
     private static enum ActionType {

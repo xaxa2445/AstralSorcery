@@ -117,12 +117,7 @@ public class AttributeEvent {
 
     public static double postProcessModded(Player player, ResourceLocation key, double value) {
         // Buscamos en tu DeferredRegister el atributo que tenga este ResourceLocation exacto
-        PerkAttributeType pType = RegistryPerkAttributeTypes.REGISTER.getEntries().stream()
-                .filter(ro -> ro.getId().equals(key))
-                .map(net.minecraftforge.registries.RegistryObject::get)
-                .findFirst()
-                .orElse(null);
-
+        PerkAttributeType pType = RegistriesAS.REGISTRY_PERK_ATTRIBUTE_TYPES.getValue(key);
         if (pType == null) {
             return value;
         }

@@ -8,6 +8,7 @@
 
 package hellfirepvp.astralsorcery.client.screen.journal.page;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
@@ -21,9 +22,12 @@ import hellfirepvp.astralsorcery.common.data.research.ResearchHelper;
 import hellfirepvp.astralsorcery.common.data.research.ResearchNode;
 import hellfirepvp.astralsorcery.common.lib.BlocksAS;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.FluidType;
 import org.lwjgl.opengl.GL11;
@@ -47,37 +51,50 @@ public class RenderPageLiquidInfusion extends RenderPageRecipeTemplate {
     }
 
     @Override
-    public void render(GuiGraphics renderStack, float x, float y, float z, float pTicks, float mouseX, float mouseY) {
+    public void render(GuiGraphics graphics, float x, float y, float z, float pTicks, float mouseX, float mouseY) {
         this.clearFrameRectangles();
 
-        this.renderRecipeGrid(renderStack.pose(), x, y, z, TexturesAS.TEX_GUI_BOOK_GRID_INFUSION);
-        this.renderExpectedItemStackOutput(renderStack, x + 78, y + 25, z, 1.4F, this.recipe.getOutput(ItemStack.EMPTY));
-        this.renderInfoStar(renderStack, x, y, z, pTicks);
+        this.renderRecipeGrid(graphics, x, y, z, TexturesAS.TEX_GUI_BOOK_GRID_INFUSION);
+        this.renderExpectedItemStackOutput(graphics, x + 78, y + 25, z, 1.4F, this.recipe.getOutput(ItemStack.EMPTY));
+        this.renderInfoStar(graphics, x, y, z, pTicks);
 
         float renderX = x + 80;
         float renderY = y + 128;
-        this.renderItemStack(renderStack, renderX, renderY + 15, z, 1.2F, new ItemStack(BlocksAS.INFUSER.get()));
-        this.renderExpectedIngredientInput(renderStack, renderX, renderY, z, 1.2F, 0, this.recipe.getItemInput());
+        this.renderItemStack(graphics, renderX, renderY + 15, z, 1.2F, new ItemStack(BlocksAS.INFUSER.get()));
+        this.renderExpectedIngredientInput(graphics, renderX, renderY, z, 1.2F, 0, this.recipe.getItemInput());
 
-        BlockAtlasTexture.getInstance().bindTexture();
+        RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.setShaderTexture(0, InventoryMenu.BLOCK_ATLAS);
+
+        RenderSystem.enableBlend();
+        // Aseguramos transparencia básica para fluidos
+        RenderSystem.defaultBlendFunc();
+
         TextureAtlasSprite tas = RenderingUtils.getParticleTexture(new FluidStack(this.recipe.getLiquidInput(), FluidType.BUCKET_VOLUME));
+
         RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX, buf -> {
-            renderStack.pose().pushPose();
-            renderStack.pose().translate(x, y, z);
-            this.renderLiquidInput(buf, renderStack, tas, 1, 0);
-            this.renderLiquidInput(buf, renderStack, tas, 2, 0);
-            this.renderLiquidInput(buf, renderStack, tas, 3, 0);
-            this.renderLiquidInput(buf, renderStack, tas, 1, 4);
-            this.renderLiquidInput(buf, renderStack, tas, 2, 4);
-            this.renderLiquidInput(buf, renderStack, tas, 3, 4);
-            this.renderLiquidInput(buf, renderStack, tas, 0, 1);
-            this.renderLiquidInput(buf, renderStack, tas, 0, 2);
-            this.renderLiquidInput(buf, renderStack, tas, 0, 3);
-            this.renderLiquidInput(buf, renderStack, tas, 4, 1);
-            this.renderLiquidInput(buf, renderStack, tas, 4, 2);
-            this.renderLiquidInput(buf, renderStack, tas, 4, 3);
-            renderStack.pose().popPose();
+            graphics.pose().pushPose();
+            graphics.pose().translate(x, y, z);
+
+            // Llamamos a los métodos que usan el buf (VertexConsumer)
+            renderLiquidInput(buf, graphics, tas, 1, 0);
+            renderLiquidInput(buf, graphics, tas, 2, 0);
+            renderLiquidInput(buf, graphics, tas, 3, 0);
+            renderLiquidInput(buf, graphics, tas, 1, 4);
+            renderLiquidInput(buf, graphics, tas, 2, 4);
+            renderLiquidInput(buf, graphics, tas, 3, 4);
+            renderLiquidInput(buf, graphics, tas, 0, 1);
+            renderLiquidInput(buf, graphics, tas, 0, 2);
+            renderLiquidInput(buf, graphics, tas, 0, 3);
+            renderLiquidInput(buf, graphics, tas, 4, 1);
+            renderLiquidInput(buf, graphics, tas, 4, 2);
+            renderLiquidInput(buf, graphics, tas, 4, 3);
+
+            graphics.pose().popPose();
         });
+
+        RenderSystem.disableBlend();
     }
 
     private void renderLiquidInput(BufferBuilder buf, GuiGraphics renderStack, TextureAtlasSprite tas, int x, int y) {

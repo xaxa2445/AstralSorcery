@@ -391,8 +391,7 @@ public class ActiveCrystalAttunementRecipe extends AttunementRecipe.Active<Attun
     @Override
     protected void readFromNBT(CompoundTag nbt) {
         super.readFromNBT(nbt);
-        IForgeRegistry<IConstellation> registry = RegistryManager.ACTIVE.getRegistry(RegistryConstellations.KEY_CONSTELLATIONS);
-        this.constellation = registry.getValue(new ResourceLocation(nbt.getString("constellation")));
+        this.constellation = RegistriesAS.REGISTRY_CONSTELLATIONS.getValue(new ResourceLocation(nbt.getString("constellation")));
         this.entityId = nbt.getInt("entityId");
     }
 }

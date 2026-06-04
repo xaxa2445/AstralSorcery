@@ -45,49 +45,42 @@ public class PktOreScan extends ASPacket<PktOreScan> {
     @Nonnull
     @Override
     public Encoder<PktOreScan> encoder() {
-        return (packet, buffer) -> {
-            ByteBufUtils.writeCollection(buffer, packet.positions, ByteBufUtils::writePos);
-        };
+        return (packet, buffer) -> ByteBufUtils.writeCollection(buffer, packet.positions, ByteBufUtils::writePos);
     }
 
     @Nonnull
     @Override
     public Decoder<PktOreScan> decoder() {
-        return buffer -> {
-            return new PktOreScan(ByteBufUtils.readList(buffer, ByteBufUtils::readPos));
-        };
+        return buffer -> new PktOreScan(ByteBufUtils.readList(buffer, ByteBufUtils::readPos));
     }
 
     @Nonnull
     @Override
     public Handler<PktOreScan> handler() {
-        return new Handler<PktOreScan>() {
-            @Override
-            @OnlyIn(Dist.CLIENT)
-            public void handleClient(PktOreScan packet, NetworkEvent.Context context) {
-                context.enqueueWork(() -> {
-                    Player player = Minecraft.getInstance().player;
-                    if (player == null) {
-                        return;
-                    }
+        return (packet, context, side) -> {
+            if (side.isClient()) {
+                handleClient(packet, context);
+            }
+        };
+    }
 
-                    for (BlockPos at : packet.positions) {
-                        Vector3 atPos = new Vector3(at).add(0.5, 0.5, 0.5);
-                        atPos.add(rand.nextFloat() - rand.nextFloat(), rand.nextFloat() - rand.nextFloat(), rand.nextFloat() - rand.nextFloat());
-                        BlockState state = Minecraft.getInstance().level.getBlockState(at);
-                        //if (Mods.ORESTAGES.isPresent()) {
-                        //    if(changed.contains(state) || !ModIntegrationOreStages.canSeeOreClient(state)) {
-                        //        changed.add(state);
-                        //        continue;
-                        //    }
-                        //}
-                        MiscPlayEffect.playSingleBlockTumbleDepthEffect(atPos, state);
-                    }
-                });
+    @OnlyIn(Dist.CLIENT)
+    private void handleClient(PktOreScan packet, NetworkEvent.Context context) {
+        context.enqueueWork(() -> {
+            Minecraft mc = Minecraft.getInstance();
+            Player player = mc.player;
+            if (player == null || mc.level == null) {
+                return;
             }
 
-            @Override
-            public void handle(PktOreScan packet, NetworkEvent.Context context, LogicalSide side) {}
-        };
+            for (BlockPos at : packet.positions) {
+                Vector3 atPos = new Vector3(at).add(0.5, 0.5, 0.5);
+                atPos.add(rand.nextFloat() - rand.nextFloat(), rand.nextFloat() - rand.nextFloat(), rand.nextFloat() - rand.nextFloat());
+
+                BlockState state = mc.level.getBlockState(at);
+                // Aquí mantienes tu lógica de efectos visuales
+                MiscPlayEffect.playSingleBlockTumbleDepthEffect(atPos, state);
+            }
+        });
     }
 }

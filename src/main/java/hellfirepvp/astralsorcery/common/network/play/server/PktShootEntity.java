@@ -39,7 +39,6 @@ public class PktShootEntity extends ASPacket<PktShootEntity> {
 
     private int entityId = -1;
     private Vector3 motionVector = null;
-
     private boolean hasEffect = false;
     private float effectLength = 0;
 
@@ -83,60 +82,51 @@ public class PktShootEntity extends ASPacket<PktShootEntity> {
     @Nonnull
     @Override
     public Handler<PktShootEntity> handler() {
-        return new Handler<PktShootEntity>() {
-            @Override
-            @OnlyIn(Dist.CLIENT)
-            public void handleClient(PktShootEntity packet, NetworkEvent.Context context) {
-                // context.enqueueWork asegura que esto corra en el ciclo del motor principal (Hook)
-                context.enqueueWork(() -> {
-                    Level world = Minecraft.getInstance().level;
-                    if (world == null) return;
-
-                    // 1.20.1: getEntityByID -> getEntity
-                    Entity entity = world.getEntity(packet.entityId);
-
-                    if (entity != null) {
-                        // 1.20.1: setMotion -> setDeltaMovement
-                        entity.setDeltaMovement(packet.motionVector.toVec3());
-
-                        if (packet.hasEffect) {
-                            // 1.20.1: getPosY -> getY, getLookVec -> getLookAngle
-                            Vector3 origin = Vector3.atEntityCenter(entity)
-                                    .setY(entity.getY() + entity.getBbHeight());
-
-                            Vector3 look = new Vector3(entity.getLookAngle()).normalize().multiply(packet.effectLength * 18);
-                            Vector3 motionReverse = look.clone().normalize().multiply(-0.4 * packet.effectLength);
-
-                            Vector3 perp = look.clone().perpendicular().normalize().multiply(6F);
-                            for (int i = 0; i < 300; i++) {
-                                Vector3 at = look.clone()
-                                        .multiply(0.5F + rand.nextFloat() * 2F)
-                                        .add(perp.clone().rotate(rand.nextFloat() * 360, look).multiply(0.5F + rand.nextFloat()))
-                                        .add(origin);
-
-                                FXFacingParticle p = EffectHelper.of(EffectTemplatesAS.GENERIC_PARTICLE)
-                                        .spawn(at)
-                                        .alpha(VFXAlphaFunction.FADE_OUT)
-                                        .setAlphaMultiplier(0.75F)
-                                        .setScaleMultiplier(0.7F + rand.nextFloat() * 0.35F)
-                                        .setMaxAge(20 + rand.nextInt(15));
-
-                                if (rand.nextBoolean()) {
-                                    p.color(VFXColorFunction.WHITE)
-                                            .setScaleMultiplier(0.3F + rand.nextFloat() * 0.15F);
-                                } else {
-                                    p.color(VFXColorFunction.constant(ColorsAS.CONSTELLATION_VICIO));
-                                }
-                                p.setMotion(motionReverse);
-                            }
-                        }
-                    }
-                });
-                context.setPacketHandled(true);
+        return (packet, context, side) -> {
+            if (side.isClient()) {
+                handleClient(packet, context);
             }
-
-            @Override
-            public void handle(PktShootEntity packet, NetworkEvent.Context context, LogicalSide side) {}
         };
+    }
+
+    @OnlyIn(Dist.CLIENT)
+    private void handleClient(PktShootEntity packet, NetworkEvent.Context context) {
+        context.enqueueWork(() -> {
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.level == null) return;
+
+            Entity entity = mc.level.getEntity(packet.entityId);
+            if (entity != null) {
+                entity.setDeltaMovement(packet.motionVector.toVec3());
+
+                if (packet.hasEffect) {
+                    Vector3 origin = Vector3.atEntityCenter(entity).setY(entity.getY() + entity.getBbHeight());
+                    Vector3 look = new Vector3(entity.getLookAngle()).normalize().multiply(packet.effectLength * 18);
+                    Vector3 motionReverse = look.clone().normalize().multiply(-0.4 * packet.effectLength);
+                    Vector3 perp = look.clone().perpendicular().normalize().multiply(6F);
+
+                    for (int i = 0; i < 300; i++) {
+                        Vector3 at = look.clone()
+                                .multiply(0.5F + rand.nextFloat() * 2F)
+                                .add(perp.clone().rotate(rand.nextFloat() * 360, look).multiply(0.5F + rand.nextFloat()))
+                                .add(origin);
+
+                        FXFacingParticle p = EffectHelper.of(EffectTemplatesAS.GENERIC_PARTICLE)
+                                .spawn(at)
+                                .alpha(VFXAlphaFunction.FADE_OUT)
+                                .setAlphaMultiplier(0.75F)
+                                .setScaleMultiplier(0.7F + rand.nextFloat() * 0.35F)
+                                .setMaxAge(20 + rand.nextInt(15));
+
+                        if (rand.nextBoolean()) {
+                            p.color(VFXColorFunction.WHITE).setScaleMultiplier(0.3F + rand.nextFloat() * 0.15F);
+                        } else {
+                            p.color(VFXColorFunction.constant(ColorsAS.CONSTELLATION_VICIO));
+                        }
+                        p.setMotion(motionReverse);
+                    }
+                }
+            }
+        });
     }
 }

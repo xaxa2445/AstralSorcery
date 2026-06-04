@@ -56,8 +56,7 @@ public class ConstellationRegistry {
 
     @Nullable
     public static IConstellation getConstellation(ResourceLocation name) {
-        IForgeRegistry<IConstellation> registry = RegistryManager.ACTIVE.getRegistry(RegistryConstellations.KEY_CONSTELLATIONS);
-        return (registry != null) ? registry.getValue(name) : null;
+        return RegistriesAS.REGISTRY_CONSTELLATIONS.getValue(name);
     }
 
     public static Collection<IConstellationSpecialShowup> getSpecialShowupConstellations() {
@@ -77,8 +76,7 @@ public class ConstellationRegistry {
     }
 
     public static Collection<IConstellation> getAllConstellations() {
-        IForgeRegistry<IConstellation> registry = RegistryManager.ACTIVE.getRegistry(RegistryConstellations.KEY_CONSTELLATIONS);
-        List<IConstellation> all = new ArrayList<>(registry.getValues());
+        List<IConstellation> all = new ArrayList<>(RegistriesAS.REGISTRY_CONSTELLATIONS.getValues());
         Collections.sort(all);
         return all;
     }

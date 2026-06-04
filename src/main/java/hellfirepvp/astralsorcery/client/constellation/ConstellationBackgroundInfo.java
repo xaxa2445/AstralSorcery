@@ -8,7 +8,7 @@
 
 package hellfirepvp.astralsorcery.client.constellation;
 
-import com.google.common.base.Preconditions;
+import java.util.Objects;
 import hellfirepvp.astralsorcery.client.resource.AbstractRenderableTexture;
 import net.minecraft.client.renderer.RenderType;
 
@@ -25,8 +25,8 @@ public class ConstellationBackgroundInfo {
     private final AbstractRenderableTexture texture;
 
     ConstellationBackgroundInfo(RenderType renderType, AbstractRenderableTexture texture) {
-        Preconditions.checkNotNull(renderType);
-        Preconditions.checkNotNull(texture);
+        Objects.requireNonNull(renderType, "RenderType cannot be null");
+        Objects.requireNonNull(texture, "Background texture cannot be null");
 
         this.renderType = renderType;
         this.texture = texture;

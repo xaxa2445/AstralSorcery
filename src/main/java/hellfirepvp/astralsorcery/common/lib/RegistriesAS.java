@@ -36,7 +36,7 @@ import net.minecraftforge.registries.*;
 @Mod.EventBusSubscriber(modid = AstralSorcery.MODID, bus = Mod.EventBusSubscriber.Bus.MOD)
 public class RegistriesAS {
 
-    // Variables estáticas originales EXACTAMENTE IGUALES para que las clases viejas compilen
+    public static IForgeRegistry<IConstellation> REGISTRY_CONSTELLATIONS;
     public static IForgeRegistry<ConstellationEffectProvider> REGISTRY_CONSTELLATION_EFFECT;
     public static IForgeRegistry<MantleEffect> REGISTRY_MANTLE_EFFECT;
     public static IForgeRegistry<EngravingEffect> REGISTRY_ENGRAVING_EFFECT;

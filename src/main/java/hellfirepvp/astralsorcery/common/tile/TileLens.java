@@ -16,7 +16,8 @@ import hellfirepvp.astralsorcery.common.constellation.IWeakConstellation;
 import hellfirepvp.astralsorcery.common.crystal.CrystalAttributeTile;
 import hellfirepvp.astralsorcery.common.crystal.CrystalAttributes;
 import hellfirepvp.astralsorcery.common.item.lens.LensColorType;
-import hellfirepvp.astralsorcery.common.lib.TileEntityTypesAS;
+
+import hellfirepvp.astralsorcery.common.registry.RegistryTileEntities;
 import hellfirepvp.astralsorcery.common.starlight.transmission.IPrismTransmissionNode;
 import hellfirepvp.astralsorcery.common.tile.base.network.TileTransmissionBase;
 import hellfirepvp.astralsorcery.common.tile.network.StarlightTransmissionLens;
@@ -66,7 +67,7 @@ public class TileLens extends TileTransmissionBase<IPrismTransmissionNode> imple
 
     // Constructor público para el registro de Astral Sorcery
     public TileLens(BlockPos pos, BlockState state) {
-        super(TileEntityTypesAS.LENS, pos, state);
+        super(RegistryTileEntities.LENS.get(), pos, state);
     }
 
     @Override

@@ -27,8 +27,6 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlac
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 
-import java.util.Random;
-
 /**
  * This class is part of the Astral Sorcery Mod
  * The complete source code for this mod can be found on github.
@@ -98,9 +96,6 @@ public abstract class TemplateStructure extends TemplateStructurePiece {
                             BoundingBox boundingBox,
                             ChunkPos chunkPos,
                             BlockPos centerPos) {
-
-        // IMPORTANTE: En 1.20.1 es mejor aplicar el offset ANTES de llamar al super
-        // para que el BoundingBox se calcule correctamente en el espacio del mundo.
         BlockPos originalPos = this.templatePosition;
         this.templatePosition = originalPos.offset(0, this.yOffset, 0);
 

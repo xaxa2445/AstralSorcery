@@ -32,12 +32,13 @@ package hellfirepvp.astralsorcery.client.resource;
 
         @OnlyIn(Dist.CLIENT)
         private static String buildResourceString(AssetLocation location, SubLocation subLocation, String name, String suffix) {
-            if (name.endsWith(suffix)) { //In case of derp.
+            if (name.endsWith(suffix)) {
                 name = name.substring(0, name.length() - suffix.length());
             }
 
             StringBuilder builder = new StringBuilder();
-            builder.append(AstralSorcery.MODID).append(':').append(location.location).append("/");
+            // Eliminamos AstralSorcery.MODID + ':' para que solo sea el path
+            builder.append(location.location).append("/");
             if (subLocation != null) {
                 builder.append(subLocation.getLocation()).append("/");
             }

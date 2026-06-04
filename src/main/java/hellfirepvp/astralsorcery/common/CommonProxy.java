@@ -38,7 +38,6 @@ import hellfirepvp.astralsorcery.common.event.PlayerAffectionFlags;
 import hellfirepvp.astralsorcery.common.event.handler.*;
 import hellfirepvp.astralsorcery.common.event.helper.*;
 import hellfirepvp.astralsorcery.common.fluid.ASFluidTypes;
-import hellfirepvp.astralsorcery.common.integration.IntegrationCraftTweaker;
 import hellfirepvp.astralsorcery.common.integration.IntegrationCurios;
 import hellfirepvp.astralsorcery.common.item.armor.ArmorMaterialImbuedLeather;
 import hellfirepvp.astralsorcery.common.network.PacketChannel;
@@ -235,8 +234,6 @@ public class CommonProxy {
         BlockChangeNotifier.addListener(new EventHandlerAutoLink());
         AstralSorcery.log.debug("CommonProxy.attachEventHandlers() - BlockChangeNotifier listener added");
 
-        Mods.CRAFTTWEAKER.executeIfPresent(() -> () -> IntegrationCraftTweaker.attachListeners(eventBus));
-        AstralSorcery.log.info("CommonProxy.attachEventHandlers() - completed attaching event handlers");
     }
 
     public void attachTickListeners(Consumer<ITickHandler> registrar) {

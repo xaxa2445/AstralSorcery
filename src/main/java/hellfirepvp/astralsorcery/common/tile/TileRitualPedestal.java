@@ -28,8 +28,9 @@ import hellfirepvp.astralsorcery.common.crystal.CrystalAttributes;
 import hellfirepvp.astralsorcery.common.crystal.CrystalCalculations;
 import hellfirepvp.astralsorcery.common.item.crystal.ItemAttunedCrystalBase;
 import hellfirepvp.astralsorcery.common.lib.StructureTypesAS;
-import hellfirepvp.astralsorcery.common.lib.TileEntityTypesAS;
+
 import hellfirepvp.astralsorcery.common.registry.RegistryStructureTypes;
+import hellfirepvp.astralsorcery.common.registry.RegistryTileEntities;
 import hellfirepvp.astralsorcery.common.structure.types.StructureType;
 import hellfirepvp.astralsorcery.common.tile.base.TileAreaOfInfluence;
 import hellfirepvp.astralsorcery.common.tile.base.network.TileReceiverBase;
@@ -98,7 +99,7 @@ public class TileRitualPedestal extends TileReceiverBase<StarlightReceiverRitual
     private Object ritualHaloEffect = null;
 
     public TileRitualPedestal(BlockPos pos, BlockState state) {
-        super(TileEntityTypesAS.RITUAL_PEDESTAL, pos, state);
+        super(RegistryTileEntities.RITUAL_PEDESTAL.get(), pos, state);
 
         this.inventory = new TileInventoryFiltered(this, () -> 1, Direction.DOWN);
         this.inventory.canExtract((slot, amount, existing) -> !existing.isEmpty());

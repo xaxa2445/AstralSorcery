@@ -24,6 +24,7 @@ import hellfirepvp.astralsorcery.common.lib.BlocksAS;
 import hellfirepvp.astralsorcery.common.lib.ColorsAS;
 import hellfirepvp.astralsorcery.common.util.block.BlockMatchInformation;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.world.item.ItemStack;
 import org.lwjgl.opengl.GL11;
 
@@ -53,50 +54,55 @@ public class RenderPageBlockTransmutation extends RenderPageRecipeTemplate {
     }
 
     @Override
-    public void render(GuiGraphics renderStack, float x, float y, float z, float pTicks, float mouseX, float mouseY) {
+    public void render(GuiGraphics graphics, float x, float y, float z, float pTicks, float mouseX, float mouseY) {
         this.clearFrameRectangles();
 
         RenderSystem.depthMask(false);
-        this.renderRecipeGrid(renderStack.pose(), x, y, z, TexturesAS.TEX_GUI_BOOK_GRID_TRANSMUTATION);
+        this.renderRecipeGrid(graphics, x, y, z, TexturesAS.TEX_GUI_BOOK_GRID_TRANSMUTATION);
         RenderSystem.depthMask(true);
 
-        this.renderExpectedItemStackOutput(renderStack, x + 78, y + 25, z, 1.4F, this.recipe.getOutputDisplay());
+        this.renderExpectedItemStackOutput(graphics, x + 78, y + 25, z, 1.4F, this.recipe.getOutputDisplay());
         if (this.recipe.getRequiredConstellation() != null) {
-            this.renderInfoStar(renderStack, x, y, z, pTicks);
-            this.renderRequiredConstellation(renderStack, x, y, z, this.recipe.getRequiredConstellation());
+            this.renderInfoStar(graphics, x, y, z, pTicks);
+            this.renderRequiredConstellation(graphics, x, y, z, this.recipe.getRequiredConstellation());
         }
 
         float renderX = x + 80;
         float renderY = y + 73;
-        this.renderExpectedIngredientInput(renderStack, renderX, renderY + 80, z, 1.2F, 0, this.inputOptions);
+        this.renderExpectedIngredientInput(graphics, renderX, renderY + 80, z, 1.2F, 0, this.inputOptions);
 
-        SpritesAS.SPR_LIGHTBEAM.bindTexture();
-
+        // --- MODERNIZACIÓN DE SPR_LIGHTBEAM ---
         RenderSystem.depthMask(false);
         RenderSystem.enableBlend();
         Blending.ADDITIVE_ALPHA.apply();
 
+        RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
+        RenderSystem.setShaderTexture(0, SpritesAS.SPR_LIGHTBEAM.getTextureLocation());
+
         RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX, buf -> {
-            RenderingGuiUtils.rect(buf, renderStack, renderX - 15, renderY + 10, z, 50, 120)
-                    .tex(SpritesAS.SPR_LIGHTBEAM)
-                    .draw();
+            // En lugar del constructor fluido, usamos el método directo que ya corregimos
+            RenderingGuiUtils.drawTexturedRect(graphics.pose().last().pose(),
+                    renderX - 15, renderY + 10, z, 50, 120,
+                    0, 0, 1, 1); // Ajusta las coordenadas UV según tu sprite
         });
 
-        Blending.DEFAULT.apply();
+        RenderSystem.defaultBlendFunc();
         RenderSystem.disableBlend();
         RenderSystem.depthMask(true);
-
         RenderSystem.disableDepthTest();
 
-        renderStack.pose().pushPose();
-        renderStack.pose().translate(renderX + 11, renderY + 11, z);
-        renderStack.pose().scale(40, 40, 0);
-        RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR, buf -> {
-            RenderingDrawUtils.renderLightRayFan(renderStack.pose(), (renderType) -> buf, ColorsAS.ROCK_CRYSTAL, getNodePage(), 9, 9, 20);
-        });
-        renderStack.pose().popPose();
+        // --- RENDERIZADO DEL FAN (LUZ) ---
+        graphics.pose().pushPose();
+        graphics.pose().translate(renderX + 11, renderY + 11, z);
+        graphics.pose().scale(40, 40, 0);
 
-        this.renderItemStack(renderStack, renderX - 4, renderY - 4, z, 1.75F, new ItemStack(BlocksAS.ROCK_COLLECTOR_CRYSTAL.get()));
+        RenderSystem.setShader(GameRenderer::getPositionColorShader);
+        RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR, buf -> {
+            RenderingDrawUtils.renderLightRayFan(graphics.pose(), (renderType) -> buf, ColorsAS.ROCK_CRYSTAL, getNodePage(), 9, 9, 20);
+        });
+        graphics.pose().popPose();
+
+        this.renderItemStack(graphics, renderX - 4, renderY - 4, z, 1.75F, new ItemStack(BlocksAS.ROCK_COLLECTOR_CRYSTAL.get()));
 
         RenderSystem.enableDepthTest();
     }

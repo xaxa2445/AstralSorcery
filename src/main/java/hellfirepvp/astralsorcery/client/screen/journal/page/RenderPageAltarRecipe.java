@@ -38,31 +38,27 @@ public class RenderPageAltarRecipe extends RenderPageRecipeTemplate {
     }
 
     private AbstractRenderableTexture getGridTexture(SimpleAltarRecipe recipe) {
-        switch (recipe.getAltarType()) {
-            case DISCOVERY:
-                return TexturesAS.TEX_GUI_BOOK_GRID_T1;
-            case ATTUNEMENT:
-                return TexturesAS.TEX_GUI_BOOK_GRID_T2;
-            case CONSTELLATION:
-                return TexturesAS.TEX_GUI_BOOK_GRID_T3;
-            case RADIANCE:
-                return TexturesAS.TEX_GUI_BOOK_GRID_T4;
-        }
-        return TexturesAS.TEX_GUI_BOOK_GRID_T4;
+        return switch (recipe.getAltarType()) {
+            case DISCOVERY -> TexturesAS.TEX_GUI_BOOK_GRID_T1;
+            case ATTUNEMENT -> TexturesAS.TEX_GUI_BOOK_GRID_T2;
+            case CONSTELLATION -> TexturesAS.TEX_GUI_BOOK_GRID_T3;
+            case RADIANCE -> TexturesAS.TEX_GUI_BOOK_GRID_T4;
+            default -> TexturesAS.TEX_GUI_BOOK_GRID_T4;
+        };
     }
 
     @Override
     public void render(GuiGraphics renderStack, float x, float y, float z, float pTicks, float mouseX, float mouseY) {
         this.clearFrameRectangles();
 
-        this.renderRecipeGrid(renderStack.pose(), x, y, z, this.gridTexture);
+        this.renderRecipeGrid(renderStack, x, y, z, this.gridTexture);
         this.renderExpectedItemStackOutput(renderStack, x + 78, y + 25, z, 1.4F,
                 this.recipe.getOutputForRender(Collections.emptyList()));
         this.renderInfoStar(renderStack, x, y, z, pTicks);
         this.renderRequiredConstellation(renderStack, x, y, z, this.recipe.getFocusConstellation());
 
-        int widthShift  = (AltarRecipeGrid.GRID_SIZE - recipe.getInputs().getWidth())  / 2;
-        int heightShift = (AltarRecipeGrid.GRID_SIZE - recipe.getInputs().getHeight()) / 2;
+        int widthShift  = Math.max(0, (AltarRecipeGrid.GRID_SIZE - this.recipe.getInputs().getWidth())  / 2);
+        int heightShift = Math.max(0, (AltarRecipeGrid.GRID_SIZE - this.recipe.getInputs().getHeight()) / 2);
 
         AltarType type = this.recipe.getAltarType();
         float recipeX = x + 30;

@@ -1,14 +1,14 @@
 {
   "structures": [
     {
-      "structure": "astralsorcery:ancient_shrine",
-      "weight": 1
+      "structure": "astralsorcery:desert_shrine",
+      "weight": 10
     }
   ],
   "placement": {
     "type": "minecraft:random_spread",
-    "spacing": 18,
+    "spacing": 14,
     "separation": 4,
-    "salt": 48291573
+    "salt": 83492741
   }
 }

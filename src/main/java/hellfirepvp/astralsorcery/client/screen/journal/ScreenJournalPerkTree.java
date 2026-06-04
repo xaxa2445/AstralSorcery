@@ -26,10 +26,7 @@ import hellfirepvp.astralsorcery.client.screen.journal.perk.BatchPerkContext;
 import hellfirepvp.astralsorcery.client.screen.journal.perk.DynamicPerkRender;
 import hellfirepvp.astralsorcery.client.screen.journal.perk.PerkRenderGroup;
 import hellfirepvp.astralsorcery.client.screen.journal.perk.PerkTreeSizeHandler;
-import hellfirepvp.astralsorcery.client.util.RenderingDrawUtils;
-import hellfirepvp.astralsorcery.client.util.RenderingGuiUtils;
-import hellfirepvp.astralsorcery.client.util.RenderingUtils;
-import hellfirepvp.astralsorcery.client.util.ScreenTextEntry;
+import hellfirepvp.astralsorcery.client.util.*;
 import hellfirepvp.astralsorcery.client.util.draw.BufferContext;
 import hellfirepvp.astralsorcery.common.GuiType;
 import hellfirepvp.astralsorcery.common.constellation.IMajorConstellation;
@@ -499,7 +496,6 @@ public class ScreenJournalPerkTree extends ScreenJournal {
     }
 
     private void drawPerkTree(GuiGraphics graphics, float partialTicks) {
-        PoseStack renderStack = graphics.pose();
         Player player = Minecraft.getInstance().player;
         PlayerProgress progress = ResearchHelper.getClientProgress();
         PlayerPerkData perkData = progress.getPerkData();
@@ -533,7 +529,7 @@ public class ScreenJournalPerkTree extends ScreenJournal {
 
                 Point.Float offsetOne = perkConnection.getA().getPoint().getOffset();
                 Point.Float offsetTwo = perkConnection.getB().getPoint().getOffset();
-                drawConnection(buf, renderStack, status, offsetOne, offsetTwo, ClientScheduler.getClientTick() + (int) offsetOne.x + (int) offsetOne.y + (int) offsetTwo.x + (int) offsetTwo.y);
+                drawConnection(buf, graphics.pose(), status, offsetOne, offsetTwo, ClientScheduler.getClientTick() + (int) offsetOne.x + (int) offsetOne.y + (int) offsetTwo.x + (int) offsetTwo.y);
             }
         });
         RenderSystem.disableBlend();
@@ -547,7 +543,7 @@ public class ScreenJournalPerkTree extends ScreenJournal {
                 continue;
             }
             Point.Float offset = perkPoint.getOffset();
-            Rectangle.Float perkRect = drawPerk(drawBuffer, renderStack, perkPoint,
+            Rectangle.Float perkRect = drawPerk(drawBuffer, graphics, perkPoint,
                     partialTicks, ClientScheduler.getClientTick() + (int) offset.x + (int) offset.y,
                     perkData.isPerkSealed(perk),
                     renderDynamic);
@@ -646,14 +642,14 @@ public class ScreenJournalPerkTree extends ScreenJournal {
     }
 
     @Nullable
-    private Rectangle.Float drawPerk(BatchPerkContext ctx, PoseStack renderStack, PerkTreePoint<?> perkPoint,
+    private Rectangle.Float drawPerk(BatchPerkContext ctx, GuiGraphics renderStack, PerkTreePoint<?> perkPoint,
                                       float pTicks, long effectTick, boolean renderSeal,
                                       Collection<Runnable> outRenderDynamic) {
         Point.Float offset = this.sizeHandler.scalePointToGui(this, this.mousePosition, perkPoint.getOffset());
 
         float scale = this.sizeHandler.getScalingFactor();
         AllocationStatus status = perkPoint.getPerk().getPerkStatus(Minecraft.getInstance().player, LogicalSide.CLIENT);
-        Rectangle.Float drawSize = perkPoint.renderPerkAtBatch(ctx, renderStack, status, effectTick, pTicks, offset.x, offset.y, this.getGuiZLevel(), scale);
+        Rectangle.Float drawSize = perkPoint.renderPerkAtBatch(ctx, renderStack.pose(), status, effectTick, pTicks, offset.x, offset.y, this.getGuiZLevel(), scale);
 
         if (perkPoint instanceof DynamicPerkRender) {
             outRenderDynamic.add(() ->
@@ -665,11 +661,11 @@ public class ScreenJournalPerkTree extends ScreenJournal {
         }
 
         if (renderSeal) {
-            this.drawSeal(ctx, renderStack, drawSize.width * 0.75, offset.x, offset.y, effectTick);
+            this.drawSeal(ctx, renderStack.pose(), drawSize.width * 0.75, offset.x, offset.y, effectTick);
         }
 
         if (this.searchMatches.contains(perkPoint.getPerk())) {
-            drawSearchMarkHalo(ctx, renderStack, drawSize, offset.x, offset.y);
+            drawSearchMarkHalo(ctx, renderStack.pose(), drawSize, offset.x, offset.y);
         }
 
         float mapDrawSize = 28F;
@@ -678,7 +674,7 @@ public class ScreenJournalPerkTree extends ScreenJournal {
                 if (converter instanceof PerkConverter.Radius) {
                     float radius = ((PerkConverter.Radius) converter).getRadius();
 
-                    drawSearchHalo(ctx, renderStack, mapDrawSize * radius * scale, offset.x, offset.y);
+                    drawSearchHalo(ctx, renderStack.pose(), mapDrawSize * radius * scale, offset.x, offset.y);
                 }
             }
         }
@@ -819,17 +815,30 @@ public class ScreenJournalPerkTree extends ScreenJournal {
     }
 
     private void drawBackground(GuiGraphics graphics) {
+        // 1. Preparación del estado del RenderSystem
+        // Es vital activar el blending antes del shader
         RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
+        Blending.DEFAULT.apply();
+
+        // 2. Configuración del pipeline moderno
+        // POSITION_COLOR_TEX es necesario porque tu 'rect' usa color y textura
         RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F); // Shader blanco base
         RenderSystem.setShaderTexture(0, TexturesAS.TEX_GUI_BACKGROUND_PERKS.getTextureLocation());
-        PoseStack renderStack = graphics.pose();
-        TexturesAS.TEX_GUI_BACKGROUND_PERKS.bindTexture();
+
+        // 3. Ejecución del dibujo
         RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX, buf -> {
-            RenderingGuiUtils.rect(buf, renderStack.last().pose(), guiLeft - 10, guiTop - 10, this.getGuiZLevel(), guiWidth + 20, guiHeight + 20)
-                    .color(0.5F ,0.5F, 0.5F, 1F)
+            // Pasamos el PoseStack de la GUI directamente.
+            // RenderingGuiUtils.rect debe usar graphics.pose().last().pose() internamente.
+            RenderingGuiUtils.rect(buf, graphics, guiLeft - 10, guiTop - 10, this.getGuiZLevel(), guiWidth + 20, guiHeight + 20)
+                    .color(0.5F, 0.5F, 0.5F, 1.0F)
                     .draw();
         });
+
+        // 4. Limpieza absoluta
+        // Esto previene que el blending afecte a elementos posteriores
+        RenderSystem.disableBlend();
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
     }
 
     private void updateSearchHighlight() {

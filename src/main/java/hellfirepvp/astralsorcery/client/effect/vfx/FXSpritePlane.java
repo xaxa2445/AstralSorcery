@@ -86,7 +86,7 @@ public class FXSpritePlane extends EntityVisualFX implements EntityDynamicFX {
         IDrawRenderTypeBuffer draw = (IDrawRenderTypeBuffer) drawBuffer;
         SpriteSheetResource ssr = this.sprite != null ? this.sprite : ctx.getSprite();
 
-        // Obtención de UVs individuales (eliminando la dependencia de Tuple)
+        // Obtención de UVs individuales
         float u = ssr.getUOffset(this, pTicks, spriteDisplayFactor);
         float v = ssr.getVOffset(this, pTicks, spriteDisplayFactor);
         float uLength = ssr.getUWidth();
@@ -99,28 +99,35 @@ public class FXSpritePlane extends EntityVisualFX implements EntityDynamicFX {
         int alpha = this.getAlpha(pTicks);
         Color color = this.getColor(pTicks);
 
-        Vector3 axis = this.axis.clone();
+        Vector3 currentAxis = this.axis.clone();
         float deg;
-        if (ticksPerFullRot >= 0) {
-            float anglePercent = ((float) (getAge())) / ((float) ticksPerFullRot);
-            deg = anglePercent * 360F;
-            deg = RenderingVectorUtils.interpolateRotation(lastRenderDegree, deg, pTicks);
-            this.lastRenderDegree = deg;
+
+        if (ticksPerFullRot > 0) {
+            // SOLUCIÓN AL BUG DE FPS: Calcular ángulos fijos basados en los ticks lógicos
+            float prevAnglePercent = ((float) (getAge() - 1)) / ((float) ticksPerFullRot);
+            float currentAnglePercent = ((float) getAge()) / ((float) ticksPerFullRot);
+
+            float prevDeg = prevAnglePercent * 360F;
+            float currentDeg = currentAnglePercent * 360F;
+
+            // Interpolación matemática limpia usando la fracción de tick parcial (pTicks)
+            deg = RenderingVectorUtils.interpolateRotation(prevDeg, currentDeg, pTicks);
         } else {
             deg = fixDegree;
         }
 
-        // Configuración del decorador de RenderType para manejar el bindeo de texturas
+        // Configuración del decorador de RenderType para el manejo del bindeo heredado
         RenderType decorated = RenderTypeDecorator.wrapSetup(ctx.getRenderType(),
                 ssr::bindTexture,
                 () -> BlockAtlasTexture.getInstance().bindTexture());
 
         VertexConsumer buf = draw.getBuffer(decorated);
 
-        RenderingDrawUtils.renderAngleRotatedTexturedRectVB(buf, renderStack, vec,
-                axis, (float) Math.toRadians(deg), scale,
+        RenderingDrawUtils.renderAngleRotatedTexturedRectVB(renderStack, buf, vec,
+                currentAxis, (float) Math.toRadians(deg), scale,
                 u, v, uLength, vLength,
-                color.getRed(), color.getGreen(), color.getBlue(), alpha);
+                color.getRed(), color.getGreen(), color.getBlue(), alpha,
+                net.minecraft.client.renderer.LightTexture.FULL_BRIGHT);
 
         draw.draw();
     }

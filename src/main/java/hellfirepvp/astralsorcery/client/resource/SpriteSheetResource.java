@@ -59,19 +59,16 @@ public class SpriteSheetResource extends AbstractRenderableTexture {
     }
 
 
-
-    // --- Implementación de offsets individuales (Sin Tuplas) ---
-
     @Override
     public float getUOffset() {
-        long timer = ClientScheduler.getClientTick();
-        return getUOffset(timer);
+        int frame = (int) (ClientScheduler.getClientTick() % frameCount);
+        return (frame % columns) * uPart;
     }
 
     @Override
     public float getVOffset() {
-        long timer = ClientScheduler.getClientTick();
-        return getVOffset(timer); // false para indicar que es V
+        int frame = (int) (ClientScheduler.getClientTick() % frameCount);
+        return (frame / columns) * vPart;
     }
 
     @Override
@@ -91,7 +88,6 @@ public class SpriteSheetResource extends AbstractRenderableTexture {
         return (frame % columns) * uPart;
     }
 
-    // Método auxiliar para obtener V sin tuplas
     public float getVOffset(long frameTimer) {
         int frame = (int) (frameTimer % frameCount);
         return (frame / columns) * vPart;
@@ -100,16 +96,18 @@ public class SpriteSheetResource extends AbstractRenderableTexture {
     // Sobrecarga para cálculos basados en la vida de la partícula (EntityComplexFX)
     public float getUOffset(EntityComplexFX fx, float partialTick, float spriteDisplayFactor) {
         float agePart = fx.getAge() * spriteDisplayFactor + partialTick;
-        float perc = agePart / fx.getMaxAge();
-        long timer = Mth.floor(this.getFrameCount() * perc); // MathHelper -> Mth
+        float perc = Math.min(1.0F, agePart / fx.getMaxAge()); // Asegura que no pase de 1.0
+        long timer = Mth.floor(this.getFrameCount() * perc);
         return getUOffset(timer);
     }
 
     public float getVOffset(EntityComplexFX fx, float partialTick, float spriteDisplayFactor) {
         float agePart = fx.getAge() * spriteDisplayFactor + partialTick;
-        float perc = agePart / fx.getMaxAge();
+        float perc = Math.min(1.0F, agePart / fx.getMaxAge()); // Asegura que no pase de 1.0
         long timer = Mth.floor(this.getFrameCount() * perc);
-        return (timer % frameCount / columns) * vPart;
+
+        // CORRECCIÓN: Elimina el % frameCount aquí, ya que timer ya es un índice válido
+        return (timer / columns) * vPart;
     }
 
     public ResourceLocation getTextureLocation() {

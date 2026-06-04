@@ -29,6 +29,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Pose;
@@ -96,36 +97,32 @@ public class ScreenJournalClusterRenderer {
 
     public void drawMouseHighlight(GuiGraphics renderStack, float zLevel, int mouseX, int mouseY) {
         Rectangle frame = new Rectangle(renderOffsetX, renderOffsetY, renderGuiWidth, renderGuiHeight);
-        if (frame.contains(mouseX, mouseY)) {
-            for (Rectangle r : clickableNodes.keySet()) {
-                if (r.contains(mouseX, mouseY)) {
-                    Component name = clickableNodes.get(r).getName();
 
-                    renderStack.pose().pushPose();
-                    renderStack.pose().translate(r.getX(), r.getY(), zLevel + 200);
-                    renderStack.pose().scale(progressionSizeHandler.getScalingFactor(), progressionSizeHandler.getScalingFactor(), 1F);
+        if (frame.contains(mouseX, mouseY)) {
+            for (Map.Entry<Rectangle, ResearchNode> entry : clickableNodes.entrySet()) {
+                Rectangle r = entry.getKey();
+
+                if (r.contains(mouseX, mouseY)) {
+                    Component name = entry.getValue().getName();
+                    float scale = progressionSizeHandler.getScalingFactor();
                     Minecraft mc = Minecraft.getInstance();
 
-                    GuiGraphics guiGraphics = new GuiGraphics(
-                            mc,
-                            mc.renderBuffers().bufferSource()
-                    );
-                    guiGraphics.pose().pushPose();
-                    guiGraphics.pose().translate(r.getX(), r.getY(), zLevel + 200);
-                    guiGraphics.pose().scale(
-                            progressionSizeHandler.getScalingFactor(),
-                            progressionSizeHandler.getScalingFactor(),
-                            1F
-                    );
+                    renderStack.pose().pushPose();
+
+                    // Aplicamos las transformaciones directamente sobre el renderStack principal
+                    renderStack.pose().translate(r.getX(), r.getY(), zLevel + 200);
+                    renderStack.pose().scale(scale, scale, 1F);
+
+                    // Renderizamos usando el mismo renderStack
+                    // Esto garantiza que el tooltip herede la posición y la matriz correctamente
                     RenderingDrawUtils.renderBlueTooltipComponents(
-                            guiGraphics,
+                            renderStack,
                             0, 0, 0,
                             Lists.newArrayList(name),
                             mc.font,
                             false
                     );
 
-                    guiGraphics.pose().popPose();
                     renderStack.pose().popPose();
                 }
             }
@@ -248,16 +245,7 @@ public class ScreenJournalClusterRenderer {
                 // 🔥 Render moderno de items
                 Minecraft mc = Minecraft.getInstance();
 
-                mc.getItemRenderer().renderStatic(
-                        node.getRenderItemStack(ClientScheduler.getClientTick()),
-                        net.minecraft.world.item.ItemDisplayContext.GUI,
-                        15728880, // luz (full bright)
-                        net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY,
-                        poseStack.pose(),
-                        mc.renderBuffers().bufferSource(),
-                        mc.level,
-                        0
-                );
+                poseStack.renderItem(node.getRenderItemStack(ClientScheduler.getClientTick()), 0, 0);
 
                 poseStack.pose().popPose();
                 break;
@@ -287,32 +275,15 @@ public class ScreenJournalClusterRenderer {
                 RenderSystem.defaultBlendFunc();
                 RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
 
+                var bufferSource = poseStack.bufferSource();
+                var vertexConsumer = bufferSource.getBuffer(RenderType.entityTranslucent(res.getTextureLocation()));
+
                 Matrix4f matrix = poseStack.pose().last().pose();
 
-                BufferBuilder buffer = Tesselator.getInstance().getBuilder();
-                buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX);
-
-                buffer.vertex(matrix, pxWH, zoomedWH - pxWH, zLevel)
-                        .color(r, g, b, a)
-                        .uv(u, v + vW)
-                        .endVertex();
-
-                buffer.vertex(matrix, zoomedWH - pxWH, zoomedWH - pxWH, zLevel)
-                        .color(r, g, b, a)
-                        .uv(u + uW, v + vW)
-                        .endVertex();
-
-                buffer.vertex(matrix, zoomedWH - pxWH, pxWH, zLevel)
-                        .color(r, g, b, a)
-                        .uv(u + uW, v)
-                        .endVertex();
-
-                buffer.vertex(matrix, pxWH, pxWH, zLevel)
-                        .color(r, g, b, a)
-                        .uv(u, v)
-                        .endVertex();
-
-                BufferUploader.drawWithShader(buffer.end());
+                vertexConsumer.vertex(matrix, pxWH, zoomedWH - pxWH, zLevel).color(r, g, b, a).uv(u, v + vW).endVertex();
+                vertexConsumer.vertex(matrix, zoomedWH - pxWH, zoomedWH - pxWH, zLevel).color(r, g, b, a).uv(u + uW, v + vW).endVertex();
+                vertexConsumer.vertex(matrix, zoomedWH - pxWH, pxWH, zLevel).color(r, g, b, a).uv(u + uW, v).endVertex();
+                vertexConsumer.vertex(matrix, pxWH, pxWH, zLevel).color(r, g, b, a).uv(u, v).endVertex();
 
                 RenderSystem.disableBlend();
 
@@ -324,10 +295,13 @@ public class ScreenJournalClusterRenderer {
         }
     }
 
-    private void drawConnection(GuiGraphics poseStack, float originX, float originY, float targetX, float targetY, float zLevel) {
+    private void drawConnection(GuiGraphics guiGraphics, float originX, float originY, float targetX, float targetY, float zLevel) {
         RenderSystem.disableDepthTest();
         RenderSystem.enableBlend();
-        RenderSystem.setShader(GameRenderer::getPositionColorShader);
+
+        // Obtener el consumidor de líneas directamente de GuiGraphics
+        VertexConsumer consumer = guiGraphics.bufferSource().getBuffer(RenderType.lines());
+        Matrix4f matrix = guiGraphics.pose().last().pose();
 
         long clientTicks = ClientScheduler.getClientTick();
         Vector3 origin = new Vector3(originX, originY, 0);
@@ -335,26 +309,18 @@ public class ScreenJournalClusterRenderer {
 
         int segments = (int) Math.ceil(line.length());
         int activeSegment = (int) (clientTicks % segments);
-
         Vector3 segmentIter = line.divide(segments);
-
-        BufferBuilder buffer = Tesselator.getInstance().getBuilder();
-        buffer.begin(VertexFormat.Mode.LINE_STRIP, DefaultVertexFormat.POSITION_COLOR);
-
-        Matrix4f matrix = poseStack.pose().last().pose();
 
         for (int i = segments; i >= 0; i--) {
             float brightness = 0.6F + (0.4F * evaluateBrightness(i, activeSegment));
-
-            buffer.vertex(matrix, (float) origin.getX(), (float) origin.getY(), zLevel)
+            // Usamos .pos() en lugar de .vertex() para las líneas si el formato es POS_COLOR
+            consumer.vertex(matrix, (float) origin.getX(), (float) origin.getY(), zLevel)
                     .color(brightness * alpha, brightness * alpha, brightness * alpha, 0.4F * alpha)
                     .endVertex();
-
             origin.add(segmentIter);
         }
 
-        BufferUploader.drawWithShader(buffer.end());
-        RenderSystem.disableBlend();
+        // Al usar bufferSource, no necesitas BufferUploader.draw
         RenderSystem.enableDepthTest();
     }
 

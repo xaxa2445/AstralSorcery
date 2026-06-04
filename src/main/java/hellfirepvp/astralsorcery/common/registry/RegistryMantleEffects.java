@@ -19,6 +19,11 @@ import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.IForgeRegistry;
 import net.minecraftforge.registries.RegistryObject;
 
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
+
 import static hellfirepvp.astralsorcery.common.lib.MantleEffectsAS.*;
 
 /**
@@ -37,10 +42,14 @@ public class RegistryMantleEffects {
     public static final DeferredRegister<MantleEffect> REGISTER =
             DeferredRegister.create(KEY_CONSTELLATION_MANTLE_EFFECTS, AstralSorcery.MODID);
 
-    public static IForgeRegistry<MantleEffect> getRegistry() {
-        // 1. Accedemos al registro a través del RegistryAccess de Minecraft
-        // 2. No necesitamos casts peligrosos si lo hacemos bien
-        return (IForgeRegistry<MantleEffect>) BuiltInRegistries.REGISTRY.get(KEY_CONSTELLATION_MANTLE_EFFECTS.location());
+    private static final List<MantleEffect> EFFECTS = new ArrayList<>();
+
+    public static void addEffect(MantleEffect effect) {
+        EFFECTS.add(effect);
+    }
+
+    public static Collection<MantleEffect> getEffects() {
+        return Collections.unmodifiableCollection(EFFECTS);
     }
 
     public static final RegistryObject<MantleEffect> AEVITAS = REGISTER.register("aevitas",

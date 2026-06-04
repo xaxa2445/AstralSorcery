@@ -31,7 +31,6 @@ public class WorldFilterConfig implements FeatureConfiguration {
     public static final Codec<WorldFilterConfig> CODEC = RecordCodecBuilder.create(instance ->
             instance.group(
                     Codec.BOOL.fieldOf("ignoreFilter").forGetter(config -> config.ignoreFilter.get()),
-                    // Level.RESOURCE_KEY_CODEC es el estándar para dimensiones en 1.20.1
                     ResourceKey.codec(Registries.DIMENSION).listOf().fieldOf("worldFilter").forGetter(config -> config.worldFilter.get())
             ).apply(instance, WorldFilterConfig::new)
     );

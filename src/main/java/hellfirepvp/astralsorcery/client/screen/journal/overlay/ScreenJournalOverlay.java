@@ -40,11 +40,8 @@ public abstract class ScreenJournalOverlay extends ScreenJournal {
     }
 
     @Override
-    protected void init() { // El método ahora no recibe parámetros y es protected
+    protected void init() {
         super.init();
-
-        // En la 1.20.1, el objeto Minecraft y las dimensiones ya están en la clase base
-        // Pasamos los miembros 'minecraft', 'width' y 'height' al origen
         if (this.minecraft != null) {
             this.origin.init(this.minecraft, this.width, this.height);
         }

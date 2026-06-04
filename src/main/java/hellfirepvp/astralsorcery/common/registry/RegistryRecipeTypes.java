@@ -18,6 +18,7 @@ import hellfirepvp.astralsorcery.common.crafting.nojson.WorldFreezingRegistry;
 import hellfirepvp.astralsorcery.common.crafting.nojson.WorldMeltableRegistry;
 import hellfirepvp.astralsorcery.common.crafting.recipe.*;
 import hellfirepvp.astralsorcery.common.crafting.recipe.altar.effect.*;
+import hellfirepvp.astralsorcery.common.crystal.calc.PropertyUsage;
 import hellfirepvp.astralsorcery.common.lib.RegistriesAS;
 import hellfirepvp.astralsorcery.common.util.NameUtil;
 import net.minecraft.core.Registry;
@@ -32,6 +33,11 @@ import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.IForgeRegistry;
 import net.minecraftforge.registries.RegisterEvent;
 import net.minecraftforge.registries.RegistryObject;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
 
 import static hellfirepvp.astralsorcery.common.lib.AltarRecipeEffectsAS.*;
 import static hellfirepvp.astralsorcery.common.lib.RecipeTypesAS.*;
@@ -53,6 +59,16 @@ public class RegistryRecipeTypes {
     // 2. El DeferredRegister amarrado a tu llave personalizada
     private static final DeferredRegister<AltarRecipeEffect> ALTAR_EFFECTS_REGISTER =
             DeferredRegister.create(KEY_ALTAR_EFFECTS, AstralSorcery.MODID);
+
+    private static final List<AltarRecipeEffect> EFFECTS = new ArrayList<>();
+
+    public static void addEffect(AltarRecipeEffect effect) {
+        EFFECTS.add(effect);
+    }
+
+    public static Collection<AltarRecipeEffect> getUsage() {
+        return Collections.unmodifiableCollection(EFFECTS);
+    }
 
     public static java.util.Collection<net.minecraftforge.registries.RegistryObject<AltarRecipeEffect>> getEffects() {
         return ALTAR_EFFECTS_REGISTER.getEntries();

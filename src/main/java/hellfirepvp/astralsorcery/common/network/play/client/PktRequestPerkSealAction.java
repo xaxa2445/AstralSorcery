@@ -16,12 +16,11 @@ import hellfirepvp.astralsorcery.common.perk.AbstractPerk;
 import hellfirepvp.astralsorcery.common.perk.PerkTree;
 import hellfirepvp.astralsorcery.common.util.data.ByteBufUtils;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.Screen; // 1.20.1: Cambio de paquete
-import net.minecraft.resources.ResourceLocation; // 1.20.1: Cambio de paquete
-import net.minecraft.world.entity.player.Player; // 1.20.1: PlayerEntity -> Player
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.fml.LogicalSide;
 import net.minecraftforge.network.NetworkEvent;
 
 import javax.annotation.Nonnull;
@@ -36,7 +35,7 @@ import javax.annotation.Nonnull;
 public class PktRequestPerkSealAction extends ASPacket<PktRequestPerkSealAction> {
 
     private ResourceLocation perkKey;
-    private boolean doSealing; //Make/true or break/false the seal
+    private boolean doSealing;
 
     public PktRequestPerkSealAction() {}
 
@@ -70,50 +69,54 @@ public class PktRequestPerkSealAction extends ASPacket<PktRequestPerkSealAction>
     @Nonnull
     @Override
     public Handler<PktRequestPerkSealAction> handler() {
-        return new Handler<PktRequestPerkSealAction>() {
-            @Override
-            @OnlyIn(Dist.CLIENT)
-            public void handleClient(PktRequestPerkSealAction packet, NetworkEvent.Context context) {
-                Screen current = Minecraft.getInstance().screen;
-                if (current instanceof ScreenJournalPerkTree) {
-                    PerkTree.PERK_TREE.getPerk(LogicalSide.CLIENT, packet.perkKey).ifPresent(perk -> {
-                        if (!packet.doSealing) {
-                            Minecraft.getInstance().execute(() -> ((ScreenJournalPerkTree) current).playSealBreakAnimation(perk));
-                        } else {
-                            Minecraft.getInstance().execute(() -> ((ScreenJournalPerkTree) current).playSealApplyAnimation(perk));
-                        }
-                    });
+        return (packet, context, side) -> {
+            context.enqueueWork(() -> {
+                if (packet.perkKey == null) {
+                    return;
                 }
-            }
-
-            @Override
-            public void handle(PktRequestPerkSealAction packet, NetworkEvent.Context context, LogicalSide side) {
-                context.enqueueWork(() -> {
-                    if (packet.perkKey == null) {
-                        return;
-                    }
-
-                    PerkTree.PERK_TREE.getPerk(side, packet.perkKey).ifPresent(perk -> {
-                        Player player = context.getSender();
-                        if (packet.doSealing) {
-                            if (ItemPerkSeal.useSeal(player, true) &&
-                                    ResearchManager.applyPerkSeal(player, perk)) {
-
-                                //Follow-up correction if we can't actually consume the seal item now, but already applied the seal.
-                                if (!ItemPerkSeal.useSeal(player, false)) {
-                                    ResearchManager.breakPerkSeal(player, perk);
+                if (side.isClient()) {
+                    Minecraft mc = Minecraft.getInstance();
+                    Screen current = mc.screen;
+                    if (current instanceof ScreenJournalPerkTree screen) {
+                        PerkTree.PERK_TREE.getPerk(side, packet.perkKey).ifPresent(perk -> {
+                            mc.execute(() -> {
+                                if (packet.doSealing) {
+                                    screen.playSealApplyAnimation(perk);
                                 } else {
-                                    packet.replyWith(new PktRequestPerkSealAction(perk, true), context);
+                                    screen.playSealBreakAnimation(perk);
                                 }
-                            }
-                        } else {
-                            if (ResearchManager.breakPerkSeal(player, perk)) {
-                                packet.replyWith(new PktRequestPerkSealAction(perk, false), context);
+                            });
+                        });
+                    }
+                    return;
+                }
+                Player player = context.getSender();
+                if (player == null) {
+                    return;
+                }
+                PerkTree.PERK_TREE.getPerk(side, packet.perkKey).ifPresent(perk -> {
+                    if (packet.doSealing) {
+                        if (ItemPerkSeal.useSeal(player, true) &&
+                                ResearchManager.applyPerkSeal(player, perk)) {
+                            if (!ItemPerkSeal.useSeal(player, false)) {
+                                ResearchManager.breakPerkSeal(player, perk);
+                            } else {
+                                packet.replyWith(
+                                        new PktRequestPerkSealAction(perk, true),
+                                        context
+                                );
                             }
                         }
-                    });
+                    } else {
+                        if (ResearchManager.breakPerkSeal(player, perk)) {
+                            packet.replyWith(
+                                    new PktRequestPerkSealAction(perk, false),
+                                    context
+                            );
+                        }
+                    }
                 });
-            }
+            });
         };
     }
 }

@@ -10,6 +10,7 @@ package hellfirepvp.astralsorcery.client.screen.journal.perk;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import hellfirepvp.astralsorcery.common.perk.AllocationStatus;
+import net.minecraft.client.gui.GuiGraphics;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -20,7 +21,7 @@ import hellfirepvp.astralsorcery.common.perk.AllocationStatus;
  */
 public interface DynamicPerkRender {
 
-    public void renderAt(AllocationStatus status, PoseStack renderStack, long spriteOffsetTick, float pTicks,
+    public void renderAt(AllocationStatus status, GuiGraphics renderStack, long spriteOffsetTick, float pTicks,
                          float x, float y, float zLevel, float scale);
 
 }

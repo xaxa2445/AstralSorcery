@@ -34,22 +34,28 @@ import java.util.List;
  */
 public class RenderingOverlayUtils {
 
-    public static void renderDefaultItemDisplay(PoseStack poseStack, List<Tuple<ItemStack, Integer>> itemStacks) {
+    public static void renderDefaultItemDisplay(GuiGraphics graphics, List<Tuple<ItemStack, Integer>> itemStacks) {
+        if (itemStacks == null || itemStacks.isEmpty()) return;
+
         Minecraft mc = Minecraft.getInstance();
-        GuiGraphics graphics = new GuiGraphics(mc, mc.renderBuffers().bufferSource());
+        PoseStack poseStack = graphics.pose(); // Extraemos el PoseStack del graphics moderno
+
         int heightNormal  =  26;
         int heightSplit = 13;
         int width   =  26;
         int offsetX =  30;
         int offsetY =  15;
 
-        Font font = Minecraft.getInstance().font;
+        Font font = mc.font;
+
+        // 1. OBLIGAR a Minecraft a vaciar lo que tenga en cola antes de hacer nuestro dibujo manual
+        graphics.flush();
 
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
 
-        //Draw background frame
+        // Draw background frame (Renderizado inmediato mediante Tesselator)
         int tempY = offsetY;
         for (int i = 0; i < itemStacks.size(); i++) {
             boolean first = i == 0;
@@ -57,7 +63,6 @@ public class RenderingOverlayUtils {
             float currentY = tempY;
 
             if (first) {
-                //Draw upper half of the 1st slot
                 TexturesAS.TEX_OVERLAY_ITEM_FRAME.bindTexture();
                 RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX, buf -> {
                     Matrix4f offset = poseStack.last().pose();
@@ -68,7 +73,6 @@ public class RenderingOverlayUtils {
                 });
                 tempY += heightSplit;
             } else {
-                //Draw lower half and upper next half of the sequence
                 TexturesAS.TEX_OVERLAY_ITEM_FRAME_EXTENSION.bindTexture();
                 RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX, buf -> {
                     Matrix4f offset = poseStack.last().pose();
@@ -81,7 +85,6 @@ public class RenderingOverlayUtils {
             }
             if (last) {
                 float drawY = tempY;
-                //Draw lower half of the slot
                 TexturesAS.TEX_OVERLAY_ITEM_FRAME.bindTexture();
                 RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX, buf -> {
                     Matrix4f offset = poseStack.last().pose();
@@ -95,9 +98,11 @@ public class RenderingOverlayUtils {
         }
 
         RenderSystem.disableBlend();
+
+        // NOTA: BlockAtlasTexture se mantiene por compatibilidad, pero GuiGraphics gestiona sus texturas internamente.
         BlockAtlasTexture.getInstance().bindTexture();
 
-        //Draw itemstacks on frame
+        // Draw itemstacks on frame (Se añade a la cola diferida de GuiGraphics)
         tempY = offsetY;
         for (Tuple<ItemStack, Integer> stackTpl : itemStacks) {
             graphics.renderItem(stackTpl.getA(), offsetX + 5, tempY + 5);
@@ -105,10 +110,11 @@ public class RenderingOverlayUtils {
             tempY += heightNormal;
         }
 
-        //Draw itemstack counts
+        // Draw itemstack counts (Se añade a la cola diferida de GuiGraphics)
         poseStack.pushPose();
         poseStack.translate(offsetX + 14, offsetY + 16, 0);
-        int txtColor = 0x00DDDDDD;
+        int txtColor = 0xFFDDDDDD; // CORRECCIÓN: En 1.20.1 el Alpha 00 hace el texto invisible. Forzamos FF (Opaco).
+
         for (Tuple<ItemStack, Integer> stackTpl : itemStacks) {
             String amountStr = stackTpl.getB() == -1 ? "\u221E" : String.valueOf(stackTpl.getB());
             Component text = Component.literal(amountStr);
@@ -121,13 +127,16 @@ public class RenderingOverlayUtils {
                 poseStack.scale(0.9F, 0.9F, 1F);
             }
 
-            // Dibujamos el texto usando el sistema de componentes moderno
             graphics.drawString(font, text, 0, 0, txtColor, false);
 
             poseStack.popPose();
             poseStack.translate(0, heightNormal, 0);
         }
         poseStack.popPose();
+
+        // 2. OBLIGAR a GuiGraphics a pintar los ítems y textos de Astral Sorcery AHORA MISMO
+        // sobre el fondo que acabamos de dibujar, antes de devolverle el control a Minecraft.
+        graphics.flush();
     }
 
 }

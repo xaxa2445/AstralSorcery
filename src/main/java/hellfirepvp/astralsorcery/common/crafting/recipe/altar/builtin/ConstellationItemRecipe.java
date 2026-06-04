@@ -61,18 +61,14 @@ public class ConstellationItemRecipe extends SimpleAltarRecipe {
 
         if (GsonHelper.isValidNode(recipeObject, KEY_CONSTELLATION_ATTUNE)) {
             ResourceLocation cstName = new ResourceLocation(GsonHelper.getAsString(recipeObject, KEY_CONSTELLATION_ATTUNE));
-            IConstellation cst = RegistryManager.ACTIVE
-                    .getRegistry(RegistryConstellations.KEY_CONSTELLATIONS)
-                    .getValue(cstName);
+            IConstellation cst = RegistriesAS.REGISTRY_CONSTELLATIONS.getValue(cstName);
             if (cst instanceof IWeakConstellation) {
                 this.attunedConstellation = (IWeakConstellation) cst;
             }
         }
         if (GsonHelper.isValidNode(recipeObject, KEY_CONSTELLATION_TRAIT)) {
             ResourceLocation cstName = new ResourceLocation(GsonHelper.getAsString(recipeObject, KEY_CONSTELLATION_TRAIT));
-            IConstellation cst = RegistryManager.ACTIVE
-                    .getRegistry(RegistryConstellations.KEY_CONSTELLATIONS)
-                    .getValue(cstName);
+            IConstellation cst = RegistriesAS.REGISTRY_CONSTELLATIONS.getValue(cstName);
             if (cst instanceof IMinorConstellation) {
                 this.setTraitConstellation((IMinorConstellation) cst);
                 this.traitConstellation = (IMinorConstellation) cst;

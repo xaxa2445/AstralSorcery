@@ -48,6 +48,7 @@ public class PktRotateTelescope extends ASPacket<PktRotateTelescope> {
         this.dim = dim;
         this.pos = pos;
     }
+
     @Nonnull
     @Override
     public Encoder<PktRotateTelescope> encoder() {
@@ -62,6 +63,7 @@ public class PktRotateTelescope extends ASPacket<PktRotateTelescope> {
     @Override
     public Decoder<PktRotateTelescope> decoder() {
         return buffer -> {
+
             PktRotateTelescope pkt = new PktRotateTelescope();
 
             pkt.isClockwise = buffer.readBoolean();
@@ -75,38 +77,79 @@ public class PktRotateTelescope extends ASPacket<PktRotateTelescope> {
     @Nonnull
     @Override
     public Handler<PktRotateTelescope> handler() {
-        return new Handler<PktRotateTelescope>() {
-            @Override
-            @OnlyIn(Dist.CLIENT)
-            public void handleClient(PktRotateTelescope packet, NetworkEvent.Context context) {
-                context.enqueueWork(() -> {
-                    Optional<Level> clWorld = LogicalSidedProvider.CLIENTWORLD.get(LogicalSide.CLIENT);
-                    clWorld.ifPresent(world -> {
-                        TileTelescope tt = MiscUtils.getTileAt(world, packet.pos, TileTelescope.class, false);
-                        if(tt != null) {
-                            tt.setRotation(packet.isClockwise ? tt.getRotation().nextClockWise() : tt.getRotation().nextCounterClockWise());
+
+        return (packet, context, side) -> {
+
+            context.enqueueWork(() -> {
+
+                // CLIENT
+                if (context.getDirection().getReceptionSide().isClient()) {
+
+                    Level world = Minecraft.getInstance().level;
+
+                    if (world != null) {
+
+                        TileTelescope tt = MiscUtils.getTileAt(
+                                world,
+                                packet.pos,
+                                TileTelescope.class,
+                                false
+                        );
+
+                        if (tt != null) {
+                            tt.setRotation(
+                                    packet.isClockwise
+                                            ? tt.getRotation().nextClockWise()
+                                            : tt.getRotation().nextCounterClockWise()
+                            );
                         }
-                    });
-                    if (Minecraft.getInstance().screen instanceof ScreenTelescope) {
-                        ((ScreenTelescope) Minecraft.getInstance().screen).handleRotationChange(packet.isClockwise);
                     }
-                });
-            }
 
-            @Override
-            public void handle(PktRotateTelescope packet, NetworkEvent.Context context, LogicalSide side) {
-                context.enqueueWork(() -> {
-                    //TODO 1.16.2 re-check once worlds are not all constantly loaded
-                    MinecraftServer srv = ServerLifecycleHooks.getCurrentServer();
-                    Level world = srv.getLevel(packet.dim);
-
-                    TileTelescope tt = MiscUtils.getTileAt(world, packet.pos, TileTelescope.class, false);
-                    if(tt != null) {
-                        tt.setRotation(packet.isClockwise ? tt.getRotation().nextClockWise() : tt.getRotation().nextCounterClockWise());
-                        packet.replyWith(new PktRotateTelescope(packet.isClockwise, packet.dim, packet.pos), context);
+                    if (Minecraft.getInstance().screen instanceof ScreenTelescope screen) {
+                        screen.handleRotationChange(packet.isClockwise);
                     }
-                });
-            }
+
+                    return;
+                }
+
+                // SERVER
+                MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+
+                if (server == null) {
+                    return;
+                }
+
+                Level world = server.getLevel(packet.dim);
+
+                if (world == null) {
+                    return;
+                }
+
+                TileTelescope tt = MiscUtils.getTileAt(
+                        world,
+                        packet.pos,
+                        TileTelescope.class,
+                        false
+                );
+
+                if (tt != null) {
+
+                    tt.setRotation(
+                            packet.isClockwise
+                                    ? tt.getRotation().nextClockWise()
+                                    : tt.getRotation().nextCounterClockWise()
+                    );
+
+                    packet.replyWith(
+                            new PktRotateTelescope(
+                                    packet.isClockwise,
+                                    packet.dim,
+                                    packet.pos
+                            ),
+                            context
+                    );
+                }
+            });
         };
     }
 }

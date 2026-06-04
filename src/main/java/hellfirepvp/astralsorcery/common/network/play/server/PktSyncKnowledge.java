@@ -89,7 +89,6 @@ public class PktSyncKnowledge extends ASPacket<PktSyncKnowledge> {
     public Decoder<PktSyncKnowledge> decoder() {
         return buffer -> {
             PktSyncKnowledge pkt = new PktSyncKnowledge(buffer.readByte());
-
             pkt.perkData = ByteBufUtils.readOptional(buffer, buf -> PlayerPerkData.read(buf, LogicalSide.CLIENT));
             pkt.knownConstellations = ByteBufUtils.readList(buffer, ByteBufUtils::readResourceLocation);
             pkt.seenConstellations = ByteBufUtils.readList(buffer, ByteBufUtils::readResourceLocation);
@@ -99,7 +98,6 @@ public class PktSyncKnowledge extends ASPacket<PktSyncKnowledge> {
             pkt.wasOnceAttuned = buffer.readBoolean();
             pkt.progressTier = buffer.readInt();
             pkt.doPerkAbilities = buffer.readBoolean();
-
             return pkt;
         };
     }
@@ -107,24 +105,24 @@ public class PktSyncKnowledge extends ASPacket<PktSyncKnowledge> {
     @Nonnull
     @Override
     public Handler<PktSyncKnowledge> handler() {
-        return new Handler<PktSyncKnowledge>() {
-            @Override
-            @OnlyIn(Dist.CLIENT)
-            public void handleClient(PktSyncKnowledge packet, NetworkEvent.Context context) {
-                context.enqueueWork(() -> {
-                    Player player = Minecraft.getInstance().player;
-                    if (player != null) {
-                        if (packet.state == STATE_ADD) {
-                            ResearchSyncHelper.recieveProgressFromServer(packet, player);
-                        } else {
-                            ResearchHelper.updateClientResearch(null);
-                        }
-                    }
-                });
+        return (packet, context, side) -> {
+            if (side.isClient()) {
+                handleClient(packet, context);
             }
-
-            @Override
-            public void handle(PktSyncKnowledge packet, NetworkEvent.Context context, LogicalSide side) {}
         };
+    }
+
+    @OnlyIn(Dist.CLIENT)
+    private void handleClient(PktSyncKnowledge packet, NetworkEvent.Context context) {
+        context.enqueueWork(() -> {
+            Player player = Minecraft.getInstance().player;
+            if (player != null) {
+                if (packet.state == STATE_ADD) {
+                    ResearchSyncHelper.recieveProgressFromServer(packet, player);
+                } else {
+                    ResearchHelper.updateClientResearch(null);
+                }
+            }
+        });
     }
 }

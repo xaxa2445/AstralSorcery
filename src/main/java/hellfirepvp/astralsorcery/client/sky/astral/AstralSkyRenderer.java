@@ -57,7 +57,7 @@ import java.util.Map;
  * Date: 13.01.2020 / 20:11
  */
 @OnlyIn(Dist.CLIENT)
-public class    AstralSkyRenderer {
+public class AstralSkyRenderer {
 
     private static final RandomSource RAND = RandomSource.create();
     private static final ResourceLocation REF_TEX_MOON_PHASES = new ResourceLocation("textures/environment/moon_phases.png");
@@ -105,6 +105,7 @@ public class    AstralSkyRenderer {
             initialize();
         }
 
+        // 1. Cálculo de color del cielo y eclipse solar
         Vec3 color = world.getSkyColor(mc.gameRenderer.getMainCamera().getPosition(), pTicks);
         float skyR = (float) color.x;
         float skyG = (float) color.y;
@@ -120,28 +121,31 @@ public class    AstralSkyRenderer {
             skyB *= perc;
         }
 
+        // 2. Renderizado del Domo del Cielo (Sky)
         RenderSystem.setShader(GameRenderer::getPositionShader);
-        RenderSystem.setShaderColor(skyR, skyG, skyB, 1F);
+        RenderSystem.setShaderColor(skyR, skyG, skyB, 1.0F);
 
-        //Sky
         float farPlane = mc.options.getEffectiveRenderDistance() * 16.0F;
         FogRenderer.setupFog(mc.gameRenderer.getMainCamera(), FogRenderer.FogMode.FOG_SKY, farPlane, false, pTicks);
         RenderSystem.depthMask(false);
 
-        //Sunrise/Sunset tint
+        // CORREGIDO: Línea restaurada para que el fondo del cielo se dibuje físicamente en la pantalla
+        this.sky.render(renderStack);
+
+        // 3. Tinte del Amanecer / Atardecer (Sunrise/Sunset)
         float[] duskDawnColors = world.effects().getSunriseColor(world.getTimeOfDay(pTicks), pTicks);
         if (duskDawnColors != null) {
             RenderSystem.setShader(GameRenderer::getPositionColorShader);
             RenderSystem.enableBlend();
-            Blending.DEFAULT.apply();
+            Blending.DEFAULT.apply(); // Usando tu clase unificada
             this.renderDuskDawn(duskDawnColors, renderStack, world, pTicks);
         }
 
-        //Prep celestials
+        // 4. Preparación de Cuerpos Celestes (Sol, Luna, Estrellas)
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.enableBlend();
-        Blending.ADDITIVE_ALPHA.apply();
+        Blending.ADDITIVE_ALPHA.apply(); // Brillo intenso para las estrellas
 
         renderStack.pushPose();
         renderStack.mulPose(com.mojang.math.Axis.YP.rotationDegrees(-90.0F));
@@ -151,25 +155,32 @@ public class    AstralSkyRenderer {
         this.renderStars(world, renderStack, pTicks);
         renderStack.popPose();
 
-        //Constellations
+        // 5. Constelaciones (Heredan el estado ADDITIVE_ALPHA y el Shader de texturas)
         renderStack.pushPose();
         renderStack.mulPose(com.mojang.math.Axis.XP.rotationDegrees(180));
+
         renderConstellationsSky(world, renderStack, pTicks);
+
         renderStack.popPose();
 
+        // Limpieza tras renderizar los elementos espaciales
         RenderSystem.disableBlend();
-        //Draw horizon
+        Blending.DEFAULT.apply();
+
+        // 6. Dibujar el horizonte inferior (Horizon Voids)
         double horizonDiff = mc.player.getEyePosition(pTicks).y - world.getLevelData().getHorizonHeight(world);
         if (horizonDiff < 0D) {
-            RenderSystem.setShader(GameRenderer::getPositionShader);
-            RenderSystem.setShaderColor(0F, 0F, 0F, 1F);
+            RenderSystem.setShader(GameRenderer::getPositionShader); // Forzar shader plano sin textura
+            RenderSystem.setShaderColor(0.0F, 0.0F, 0.0F, 1.0F);    // Negro absoluto para el vacío
+
             renderStack.pushPose();
             renderStack.translate(0, 12, 0);
             this.skyHorizon.render(renderStack);
             renderStack.popPose();
         }
 
-        RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
+        // Restablecer el pipeline de Minecraft a sus valores seguros por defecto
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.depthMask(true);
     }
 

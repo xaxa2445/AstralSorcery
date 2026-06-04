@@ -10,6 +10,7 @@ package hellfirepvp.astralsorcery.common.world.structure.feature;
 
 import com.mojang.serialization.Codec;
 import hellfirepvp.astralsorcery.common.registry.RegistryStructuresAS;
+import hellfirepvp.astralsorcery.common.registry.RegistryWorldGeneration;
 import hellfirepvp.astralsorcery.common.world.structure.AncientShrineStructure;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -34,37 +35,23 @@ public class FeatureAncientShrineStructure extends Structure {
     }
 
     @Override
-    public Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
+    protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
+        return onTopOfChunkCenter(context, Heightmap.Types.WORLD_SURFACE_WG, builder -> {
+            // Obtenemos la posición de generación
+            BlockPos pos = context.chunkPos().getMiddleBlockPosition(0);
 
-        int x = context.chunkPos().getMinBlockX() + context.random().nextInt(16);
-        int z = context.chunkPos().getMinBlockZ() + context.random().nextInt(16);
-
-        int y = context.chunkGenerator().getFirstOccupiedHeight(
-                x,
-                z,
-                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                context.heightAccessor(),
-                context.randomState()
-        );
-
-        BlockPos pos = new BlockPos(x, y, z);
-
-        return Optional.of(new GenerationStub(
-                pos,
-                builder -> {
-                    AncientShrineStructure structure =
-                            new AncientShrineStructure(
-                                    context.structureTemplateManager(),
-                                    pos
-                            );
-
-                    builder.addPiece(structure);
-                }
-        ));
+            // Añadimos tu pieza de estructura al generador
+            // Usamos Rotation.NONE por defecto; puedes usar context.random() si quieres rotación aleatoria
+            builder.addPiece(new AncientShrineStructure(
+                    context.structureTemplateManager(),
+                    pos,
+                    net.minecraft.world.level.block.Rotation.NONE
+            ));
+        });
     }
 
     @Override
     public StructureType<?> type() {
-        return RegistryStructuresAS.ANCIENT_SHRINE_TYPE.get();
+        return RegistryWorldGeneration.ANCIENT_SHRINE.get();
     }
 }

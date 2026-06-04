@@ -8,7 +8,6 @@
 
 package hellfirepvp.astralsorcery.common.data.research;
 
-import com.google.common.io.Files;
 import hellfirepvp.astralsorcery.AstralSorcery;
 import hellfirepvp.astralsorcery.common.constellation.IConstellation;
 import hellfirepvp.astralsorcery.common.network.PacketChannel;
@@ -35,6 +34,8 @@ import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -66,7 +67,7 @@ public class ResearchHelper {
     }
 
     @Nonnull
-    private static PlayerProgress getProgressServer(ServerPlayer player) {
+    public static PlayerProgress getProgressServer(ServerPlayer player) {
         if (MiscUtils.isPlayerFakeMP(player)) {
             return new PlayerProgressTestAccess();
         }
@@ -102,48 +103,61 @@ public class ResearchHelper {
 
     private static void loadPlayerKnowledge(UUID pUUID) {
         File playerFile = getPlayerFile(pUUID);
+
+        // 1. Verificación preventiva: Si no existe, no intentamos cargar nada,
+        // simplemente inicializamos el progreso vacío.
+        if (!playerFile.exists()) {
+            load_unsafeFromNBT(pUUID, null);
+            return;
+        }
+
         try {
             load_unsafe(pUUID, playerFile);
         } catch (Exception e) {
-            AstralSorcery.log.warn("Unable to load progress from default progress file. Attempting loading backup.");
-            AstralSorcery.log.warn("Erroneous file: " + playerFile.getName());
-            e.printStackTrace();
+            // 2. Solo si el archivo existe pero da error al leerlo (corrupción),
+            // procedemos con la lógica de recuperación del backup.
+            AstralSorcery.log.warn("Archivo de progreso corrupto o ilegible: " + playerFile.getName());
 
-            playerFile = getPlayerBackupFile(pUUID);
-            try {
-                load_unsafe(pUUID, playerFile);
-                Files.copy(playerFile, getPlayerFile(pUUID)); //Copying back.
-            } catch (Exception e1) {
-                AstralSorcery.log.warn("Unable to load progress from backup progress file. Copying relevant files to error files.");
-                AstralSorcery.log.warn("Erroneous file: " + playerFile.getName());
-                e1.printStackTrace();
-
-                File plOriginal = getPlayerFile(pUUID);
-                File plBackup = getPlayerBackupFile(pUUID);
+            File backupFile = getPlayerBackupFile(pUUID);
+            if (backupFile.exists()) {
                 try {
-                    Files.copy(plOriginal, new File(plOriginal.getParent(), plOriginal.getName() + ".lerror"));
-                    Files.copy(plBackup,   new File(plBackup.getParent(),     plBackup.getName() + ".lerror"));
-                    AstralSorcery.log.warn("Copied progression files to error files. In case you would like to try me (HellFirePvP) to maybe see what i can do about maybe recovering the files,");
-                    AstralSorcery.log.warn("send them over to me at the issue tracker https://github.com/HellFirePvP/AstralSorcery/issues - 90% that i won't be able to do anything, but reporting it would still be great.");
-                } catch (IOException e2) {
-                    AstralSorcery.log.warn("Unable to copy files to error-files.");
-                    AstralSorcery.log.warn("I've had enough. I can't even access or open the files apparently. I'm giving up.");
-                    e2.printStackTrace();
+                    load_unsafe(pUUID, backupFile);
+                    Files.copy(backupFile.toPath(), playerFile.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                    AstralSorcery.log.info("Progreso recuperado desde el backup correctamente.");
+                    return;
+                } catch (Exception e1) {
+                    AstralSorcery.log.error("El backup también falló.");
                 }
-                plOriginal.delete();
-                plBackup.delete();
-
-                informPlayersAboutProgressionLoss(pUUID);
-
-                load_unsafeFromNBT(pUUID, null);
-                savePlayerKnowledge(pUUID, true);
             }
+
+            // 3. Si llegamos aquí, el archivo original falló y no hay backup válido.
+            // Solo aquí informamos la pérdida de datos.
+            informPlayersAboutProgressionLoss(pUUID);
+            load_unsafeFromNBT(pUUID, null);
+            savePlayerKnowledge(pUUID, true);
         }
     }
 
     private static void load_unsafe(UUID pUUID, File playerFile) throws Exception {
-        CompoundTag compound = NbtIo.readCompressed(playerFile); //IO-Exc thrown only here.
-        load_unsafeFromNBT(pUUID, compound);
+        try {
+            // Intentar leer como comprimido (GZIP) - formato actual
+            CompoundTag compound = NbtIo.readCompressed(playerFile);
+            load_unsafeFromNBT(pUUID, compound);
+        } catch (Exception e) {
+            // Si falla, es posible que sea un archivo plano (uncompressed) antiguo
+            // Intentamos leerlo como NBT normal sin descompresión
+            try {
+                CompoundTag compound = NbtIo.read(playerFile);
+                load_unsafeFromNBT(pUUID, compound);
+
+                // Opcional: Re-guardar inmediatamente para pasarlo a formato comprimido
+                AstralSorcery.log.info("Archivo " + playerFile.getName() + " migrado a formato comprimido.");
+                savePlayerKnowledge(pUUID, true);
+            } catch (Exception e2) {
+                // Si ambos fallan, el archivo está realmente corrupto
+                throw new Exception("Archivo ilegible en ambos formatos", e2);
+            }
+        }
     }
 
     private static void load_unsafeFromNBT(UUID pUUID, @Nullable CompoundTag compound) {
@@ -251,13 +265,8 @@ public class ResearchHelper {
     }
 
     public static File getPlayerFile(UUID pUUID) {
-        File f = new File(getPlayerDirectory(), pUUID.toString() + ".astral");
-        if (!f.exists()) {
-            try {
-                NbtIo.writeCompressed(new CompoundTag(), f);
-            } catch (IOException ignored) {} //Will be created later anyway... just as fail-safe.
-        }
-        return f;
+        // Solo devuelve la ruta. Si el archivo no existe, no lo crees aquí.
+        return new File(getPlayerDirectory(), pUUID.toString() + ".astral");
     }
 
     public static boolean doesPlayerFileExist(Player player) {
@@ -269,13 +278,7 @@ public class ResearchHelper {
     }
 
     public static File getPlayerBackupFile(UUID pUUID) {
-        File f = new File(getPlayerDirectory(), pUUID.toString() + ".astralback");
-        if (!f.exists()) {
-            try {
-                NbtIo.writeCompressed(new CompoundTag(), f);
-            } catch (IOException ignored) {} //Will be created later anyway... just as fail-safe.
-        }
-        return f;
+        return new File(getPlayerDirectory(), pUUID.toString() + ".astralback");
     }
 
     private static File getPlayerDirectory() {

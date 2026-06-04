@@ -89,7 +89,7 @@ public class CategoryAltar extends JEICategory<SimpleAltarRecipe> {
             Blending.DEFAULT.apply();
             IConstellation cst = recipe.getFocusConstellation();
             // Pasamos guiGraphics.pose() que es el nuevo MatrixStack
-            RenderingConstellationUtils.renderConstellationIntoGUI(Color.BLACK, cst, guiGraphics.pose(),
+            RenderingConstellationUtils.renderConstellationIntoGUI(Color.BLACK, cst, guiGraphics,
                     0, 0, 0,
                     50, 50, 1.2F,
                     () -> 0.9F, true, false);

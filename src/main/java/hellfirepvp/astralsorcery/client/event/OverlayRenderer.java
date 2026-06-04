@@ -11,6 +11,7 @@ package hellfirepvp.astralsorcery.client.event;
 import com.mojang.blaze3d.vertex.PoseStack;
 import hellfirepvp.astralsorcery.common.item.base.client.ItemOverlayRender;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -51,21 +52,20 @@ public class OverlayRenderer {
             return;
         }
 
-        PoseStack renderStack = event.getGuiGraphics().pose(); // MatrixStack -> PoseStack desde GuiGraphics
+        GuiGraphics graphics = event.getGuiGraphics();
         for (EquipmentSlot type : EquipmentSlot.values()) {
-            if (doHudRender(renderStack, player.getItemBySlot(type), pTicks)) {
+            if (doHudRender(graphics, player.getItemBySlot(type), pTicks)) {
                 break;
             }
         }
     }
 
-    private boolean doHudRender(PoseStack renderStack, ItemStack heldItem, float pTicks) {
+    private boolean doHudRender(GuiGraphics renderStack, ItemStack heldItem, float pTicks) {
         if (heldItem.isEmpty()) {
             return false;
         }
         Item held = heldItem.getItem();
         if (held instanceof ItemOverlayRender) {
-            // Recuerda actualizar también la interfaz ItemOverlayRender a PoseStack
             return ((ItemOverlayRender) held).renderOverlay(renderStack, heldItem, pTicks);
         }
         return false;

@@ -51,6 +51,8 @@ import net.minecraft.util.Unit;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
+import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
+import net.minecraftforge.client.gui.overlay.IGuiOverlay;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -103,7 +105,6 @@ public class ClientProxy extends CommonProxy {
         // Registro de capas y modelos (Importante en 1.20.1)
         modEventBus.addListener(this::onRegisterLayerDefinitions);
         modEventBus.addListener(this::onAddLayers);
-
         modEventBus.addListener(this::onClientSetup);
     }
 

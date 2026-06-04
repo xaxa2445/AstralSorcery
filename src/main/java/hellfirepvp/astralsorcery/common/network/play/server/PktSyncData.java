@@ -46,10 +46,9 @@ public class PktSyncData extends ASPacket<PktSyncData> {
     public Encoder<PktSyncData> encoder() {
         return (packet, buffer) -> {
             buffer.writeInt(packet.diffData.size());
-
-            for (ResourceLocation key : packet.diffData.keySet()) {
-                ByteBufUtils.writeResourceLocation(buffer, key);
-                ByteBufUtils.writeNBTTag(buffer, packet.diffData.get(key));
+            for (Map.Entry<ResourceLocation, CompoundTag> entry : packet.diffData.entrySet()) {
+                ByteBufUtils.writeResourceLocation(buffer, entry.getKey());
+                ByteBufUtils.writeNBTTag(buffer, entry.getValue());
             }
         };
     }
@@ -60,7 +59,6 @@ public class PktSyncData extends ASPacket<PktSyncData> {
         return buffer -> {
             PktSyncData pktData = new PktSyncData();
             int size = buffer.readInt();
-
             for (int i = 0; i < size; i++) {
                 ResourceLocation key = ByteBufUtils.readResourceLocation(buffer);
                 CompoundTag tag = ByteBufUtils.readNBTTag(buffer);
@@ -73,23 +71,23 @@ public class PktSyncData extends ASPacket<PktSyncData> {
     @Nonnull
     @Override
     public Handler<PktSyncData> handler() {
-        return new Handler<PktSyncData>() {
-            @Override
-            @OnlyIn(Dist.CLIENT)
-            public void handleClient(PktSyncData packet, NetworkEvent.Context context) {
-                context.enqueueWork(() -> {
-                    for (ResourceLocation key : packet.diffData.keySet()) {
-                        ClientDataReader reader = SyncDataHolder.getReader(key);
-                        if (reader != null) {
-                            SyncDataHolder.executeClient(key, ClientData.class,
-                                    data -> reader.readFromIncomingDiff(data, packet.diffData.get(key)));
-                        }
-                    }
-                });
+        return (packet, context, side) -> {
+            if (side.isClient()) {
+                handleClient(packet, context);
             }
-
-            @Override
-            public void handle(PktSyncData packet, NetworkEvent.Context context, LogicalSide side) {}
         };
+    }
+
+    @OnlyIn(Dist.CLIENT)
+    private void handleClient(PktSyncData packet, NetworkEvent.Context context) {
+        context.enqueueWork(() -> {
+            for (Map.Entry<ResourceLocation, CompoundTag> entry : packet.diffData.entrySet()) {
+                ClientDataReader reader = SyncDataHolder.getReader(entry.getKey());
+                if (reader != null) {
+                    SyncDataHolder.executeClient(entry.getKey(), ClientData.class,
+                            data -> reader.readFromIncomingDiff(data, entry.getValue()));
+                }
+            }
+        });
     }
 }

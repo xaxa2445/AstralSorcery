@@ -76,8 +76,7 @@ public class RenderChalice extends CustomTileEntityRenderer<TileChalice> {
         VertexConsumer buf = renderTypeBuffer.getBuffer(RenderTypesAS.TER_CHALICE_LIQUID);
         RenderingDrawUtils.renderTexturedCubeCentralColorNormal(renderStack, buf,
                 uOffset, vOffset, uPart, vPart,
-                color.getRed(), color.getGreen(), color.getBlue(), 255,
-                renderStack.last().normal());
+                color.getRed(), color.getGreen(), color.getBlue(), 255);
 
         renderStack.popPose();
     }

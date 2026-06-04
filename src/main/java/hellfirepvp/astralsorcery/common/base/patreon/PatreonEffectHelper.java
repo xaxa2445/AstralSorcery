@@ -34,9 +34,19 @@ public class PatreonEffectHelper {
 
     @Nonnull
     public static List<PatreonEffect> getPatreonEffects(LogicalSide side, UUID playerUUID) {
-        if (side.isClient() && !RenderingConfig.CONFIG.patreonEffects.get()) {
-            return Collections.emptyList(); //That config is to be applied clientside
+        if (side.isClient()) {
+            try {
+                // Intentamos obtener el valor de forma segura
+                if (!RenderingConfig.CONFIG.patreonEffects.get()) {
+                    return Collections.emptyList();
+                }
+            } catch (IllegalStateException e) {
+                // Si la configuración aún no está cargada, el sistema lanzará una IllegalStateException.
+                // La capturamos y retornamos una lista vacía por seguridad durante el inicio.
+                return Collections.emptyList();
+            }
         }
+
         if (!loadingFinished) {
             return Collections.emptyList();
         }

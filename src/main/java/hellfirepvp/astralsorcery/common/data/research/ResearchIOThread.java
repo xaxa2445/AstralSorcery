@@ -133,16 +133,27 @@ public class ResearchIOThread implements ServerLifecycleListener {
 
     static void saveNow(UUID playerUUID, PlayerProgress progress) {
         File playerFile = ResearchHelper.getPlayerFile(playerUUID);
-        try {
-            Files.copy(playerFile, ResearchHelper.getPlayerBackupFile(playerUUID));
-        } catch (IOException exc) {
-            AstralSorcery.log.warn("Failed copying progress file contents to backup file!");
-            exc.printStackTrace();
+        File backupFile = ResearchHelper.getPlayerBackupFile(playerUUID);
+
+        // 1. Verificamos si el archivo existe antes de intentar copiarlo a backup
+        if (playerFile.exists()) {
+            try {
+                // Usamos la API estándar de Java NIO para una operación segura
+                java.nio.file.Files.copy(playerFile.toPath(), backupFile.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            } catch (IOException exc) {
+                AstralSorcery.log.warn("Failed copying progress file contents to backup file!");
+                exc.printStackTrace();
+            }
         }
+
+        // 2. Procedemos con el guardado del progreso actual
         try {
             CompoundTag cmp = new CompoundTag();
             progress.store(cmp);
-            NbtIo.write(cmp, playerFile);
-        } catch (IOException ignored) {}
+            // Usamos NbtIo para escribir el archivo comprimido
+            NbtIo.writeCompressed(cmp, playerFile);
+        } catch (IOException e) {
+            AstralSorcery.log.error("Failed to write player progress: " + playerUUID, e);
+        }
     }
 }

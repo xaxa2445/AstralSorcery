@@ -195,8 +195,6 @@ public class RegistryRenderTypes {
                 RenderStateBuilder.builder()
                         .blend(Blending.ADDITIVE_ALPHA)
                         .disableDepthMask()
-                        // .smoothShade() <- ELIMINADO: El shader lo gestiona
-                        // .enableDiffuseLighting() <- ELIMINADO: Los efectos de luz suelen ser auto-iluminados
                         .shader(RenderStateBuilder.POS_COLOR_SHADER) // Shader básico para efectos de color
                         .vanillaBuilder()
                         .createCompositeState(false));
@@ -377,8 +375,7 @@ public class RegistryRenderTypes {
                 RenderStateBuilder.builder()
                         .blend(Blending.ADDITIVE)
                         .texture(AssetLibrary.loadGeneratedResource(AstralSorcery.key("player_starry_sky_layer"), SkyImageGenerator::generateStarBackground, true))
-                        // .alpha(0.001F) <- ELIMINA ESTA LÍNEA
-                        .transparency(RenderStateBuilder.AS_TRANSLUCENT) // Usa esto en su lugar
+                        .transparency(RenderStateBuilder.AS_TRANSLUCENT)
                         .positionColorShader()
                         .vanillaBuilder()
                         .setTexturingState(new IdentityProjectionModelTexturingState(zoom))
@@ -394,7 +391,6 @@ public class RegistryRenderTypes {
         return createType(name, vertexFormat, mode, bufferSize, false, false, state);
     }
 
-    // Método base: utiliza RenderType.create (reemplaza a makeType)
     private static RenderType createType(String name, VertexFormat vertexFormat, VertexFormat.Mode mode, int bufferSize, boolean usesDelegateDrawing, boolean sortVertices, RenderType.CompositeState state) {
         return RenderType.create(
                 AstralSorcery.key(name).toString(),

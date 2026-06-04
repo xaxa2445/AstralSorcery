@@ -31,7 +31,10 @@ import hellfirepvp.observerlib.api.structure.Structure;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.FormattedText;
+import net.minecraft.util.Mth;
 import net.minecraft.util.Tuple;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
@@ -61,7 +64,6 @@ public class RenderPageStructure extends RenderablePage {
 
     private Optional<Integer> drawSlice = Optional.empty();
     private Rectangle.Float switchView = null, sliceUp = null, sliceDown = null, switchRequiredAir = null;
-    private long totalRenderFrame = 0;
     private boolean showAirBlocks = false;
 
     public RenderPageStructure(@Nullable ResearchNode node, int nodePage, Structure structure, @Nullable Component name, @Nonnull Vector3 shift) {
@@ -84,21 +86,23 @@ public class RenderPageStructure extends RenderablePage {
     }
 
     @Override
-    public void render(GuiGraphics renderStack, float x, float y, float z, float pTicks, float mouseX, float mouseY) {
-        this.totalRenderFrame++;
-
-        this.renderStructure(renderStack, x, y, pTicks);
-        float shift = this.renderSizeDescription(renderStack, x, y + 5, z);
+    public void render(GuiGraphics guiGraphics, float x, float y, float z, float pTicks, float mouseX, float mouseY) {
+        this.renderStructure(guiGraphics, x, y, pTicks);
+        float shift = this.renderSizeDescription(guiGraphics, x, y + 5, z);
 
         if (this.name != null) {
-            renderHeadline(renderStack, x + shift, y + 5, z, this.name);
+            renderHeadline(guiGraphics, x + shift, y + 5, z, this.name);
         }
 
-        this.renderSliceButtons(renderStack, x, y + 10, z, mouseX, mouseY);
+        this.renderSliceButtons(guiGraphics, x, y + 10, z, mouseX, mouseY);
     }
 
-    private void renderSliceButtons(GuiGraphics renderStack, float offsetX, float offsetY, float zLevel, float mouseX, float mouseY) {
-        TexturesAS.TEX_GUI_BOOK_STRUCTURE_ICONS.bindTexture();
+    private void renderSliceButtons(GuiGraphics graphics, float offsetX, float offsetY, float zLevel, float mouseX, float mouseY) {
+        // 1. Configuración global de shader para elementos 2D (Botones)
+        RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.setShaderTexture(0, TexturesAS.TEX_GUI_BOOK_STRUCTURE_ICONS.getTextureLocation());
+
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
 
@@ -107,79 +111,74 @@ public class RenderPageStructure extends RenderablePage {
         this.sliceUp = null;
         this.switchRequiredAir = null;
 
+        // --- BOTÓN SWITCH VIEW ---
         this.switchView = new Rectangle.Float(offsetX + 152, offsetY + 10, 16, 16);
         float u = this.drawSlice.isPresent() ? 0.5F : 0;
 
-        RenderingGuiUtils.drawTexturedRect(renderStack.pose().last().pose(), switchView.x, switchView.y, zLevel,
+        RenderingGuiUtils.drawTexturedRect(graphics.pose().last().pose(),
+                switchView.x, switchView.y, zLevel,
                 switchView.width, switchView.height,
                 u, 0, 0.5F, 0.25F);
 
+        // --- LÓGICA DE SLICE ---
         if (this.drawSlice.isPresent()) {
             int yLevel = this.drawSlice.get();
-
             int minSlice = this.getCurrentMinSlice();
             int maxSlice = this.getCurrentMaxSlice();
-
-            if (yLevel < minSlice) {
-                yLevel = maxSlice;
-            }
-            if (yLevel > maxSlice) {
-                yLevel = maxSlice;
-            }
+            yLevel = Mth.clamp(yLevel, minSlice, maxSlice);
 
             if (minSlice <= yLevel - 1) {
                 sliceDown = new Rectangle.Float(offsetX + 160, offsetY + 28, 11, 16);
-                renderStack.pose().pushPose();
-                renderStack.pose().translate(sliceDown.x + (sliceDown.width / 2), sliceDown.y + (sliceDown.height / 2), zLevel);
-                float v = 2F / 4F;
-                if (sliceDown.contains(mouseX, mouseY)) {
-                    v = 1F / 4F;
-                    renderStack.pose().scale(1.1F, 1.1F, 1F);
-                }
-                renderStack.pose().translate(-sliceDown.width / 2, -sliceDown.height / 2, 0);
-                RenderingGuiUtils.drawTexturedRect(renderStack, sliceDown.width, sliceDown.height,
-                        12F / 32F, v, 11F / 32F, 1F / 4F);
-                renderStack.pose().popPose();
+                renderButton(graphics, sliceDown, mouseX, mouseY, zLevel, 12F / 32F, 2F / 4F, 11F / 32F, 1F / 4F);
             }
 
             if (maxSlice >= yLevel + 1) {
                 sliceUp = new Rectangle.Float(offsetX + 148, offsetY + 28, 11, 16);
-                renderStack.pose().pushPose();
-                renderStack.pose().translate(sliceUp.x + (sliceUp.width / 2), sliceUp.y + (sliceUp.height / 2), zLevel);
-                float v = 2F / 4F;
-                if (sliceUp.contains(mouseX, mouseY)) {
-                    v = 1F / 4F;
-                    renderStack.pose().scale(1.1F, 1.1F, 1F);
-                }
-                renderStack.pose().translate(-sliceUp.width / 2, -sliceUp.height / 2, 0);
-                RenderingGuiUtils.drawTexturedRect(renderStack, sliceUp.width, sliceUp.height,
-                        0F / 32F, v, 11F / 32F, 1F / 4F);
-                renderStack.pose().popPose();
+                renderButton(graphics, sliceUp, mouseX, mouseY, zLevel, 0F / 32F, 2F / 4F, 11F / 32F, 1F / 4F);
             }
         }
 
+        // --- BOTÓN AIR BLOCKS ---
         this.switchRequiredAir = new Rectangle.Float(offsetX + 134, offsetY + 10, 16, 16);
-        RenderingGuiUtils.drawTexturedRect(renderStack.pose().last().pose(), switchRequiredAir.x, switchRequiredAir.y, zLevel, switchRequiredAir.width, switchRequiredAir.height,
-                0, 0.75F, 0.5F, 0.25F);
+        RenderingGuiUtils.drawTexturedRect(graphics.pose().last().pose(), switchRequiredAir.x, switchRequiredAir.y, zLevel,
+                switchRequiredAir.width, switchRequiredAir.height, 0, 0.75F, 0.5F, 0.25F);
+
+        // --- RENDERIZADO 3D (Bloque) ---
         if (this.showAirBlocks) {
-            BlockAtlasTexture.getInstance().bindTexture();
-            RenderSystem.depthMask(false);
-
-            RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.BLOCK, buf -> {
-                renderStack.pose().pushPose();
-                renderStack.pose().translate(switchRequiredAir.x + 13, switchRequiredAir.y + 11, zLevel + 60);
-                renderStack.pose().scale(7, -7, 7);
-                renderStack.pose().mulPose(Axis.XP.rotationDegrees(30));
-                renderStack.pose().mulPose(Axis.YP.rotationDegrees(225));
-
-                RenderingUtils.renderSimpleBlockModel(Blocks.BLACK_STAINED_GLASS.defaultBlockState(), renderStack.pose(), buf);
-                renderStack.pose().popPose();
-            });
-
+            // En 1.20.1, no necesitas cambiar el shader manualmente si usas BufferSource
+            RenderSystem.enableDepthTest();
             RenderSystem.depthMask(true);
+
+            graphics.pose().pushPose();
+            graphics.pose().translate(switchRequiredAir.x + 13, switchRequiredAir.y + 11, zLevel + 60);
+            graphics.pose().scale(7, -7, 7);
+            graphics.pose().mulPose(Axis.XP.rotationDegrees(30));
+            graphics.pose().mulPose(Axis.YP.rotationDegrees(225));
+
+            // Obtenemos el consumidor correcto para bloques (Rendertype.solid() o cutout())
+            var bufferSource = graphics.bufferSource();
+            var buffer = bufferSource.getBuffer(RenderType.cutout());
+
+            RenderingUtils.renderSimpleBlockModel(Blocks.BLACK_STAINED_GLASS.defaultBlockState(), graphics.pose(), buffer);
+
+            // ¡IMPORTANTE! Debes terminar el buffer para que los cambios se apliquen
+            bufferSource.endBatch();
+
+            graphics.pose().popPose();
+            RenderSystem.depthMask(false);
         }
 
         RenderSystem.disableBlend();
+    }
+
+    private void renderButton(GuiGraphics graphics, Rectangle.Float rect, float mx, float my, float z, float u, float v, float uw, float vh) {
+        float finalV = rect.contains(mx, my) ? 1F / 4F : v;
+        graphics.pose().pushPose();
+        graphics.pose().translate(rect.x + (rect.width / 2), rect.y + (rect.height / 2), z);
+        if (rect.contains(mx, my)) graphics.pose().scale(1.1F, 1.1F, 1F);
+        graphics.pose().translate(-rect.width / 2, -rect.height / 2, 0);
+        RenderingGuiUtils.drawTexturedRect(graphics.pose().last().pose(), 0, 0, 0, rect.width, rect.height, u, finalV, uw, vh);
+        graphics.pose().popPose();
     }
 
     private int getCurrentMinSlice() {
@@ -256,10 +255,11 @@ public class RenderPageStructure extends RenderablePage {
         return length + 8F;
     }
 
-    private void renderStructure(GuiGraphics renderStack, float offsetX, float offsetY, float pTicks) {
-        Point.Double renderOffset = renderOffset(offsetX + 8, offsetY);
+    private void renderStructure(GuiGraphics guiGraphics, float offsetX, float offsetY, float pTicks) {
+        java.awt.geom.Point2D.Double renderOffset = renderOffset(offsetX + 8, offsetY);
         this.structureRenderer.setRenderWithRequiredAir(this.showAirBlocks);
-        this.structureRenderer.render3DSliceGUI(renderStack.pose(), renderOffset.x + shift.getX(), renderOffset.y + shift.getY(), pTicks, drawSlice);
+        // El renderizado 3D ahora usa el GuiGraphics moderno para gestionar las matrices de proyección
+        this.structureRenderer.render3DSliceGUI(guiGraphics.pose(), (float)renderOffset.getX() + shift.getX(), (float)renderOffset.getY() + shift.getY(), pTicks, drawSlice);
         this.structureRenderer.setRenderWithRequiredAir(false);
     }
 

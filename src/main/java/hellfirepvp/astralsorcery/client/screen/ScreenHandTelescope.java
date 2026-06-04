@@ -29,6 +29,7 @@ import hellfirepvp.astralsorcery.common.data.research.ResearchHelper;
 import hellfirepvp.astralsorcery.common.util.MiscUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -38,6 +39,7 @@ import org.lwjgl.opengl.GL11;
 
 import javax.annotation.Nonnull;
 import java.awt.*;
+import java.awt.geom.Rectangle2D;
 import java.util.List;
 import java.util.*;
 
@@ -51,10 +53,14 @@ import java.util.*;
 public class ScreenHandTelescope extends ConstellationDiscoveryScreen<ConstellationDiscoveryScreen.DrawArea> {
 
     private static final int randomStars = 40;
-    private final List<Point.Float> usedStars = new ArrayList<>(randomStars);
+    private static final List<Point.Float> usedStars = new ArrayList<>(randomStars);
 
     public ScreenHandTelescope() {
         super(Component.translatable("screen.astralsorcery.hand_telescope"), 216, 216);
+    }
+
+    public static List<Point.Float> getUsedStars() {
+        return usedStars;
     }
 
     @Nonnull
@@ -73,7 +79,7 @@ public class ScreenHandTelescope extends ConstellationDiscoveryScreen<Constellat
             available.removeIf(c -> !(c instanceof IMajorConstellation) ||
                     used.contains(c) ||
                     !c.canDiscover(Minecraft.getInstance().player, ResearchHelper.getClientProgress()));
-            IConstellation cst = MiscUtils.getRandomEntry(available, (RandomSource) gen);
+            IConstellation cst = MiscUtils.getRandomEntry(available, gen);
             if (cst instanceof IMajorConstellation) {
                 used.add(cst);
                 float yaw = (gen.nextFloat() * 360F) - 180F;
@@ -92,6 +98,11 @@ public class ScreenHandTelescope extends ConstellationDiscoveryScreen<Constellat
     @Override
     public void render(GuiGraphics renderStack, int mouseX, int mouseY, float pTicks) {
         RenderSystem.enableDepthTest();
+
+        if (Minecraft.getInstance().mouseHandler.isMouseGrabbed()) {
+            Minecraft.getInstance().mouseHandler.releaseMouse();
+        }
+
         super.render(renderStack, mouseX, mouseY, pTicks);
 
         this.drawWHRect(renderStack, TexturesAS.TEX_GUI_HAND_TELESCOPE);
@@ -115,21 +126,14 @@ public class ScreenHandTelescope extends ConstellationDiscoveryScreen<Constellat
 
         RenderSystem.enableBlend();
         Blending.DEFAULT.apply();
-        RenderSystem.defaultBlendFunc();
 
-
-        PoseStack blitz = renderStack.pose();
-        blitz.pushPose();
-        blitz.translate(0,0,-10);
+        // Capa del Fondo (Z = -10)
+        renderStack.pose().pushPose();
+        renderStack.pose().translate(0, 0, -10);
         this.drawSkyBackground(renderStack, pTicks, canSeeSky, angleOpacity);
+        renderStack.pose().popPose();
 
-        if (!this.isInitialized()) {
-            blitz.popPose();
-
-            Blending.DEFAULT.apply();
-            RenderSystem.disableBlend();
-            return;
-        }
+        if (!this.isInitialized()) return;
 
         WorldContext ctx = SkyHandler.getContext(Minecraft.getInstance().level, LogicalSide.CLIENT);
         if (ctx != null && canSeeSky) {
@@ -145,9 +149,15 @@ public class ScreenHandTelescope extends ConstellationDiscoveryScreen<Constellat
             }
             float playerPitch = Minecraft.getInstance().player.getXRot();
 
-            blitz.translate(0,0,-9);
+            // Capa de Estrellas (Z = -9)
+            renderStack.pose().pushPose();
+            renderStack.pose().translate(0, 0, -9);
             float starSize = 5F;
-            TexturesAS.TEX_STAR_1.bindTexture();
+
+            // CORREGIDO: Textura y Shader obligatorios en 1.20.1
+            RenderSystem.setShaderTexture(0, TexturesAS.TEX_STAR_1.getTextureLocation());
+            RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
+
             RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX, buf -> {
                 for (Point.Float pos : this.usedStars) {
                     float brightness = 0.4F + (RenderingConstellationUtils.stdFlicker(ClientScheduler.getClientTick(), pTicks, 10 + gen.nextInt(20))) * 0.5F;
@@ -159,9 +169,11 @@ public class ScreenHandTelescope extends ConstellationDiscoveryScreen<Constellat
                             .draw();
                 }
             });
-            blitz.popPose();
-            blitz.pushPose();
-            blitz.translate(0,0,-7);
+            renderStack.pose().popPose();
+
+            // Capa de Constelaciones (Z = -7)
+            renderStack.pose().pushPose();
+            renderStack.pose().translate(0, 0, -7);
             for (DrawArea areas : this.getVisibleDrawAreas()) {
                 for (IConstellation cst : areas.getDisplayMap().keySet()) {
                     ConstellationDisplayInformation info = areas.getDisplayMap().get(cst);
@@ -178,19 +190,23 @@ public class ScreenHandTelescope extends ConstellationDiscoveryScreen<Constellat
                             Math.abs(diffPitch) <= maxDistance) {
 
                         float rainBr = 1F - Minecraft.getInstance().level.getRainLevel(pTicks);
+                        // MathHelper.floor -> Mth.floor en Mojmap
                         int wPart = Mth.floor(this.getGuiWidth() * 0.1F);
                         int hPart = Mth.floor(this.getGuiHeight() * 0.1F);
                         float xFactor = diffYaw   / 8F;
                         float yFactor = diffPitch / 8F;
 
-                        GL11.glEnable(GL11.GL_SCISSOR_TEST);
-                        GL11.glScissor(Mth.floor((this.getGuiLeft() + 5) * guiFactor),
-                                Mth.floor((this.getGuiTop() + 5) * guiFactor),
-                                Mth.floor((this.getGuiWidth() - 10) * guiFactor),
-                                Mth.floor((this.getGuiHeight() - 10) * guiFactor));
+                        // CORREGIDO: Reemplazo absoluto de GL11.glScissor usando el sistema nativo de GuiGraphics
+                        // Esto evita romper los shaders de los mods de optimización
+                        renderStack.enableScissor(
+                                this.getGuiLeft() + 5,
+                                this.getGuiTop() + 5,
+                                this.getGuiLeft() + this.getGuiWidth() - 5,
+                                this.getGuiTop() + this.getGuiHeight() - 5
+                        );
 
-                        Map<StarLocation, Rectangle.Float> cstRenderInfo = RenderingConstellationUtils.renderConstellationIntoGUI(
-                                cst.getTierRenderColor(), cst, renderStack.pose(),
+                        Map<StarLocation, Rectangle2D.Float> cstRenderInfo = RenderingConstellationUtils.renderConstellationIntoGUI(
+                                cst.getTierRenderColor(), cst, renderStack,
                                 this.getGuiLeft() + wPart + Mth.floor((xFactor / guiFactor) * this.getGuiWidth()),
                                 this.getGuiTop() + hPart + Mth.floor((yFactor / guiFactor) * this.getGuiHeight()),
                                 this.getGuiZLevel(),
@@ -202,19 +218,23 @@ public class ScreenHandTelescope extends ConstellationDiscoveryScreen<Constellat
                                 true
                         );
 
-                        GL11.glDisable(GL11.GL_SCISSOR_TEST);
+                        // CORREGIDO: Desactivar el recorte de manera segura mediante GuiGraphics
+                        renderStack.disableScissor();
 
                         info.getFrameDrawInformation().putAll(cstRenderInfo);
                     }
                 }
             }
-            blitz.popPose();
-            blitz.pushPose();
-            blitz.translate(0,0,-5);
+            renderStack.pose().popPose();
+
+            // Capa de Líneas Dibujadas (Z = -5)
+            renderStack.pose().pushPose();
+            renderStack.pose().translate(0, 0, -5);
             this.renderDrawnLines(renderStack, gen, pTicks);
+            renderStack.pose().popPose();
         }
 
-        blitz.popPose();
+        // Limpieza final de estados (Eliminado por completo el AlphaTest obsoleto)
         Blending.DEFAULT.apply();
         RenderSystem.disableBlend();
     }

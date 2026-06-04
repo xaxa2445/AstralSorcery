@@ -18,6 +18,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.ShapedRecipe;
 
 import javax.annotation.Nullable;
 import java.util.HashMap;
@@ -45,31 +46,52 @@ public class RenderPageRecipe extends RenderPageRecipeTemplate {
 
     public static RenderPageRecipe fromRecipe(@Nullable ResearchNode node, int nodePage, Recipe<?> recipe) {
         NonNullList<Ingredient> ingredients = recipe.getIngredients();
-
         Map<Integer, Ingredient> inputs = new HashMap<>();
         for (int i = 0; i < 9; i++) {
             inputs.put(i, Ingredient.EMPTY);
         }
 
         // Centrado para recetas de 1 item
-        boolean offsetDiagonal = ingredients.size() == 1;
+        if (recipe instanceof ShapedRecipe shaped) {
+            int recipeWidth = shaped.getWidth();
+            int recipeHeight = shaped.getHeight();
 
-        for (int xx = 0; xx < 3; xx++) {
-            for (int zz = 0; zz < 3; zz++) {
-                int slot = xx + zz * 3;
+            // Centrado automático dinámico en el libro si la receta es más pequeña que 3x3
+            int xOffset = (3 - recipeWidth) / 2;
+            int yOffset = (3 - recipeHeight) / 2;
 
-                int indexSlot = slot;
-                if (offsetDiagonal) {
-                    indexSlot -= 4;
+            for (int rHeight = 0; rHeight < recipeHeight; rHeight++) {
+                for (int rWidth = 0; rWidth < recipeWidth; rWidth++) {
+                    int recipeIndex = rWidth + rHeight * recipeWidth;
+
+                    if (recipeIndex < ingredients.size()) {
+                        // Calcular el slot destino en el lienzo 3x3 aplicando los offsets de centrado
+                        int gridX = rWidth + xOffset;
+                        int gridY = rHeight + yOffset;
+                        int targetSlot = gridX + gridY * 3;
+
+                        inputs.put(targetSlot, ingredients.get(recipeIndex));
+                    }
                 }
+            }
+        } else {
+            // Si es ShapelessRecipe (receta sin forma) o de otro tipo, se llenan los slots secuencialmente o de forma centrada
+            int index = 0;
+            // Desfase inicial para intentar centrar recetas sin forma muy pequeñas (como crafteos de 1 o 2 ítems)
+            int startSlot = ingredients.size() == 1 ? 4 : (ingredients.size() <= 4 ? 1 : 0);
 
-                if (indexSlot >= 0 && indexSlot < ingredients.size()) {
-                    inputs.put(slot, ingredients.get(indexSlot));
+            for (Ingredient ing : ingredients) {
+                while (index + startSlot < 9 && inputs.get(index + startSlot) != Ingredient.EMPTY) {
+                    index++;
                 }
+                if (index + startSlot < 9) {
+                    inputs.put(index + startSlot, ing);
+                }
+                index++;
             }
         }
 
-        // ⚠️ IMPORTANTE: usar registryAccess
+        // Obtención segura del ítem resultante utilizando el RegistryAccess del nivel en la 1.20.1
         ItemStack result = ItemStack.EMPTY;
         if (Minecraft.getInstance().level != null) {
             result = recipe.getResultItem(Minecraft.getInstance().level.registryAccess());
@@ -82,7 +104,7 @@ public class RenderPageRecipe extends RenderPageRecipeTemplate {
     public void render(GuiGraphics renderStack, float x, float y, float z, float pTicks, float mouseX, float mouseY) {
         this.clearFrameRectangles();
 
-        this.renderRecipeGrid(renderStack.pose(), x, y, z, TexturesAS.TEX_GUI_BOOK_GRID_T1);
+        this.renderRecipeGrid(renderStack, x, y, z, TexturesAS.TEX_GUI_BOOK_GRID_T1);
         this.renderExpectedItemStackOutput(renderStack, x + 78, y + 25, z, 1.4F, this.output);
 
         float recipeX = x + 55;

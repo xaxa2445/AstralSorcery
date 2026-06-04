@@ -35,14 +35,16 @@ public class PktClearBlockStorageStack extends ASPacket<PktClearBlockStorageStac
         return buffer -> new PktClearBlockStorageStack();
     }
 
-    @Nonnull
     @Override
+    @Nonnull
     public Handler<PktClearBlockStorageStack> handler() {
         return (packet, context, side) -> {
             context.enqueueWork(() -> {
-                if (side == LogicalSide.SERVER) {
-                    ItemBlockStorage.clearContainerFor(context.getSender());
+                if (context.getSender() == null) {
+                    return;
                 }
+                ItemBlockStorage.clearContainerFor(context.getSender());
+
             });
         };
     }

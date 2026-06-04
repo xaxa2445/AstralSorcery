@@ -10,11 +10,17 @@ package hellfirepvp.astralsorcery.common.registry;
 
 import hellfirepvp.astralsorcery.AstralSorcery;
 import hellfirepvp.astralsorcery.common.crystal.calc.PropertyUsage;
+import hellfirepvp.astralsorcery.common.perk.modifier.PerkAttributeModifier;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.RegistryObject;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
 
 import static hellfirepvp.astralsorcery.common.lib.CrystalPropertiesAS.Usages.*;
 
@@ -33,6 +39,16 @@ public class RegistryCrystalPropertyUsages {
             DeferredRegister.create(KEY_CRYSTAL_PROPERTY_USAGES, AstralSorcery.MODID);
 
     private RegistryCrystalPropertyUsages() {}
+
+    private static final List<PropertyUsage> EFFECTS = new ArrayList<>();
+
+    public static void addUsage(PropertyUsage effect) {
+        EFFECTS.add(effect);
+    }
+
+    public static Collection<PropertyUsage> getUsage() {
+        return Collections.unmodifiableCollection(EFFECTS);
+    }
 
     public static final RegistryObject<PropertyUsage> USE_RITUAL_EFFECT =
             USAGES_REGISTER.register("ritual.effect", () -> new PropertyUsage(AstralSorcery.key("ritual.effect")));

@@ -27,7 +27,6 @@ public interface IDrawRenderTypeBuffer extends MultiBufferSource {
     void draw(RenderType type);
 
     public static IDrawRenderTypeBuffer defaultBuffer() {
-        // En 1.20.1 es MultiBufferSource.immediate
         return of(MultiBufferSource.immediate(Tesselator.getInstance().getBuilder()));
     }
 

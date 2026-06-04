@@ -20,7 +20,8 @@ import hellfirepvp.astralsorcery.common.crystal.CrystalAttributes;
 import hellfirepvp.astralsorcery.common.data.config.entry.CraftingConfig;
 import hellfirepvp.astralsorcery.common.lib.BlocksAS;
 import hellfirepvp.astralsorcery.common.lib.ColorsAS;
-import hellfirepvp.astralsorcery.common.lib.TileEntityTypesAS;
+
+import hellfirepvp.astralsorcery.common.registry.RegistryTileEntities;
 import hellfirepvp.astralsorcery.common.tile.base.TileEntityTick;
 import hellfirepvp.astralsorcery.common.util.data.Vector3;
 import net.minecraft.core.BlockPos;
@@ -45,7 +46,7 @@ public class TileCelestialCrystals extends TileEntityTick implements CrystalAttr
     private CrystalAttributes attributes = null;
 
     public TileCelestialCrystals(BlockPos pos, BlockState state) {
-        super(TileEntityTypesAS.CELESTIAL_CRYSTAL_CLUSTER, pos, state);
+        super(RegistryTileEntities.CELESTIAL_CRYSTAL_CLUSTER.get(), pos, state);
     }
 
     @Override

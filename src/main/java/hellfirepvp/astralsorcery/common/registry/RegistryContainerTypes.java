@@ -41,7 +41,7 @@ public class RegistryContainerTypes {
     public static void initClient() {
         MenuScreens.register(TOME(), ScreenContainerTome::new);
         MenuScreens.<ContainerObservatory, ScreenObservatory>register(OBSERVATORY(), (menu, inv, title) ->
-                new ScreenObservatory(menu, inv, (Component) title)
+                new ScreenObservatory(menu, inv, title)
         );
         MenuScreens.register(ALTAR_DISCOVERY(), ScreenContainerAltarDiscovery::new);
         MenuScreens.register(ALTAR_ATTUNEMENT(), ScreenContainerAltarAttunement::new);

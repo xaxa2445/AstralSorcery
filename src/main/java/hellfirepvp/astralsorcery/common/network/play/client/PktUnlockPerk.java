@@ -70,15 +70,19 @@ public class PktUnlockPerk extends ASPacket<PktUnlockPerk> {
     @Override
     public Handler<PktUnlockPerk> handler() {
         return new Handler<PktUnlockPerk>() {
+
             @Override
             @OnlyIn(Dist.CLIENT)
             public void handleClient(PktUnlockPerk packet, NetworkEvent.Context context) {
                 context.enqueueWork(() -> {
                     if (packet.serverAccept) {
                         PerkTree.PERK_TREE.getPerk(LogicalSide.CLIENT, packet.perkKey).ifPresent(perk -> {
+
                             Screen current = Minecraft.getInstance().screen;
-                            if (current instanceof ScreenJournalPerkTree) {
-                                Minecraft.getInstance().execute(() -> ((ScreenJournalPerkTree) current).playUnlockAnimation(perk));
+
+                            if (current instanceof ScreenJournalPerkTree treeScreen) {
+                                Minecraft.getInstance().execute(() ->
+                                        treeScreen.playUnlockAnimation(perk));
                             }
                         });
                     }
@@ -86,17 +90,38 @@ public class PktUnlockPerk extends ASPacket<PktUnlockPerk> {
             }
 
             @Override
-            public void handle(PktUnlockPerk packet, NetworkEvent.Context context, LogicalSide side) {
+            public void handle(PktUnlockPerk packet,
+                               NetworkEvent.Context context,
+                               LogicalSide side) {
+
                 context.enqueueWork(() -> {
+
                     PerkTree.PERK_TREE.getPerk(side, packet.perkKey).ifPresent(perk -> {
+
                         Player player = context.getSender();
-                        PlayerProgress prog = ResearchHelper.getProgress(player, LogicalSide.SERVER);
-                        if (prog.isValid()) {
-                            PlayerPerkData perkData = prog.getPerkData();
-                            if (!perkData.hasPerkAllocation(perk)) {
-                                if (perk.mayUnlockPerk(prog, player) && ResearchManager.applyPerk(player, perk, PlayerPerkAllocation.unlock())) {
-                                    packet.replyWith(new PktUnlockPerk(true, perk), context);
-                                }
+
+                        if (player == null) {
+                            return;
+                        }
+
+                        PlayerProgress prog =
+                                ResearchHelper.getProgress(player, LogicalSide.SERVER);
+
+                        if (!prog.isValid()) {
+                            return;
+                        }
+
+                        PlayerPerkData perkData = prog.getPerkData();
+
+                        if (!perkData.hasPerkAllocation(perk)) {
+
+                            if (perk.mayUnlockPerk(prog, player)
+                                    && ResearchManager.applyPerk(
+                                    player,
+                                    perk,
+                                    PlayerPerkAllocation.unlock())) {
+
+                                replyWith(new PktUnlockPerk(true, perk), context);
                             }
                         }
                     });

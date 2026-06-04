@@ -8,7 +8,8 @@
 
 package hellfirepvp.astralsorcery.common.block.tile;
 
-import hellfirepvp.astralsorcery.common.lib.TileEntityTypesAS;
+
+import hellfirepvp.astralsorcery.common.registry.RegistryTileEntities;
 import hellfirepvp.astralsorcery.common.tile.TileVanishing;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
@@ -90,6 +91,6 @@ public class BlockVanishing extends BaseEntityBlock {
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         // createNewTileEntity -> newBlockEntity
-        return TileEntityTypesAS.VANISHING.create(pos, state);
+        return RegistryTileEntities.VANISHING.get().create(pos, state);
     }
 }

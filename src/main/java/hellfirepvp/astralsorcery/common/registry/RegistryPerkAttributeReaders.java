@@ -23,6 +23,11 @@ import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
+
 import static hellfirepvp.astralsorcery.common.lib.PerkAttributeTypesAS.*;
 
 /**
@@ -40,6 +45,16 @@ public class RegistryPerkAttributeReaders {
     // 2. Creamos el DeferredRegister maestro
     public static final DeferredRegister<PerkAttributeReader> REGISTER =
             DeferredRegister.create(KEY_PERK_ATTRIBUTE_READERS, AstralSorcery.MODID);
+
+    private static final List<PerkAttributeReader> EFFECTS = new ArrayList<>();
+
+    public static void addReader(PerkAttributeReader effect) {
+        EFFECTS.add(effect);
+    }
+
+    public static Collection<PerkAttributeReader> getReader() {
+        return Collections.unmodifiableCollection(EFFECTS);
+    }
 
     public static final RegistryObject<PerkAttributeReader> MELEE_DAMAGE = REGISTER.register("melee_damage", () ->
             new ReaderVanillaAttribute("melee_damage", RegistryPerkAttributeTypes.ATTR_TYPE_MELEE_DAMAGE::get, Attributes.ATTACK_DAMAGE)

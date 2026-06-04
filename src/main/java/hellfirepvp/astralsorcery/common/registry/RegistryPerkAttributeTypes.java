@@ -9,6 +9,7 @@
 package hellfirepvp.astralsorcery.common.registry;
 
 import hellfirepvp.astralsorcery.AstralSorcery;
+import hellfirepvp.astralsorcery.common.constellation.engraving.EngravingEffect;
 import hellfirepvp.astralsorcery.common.perk.PerkAttributeLimiter;
 import hellfirepvp.astralsorcery.common.perk.type.*;
 import net.minecraft.core.Registry;
@@ -17,6 +18,11 @@ import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.RegistryObject;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
 
 import static hellfirepvp.astralsorcery.common.lib.PerkAttributeTypesAS.*;
 
@@ -35,6 +41,16 @@ public class RegistryPerkAttributeTypes {
     // 2. Creamos el DeferredRegister maestro
     public static final DeferredRegister<PerkAttributeType> REGISTER =
             DeferredRegister.create(KEY_PERK_ATTRIBUTE_TYPES, AstralSorcery.MODID);
+
+    private static final List<PerkAttributeType> EFFECTS = new ArrayList<>();
+
+    public static void addAttribute(PerkAttributeType effect) {
+        EFFECTS.add(effect);
+    }
+
+    public static Collection<PerkAttributeType> getAttributes() {
+        return Collections.unmodifiableCollection(EFFECTS);
+    }
 
     public static final RegistryObject<PerkAttributeType> ATTR_TYPE_INC_ALL_ELEMENTAL_RESIST = REGISTER.register("allres", AttributeTypeAllElementalResist::new);
     public static final RegistryObject<PerkAttributeType> ATTR_TYPE_ARMOR = REGISTER.register("armor", AttributeTypeArmor::new);

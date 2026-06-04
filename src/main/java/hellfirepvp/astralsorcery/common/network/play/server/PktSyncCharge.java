@@ -43,13 +43,8 @@ public class PktSyncCharge extends ASPacket<PktSyncCharge> {
         this.charge = AlignmentChargeHandler.INSTANCE.getCurrentCharge(player, LogicalSide.SERVER);
     }
 
-    public float getMaxCharge() {
-        return maxCharge;
-    }
-
-    public float getCharge() {
-        return charge;
-    }
+    public float getMaxCharge() { return maxCharge; }
+    public float getCharge() { return charge; }
 
     @Nonnull
     @Override
@@ -69,17 +64,20 @@ public class PktSyncCharge extends ASPacket<PktSyncCharge> {
     @Nonnull
     @Override
     public Handler<PktSyncCharge> handler() {
-        return new Handler<PktSyncCharge>() {
-            @Override
-            @OnlyIn(Dist.CLIENT)
-            public void handleClient(PktSyncCharge packet, NetworkEvent.Context context) {
-                context.enqueueWork(() -> {
-                    AlignmentChargeHandler.INSTANCE.receiveCharge(packet, Minecraft.getInstance().player);
-                });
+        return (packet, context, side) -> {
+            if (side.isClient()) {
+                handleClient(packet, context);
             }
-
-            @Override
-            public void handle(PktSyncCharge packet, NetworkEvent.Context context, LogicalSide side) {}
         };
+    }
+
+    @OnlyIn(Dist.CLIENT)
+    private void handleClient(PktSyncCharge packet, NetworkEvent.Context context) {
+        context.enqueueWork(() -> {
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.player != null) {
+                AlignmentChargeHandler.INSTANCE.receiveCharge(packet, mc.player);
+            }
+        });
     }
 }

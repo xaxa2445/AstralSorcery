@@ -9,7 +9,6 @@
 package hellfirepvp.astralsorcery.client.lib;
 
 import hellfirepvp.astralsorcery.client.resource.AbstractRenderableTexture;
-import net.minecraft.resources.ResourceLocation;
 
 /**
  * This class is part of the Astral Sorcery Mod

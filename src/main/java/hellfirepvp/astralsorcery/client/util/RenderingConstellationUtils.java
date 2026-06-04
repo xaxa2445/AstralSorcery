@@ -8,6 +8,7 @@
 
 package hellfirepvp.astralsorcery.client.util;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
 import hellfirepvp.astralsorcery.client.constellation.ConstellationBackgroundInfo;
 import hellfirepvp.astralsorcery.client.constellation.ConstellationRenderInfos;
@@ -20,6 +21,8 @@ import hellfirepvp.astralsorcery.common.constellation.world.ActiveCelestialsHand
 import hellfirepvp.astralsorcery.common.data.config.entry.GeneralConfig;
 import hellfirepvp.astralsorcery.common.util.data.Vector3;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.util.Mth;
 import org.joml.Matrix4f;
@@ -71,6 +74,8 @@ public class RenderingConstellationUtils {
             });
         }
 
+        // Re-asegurar Shader antes de pintar las conexiones
+        RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
         TexturesAS.TEX_STAR_CONNECTION.bindTexture();
         RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX, buf -> {
             for (int j = 0; j < 2; j++) {
@@ -94,6 +99,7 @@ public class RenderingConstellationUtils {
             }
         });
 
+        RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
         TexturesAS.TEX_STAR_1.bindTexture();
         RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX, buf -> {
             for (StarLocation star : c.getStars()) {
@@ -230,19 +236,20 @@ public class RenderingConstellationUtils {
         }
     }
 
-    public static Map<StarLocation, Rectangle.Float> renderConstellationIntoGUI(IConstellation c, PoseStack renderStack,
+    public static Map<StarLocation, Rectangle.Float> renderConstellationIntoGUI(IConstellation c, GuiGraphics graphics,
                                                                                 float offsetX, float offsetY, float zLevel,
                                                                                 float width, float height, double linebreadth,
                                                                                 Supplier<Float> brightnessFn,
                                                                                 boolean isKnown, boolean applyStarBrightness) {
-        return renderConstellationIntoGUI(c.getTierRenderColor(), c, renderStack, offsetX, offsetY, zLevel, width, height, linebreadth, brightnessFn, isKnown, applyStarBrightness);
+        return renderConstellationIntoGUI(c.getTierRenderColor(), c, graphics, offsetX, offsetY, zLevel, width, height, linebreadth, brightnessFn, isKnown, applyStarBrightness);
     }
 
-    public static Map<StarLocation, Rectangle.Float> renderConstellationIntoGUI(Color col, IConstellation c, PoseStack renderStack,
+    public static Map<StarLocation, Rectangle.Float> renderConstellationIntoGUI(Color col, IConstellation c, GuiGraphics graphics,
                                                                                 float offsetX, float offsetY, float zLevel,
                                                                                 float width, float height, double linebreadth,
                                                                                 Supplier<Float> brightnessFn,
                                                                                 boolean isKnown, boolean applyStarBrightness) {
+        PoseStack renderStack = graphics.pose();
         Matrix4f offset = renderStack.last().pose();
         float ulength = width / IConstellation.STAR_GRID_WIDTH_HEIGHT;
         float vlength = height / IConstellation.STAR_GRID_WIDTH_HEIGHT;
@@ -264,16 +271,19 @@ public class RenderingConstellationUtils {
         if (isKnown) {
             ConstellationBackgroundInfo backgroundInfo = ConstellationRenderInfos.getBackgroundRenderInfo(c);
             if (backgroundInfo != null) {
+                // Sincronizar el lote de la interfaz de Minecraft antes del dibujo manual
+                graphics.flush();
+                RenderSystem.enableBlend();
+                RenderSystem.defaultBlendFunc();
+                RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
                 backgroundInfo.getBackgroundTexture().bindTexture();
 
                 RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX, buf -> {
                     int alpha = Mth.clamp((int) (brightnessFn.get() * brightness * 0.5 * 255F), 0, 255);
-                    Vector3 bgVec = new Vector3(offsetX, offsetY, zLevel);
                     for (int i = 0; i < 4; i++) {
                         int u = ((i + 1) & 2) >> 1;
                         int v = ((i + 2) & 2) >> 1;
 
-                        Vector3 pos = bgVec.clone().addX(width * u).addY(height * v);
                         buf.vertex(offset, offsetX + width * u, offsetY + height * v, zLevel)
                                 .color(r, g, b, Mth.clamp((int) (alpha * 1.2F + 0.2F), 0, 255))
                                 .uv(u, v)
@@ -282,6 +292,8 @@ public class RenderingConstellationUtils {
                 });
             }
 
+            graphics.flush();
+            RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
             TexturesAS.TEX_STAR_CONNECTION.bindTexture();
             RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX, buf -> {
                 for (int j = 0; j < 2; j++) {
@@ -314,6 +326,8 @@ public class RenderingConstellationUtils {
 
         Map<StarLocation, Rectangle.Float> starRectangles = new HashMap<>();
 
+        graphics.flush();
+        RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
         TexturesAS.TEX_STAR_1.bindTexture();
         RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX, buf -> {
             for (StarLocation sl : c.getStars()) {
@@ -342,7 +356,7 @@ public class RenderingConstellationUtils {
                 starRectangles.put(sl, new Rectangle.Float((float) starVec.getX(), (float) starVec.getY(), ulength * 2, vlength * 2));
             }
         });
-
+        graphics.flush();
         return starRectangles;
     }
 

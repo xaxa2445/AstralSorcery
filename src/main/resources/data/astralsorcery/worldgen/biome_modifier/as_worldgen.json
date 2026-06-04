@@ -2,7 +2,6 @@
   "type": "forge:add_features",
   "biomes": "#minecraft:is_overworld",
   "features": [
-    "astralsorcery:aquamarine_sand_ore",
     "astralsorcery:marble_raw",
     "astralsorcery:rock_crystal_ore"
   ],

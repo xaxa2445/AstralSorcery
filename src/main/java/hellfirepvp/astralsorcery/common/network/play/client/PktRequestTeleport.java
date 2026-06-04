@@ -49,6 +49,7 @@ public class PktRequestTeleport extends ASPacket<PktRequestTeleport> {
         this.dim = dim;
         this.pos = pos;
     }
+
     @Nonnull
     @Override
     public Encoder<PktRequestTeleport> encoder() {
@@ -62,6 +63,7 @@ public class PktRequestTeleport extends ASPacket<PktRequestTeleport> {
     @Override
     public Decoder<PktRequestTeleport> decoder() {
         return buffer -> {
+
             PktRequestTeleport pkt = new PktRequestTeleport();
 
             pkt.dim = ByteBufUtils.readVanillaRegistryEntry(buffer);
@@ -75,22 +77,44 @@ public class PktRequestTeleport extends ASPacket<PktRequestTeleport> {
     @Override
     public Handler<PktRequestTeleport> handler() {
         return (packet, context, side) -> {
+            if (!side.isServer()) {
+                return;
+            }
             context.enqueueWork(() -> {
-                //TODO 1.16.2 re-check once worlds are not all constantly loaded
                 Player player = context.getSender();
-                TileCelestialGateway gate = MiscUtils.getTileAt(player.level(), Vector3.atEntityCorner(player).toBlockPos(), TileCelestialGateway.class, false);
-                if (gate != null && gate.hasMultiblock() && gate.doesSeeSky()) {
-                    MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
-                    if (server != null) {
-                        Level to = server.getLevel(packet.dim);
-                        if (to != null) {
-                            GatewayCache.GatewayNode node = DataAS.DOMAIN_AS.getData(to, DataAS.KEY_GATEWAY_CACHE).getGatewayNode(packet.pos);
-                            if (node != null && node.hasAccess(player)) {
-                                AstralSorcery.getProxy().scheduleDelayed(() -> MiscUtils.transferEntityTo(player, to.dimension(), packet.pos));
-                            }
-                        }
-                    }
+                if (player == null || packet.dim == null || packet.pos == null) {
+                    return;
                 }
+                TileCelestialGateway gate = MiscUtils.getTileAt(
+                        player.level(),
+                        Vector3.atEntityCorner(player).toBlockPos(),
+                        TileCelestialGateway.class,
+                        false
+                );
+                if (gate == null || !gate.hasMultiblock() || !gate.doesSeeSky()) {
+                    return;
+                }
+                MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+                if (server == null) {
+                    return;
+                }
+                Level destinationWorld = server.getLevel(packet.dim);
+                if (destinationWorld == null) {
+                    return;
+                }
+                GatewayCache.GatewayNode node = DataAS.DOMAIN_AS
+                        .getData(destinationWorld, DataAS.KEY_GATEWAY_CACHE)
+                        .getGatewayNode(packet.pos);
+                if (node == null || !node.hasAccess(player)) {
+                    return;
+                }
+                AstralSorcery.getProxy().scheduleDelayed(() ->
+                        MiscUtils.transferEntityTo(
+                                player,
+                                destinationWorld.dimension(),
+                                packet.pos
+                        )
+                );
             });
         };
     }

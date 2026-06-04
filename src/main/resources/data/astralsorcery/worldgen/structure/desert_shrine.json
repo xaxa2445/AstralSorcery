@@ -1,0 +1,11 @@
+{
+  "type": "astralsorcery:desert_shrine",
+  "biomes": "#forge:is_desert",
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_thin",
+  "start_pool": "astralsorcery:desert_shrine_pool",
+  "size": 1,
+  "start_jigsaw_name": "minecraft:empty",
+  "project_start_to_heightmap": "WORLD_SURFACE_WG",
+  "spawn_overrides": {}
+}

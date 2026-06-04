@@ -83,10 +83,7 @@ public class CrystalGenerator {
         builder.addAll(attr);
         for (int i = 0; i < generate; i++) {
             // Creamos la lista temporal mapeando los RegistryObject a sus instancias reales
-            Collection<CrystalProperty> remaining = RegistryCrystalProperties.PROPERTIES_REGISTER.getEntries().stream()
-                    .map(net.minecraftforge.registries.RegistryObject::get)
-                    .collect(java.util.stream.Collectors.toCollection(java.util.ArrayList::new));
-
+            Collection<CrystalProperty> remaining = new ArrayList<>(RegistriesAS.REGISTRY_CRYSTAL_PROPERTIES.getValues());
             while (!addRandomProperty(builder, remaining, random)) {}
         }
 
@@ -107,9 +104,7 @@ public class CrystalGenerator {
             return MiscUtils.getRandomEntry(USAGE_PROPERTIES, random);
         }
 
-        Collection<CrystalProperty> remaining = RegistryCrystalProperties.PROPERTIES_REGISTER.getEntries().stream()
-                .map(net.minecraftforge.registries.RegistryObject::get)
-                .collect(java.util.stream.Collectors.toCollection(java.util.ArrayList::new));
+        Collection<CrystalProperty> remaining = new ArrayList<>(RegistriesAS.REGISTRY_CRYSTAL_PROPERTIES.getValues());
         remaining.removeAll(USAGE_PROPERTIES);
         remaining.removeAll(PHYSICAL_PROPERTIES);
         return MiscUtils.getRandomEntry(remaining, random);
@@ -148,10 +143,7 @@ public class CrystalGenerator {
             }
         }
 
-        Collection<CrystalProperty> remaining = RegistryCrystalProperties.PROPERTIES_REGISTER.getEntries().stream()
-                .map(net.minecraftforge.registries.RegistryObject::get)
-                .collect(java.util.stream.Collectors.toCollection(java.util.ArrayList::new));
-
+        Collection<CrystalProperty> remaining = new ArrayList<>(RegistriesAS.REGISTRY_CRYSTAL_PROPERTIES.getValues());
         remaining.removeAll(USAGE_PROPERTIES);
         remaining.removeAll(PHYSICAL_PROPERTIES);
         while (totalAdded < toGenerate) {

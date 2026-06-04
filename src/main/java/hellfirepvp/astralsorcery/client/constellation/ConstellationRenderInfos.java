@@ -28,11 +28,21 @@ public class ConstellationRenderInfos {
     private static final Map<IConstellation, ConstellationBackgroundInfo> backgroundRenderMap = new HashMap<>();
 
     public static void registerBackground(IConstellation cst, RenderType renderType, AbstractRenderableTexture texture) {
+        if (cst == null || renderType == null || texture == null) {
+            return;
+        }
         backgroundRenderMap.put(cst, new ConstellationBackgroundInfo(renderType, texture));
     }
 
     @Nullable
     public static ConstellationBackgroundInfo getBackgroundRenderInfo(IConstellation cst) {
-        return null;//backgroundRenderMap.get(cst);
+        if (cst == null) {
+            return null;
+        }
+        return backgroundRenderMap.get(cst);
+    }
+
+    public static void clear() {
+        backgroundRenderMap.clear();
     }
 }

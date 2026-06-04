@@ -31,7 +31,7 @@ import java.util.stream.Stream;
  * Created by HellFirePvP
  * Date: 20.11.2020 / 15:52
  */
-public class WorldFilteredPlacement extends PlacementModifier {
+public class WorldFilteredPlacement {
 
     // Mantener la configuración local para que sea accesible en getPositions
     private WorldFilterConfig config = new WorldFilterConfig(() -> false, List::of);
@@ -49,7 +49,6 @@ public class WorldFilteredPlacement extends PlacementModifier {
         return this;
     }
 
-    @Override
     public Stream<BlockPos> getPositions(PlacementContext context, RandomSource random, BlockPos pos) {
         // En lugar de context.getLevel().getLevel().dimension(),
         // pasamos directamente el WorldGenLevel que es context.getLevel()
@@ -57,10 +56,5 @@ public class WorldFilteredPlacement extends PlacementModifier {
             return Stream.of(pos);
         }
         return Stream.empty();
-    }
-
-    @Override
-    public PlacementModifierType<?> type() {
-        return WorldGenerationAS.CHANCE_FILTER.get();
     }
 }

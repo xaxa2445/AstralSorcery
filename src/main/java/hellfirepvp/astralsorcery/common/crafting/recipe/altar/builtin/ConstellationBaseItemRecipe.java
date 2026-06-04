@@ -57,9 +57,7 @@ public class ConstellationBaseItemRecipe extends SimpleAltarRecipe {
 
         if (GsonHelper.isValidNode(recipeObject, KEY_CONSTELLATION)) {
             ResourceLocation cstName = new ResourceLocation(GsonHelper.getAsString(recipeObject, KEY_CONSTELLATION));
-            IConstellation cst = RegistryManager.ACTIVE
-                    .getRegistry(RegistryConstellations.KEY_CONSTELLATIONS)
-                    .getValue(cstName);
+            IConstellation cst = RegistriesAS.REGISTRY_CONSTELLATIONS.getValue(cstName);
             if (cst != null) {
                 this.setConstellation(cst);
             }

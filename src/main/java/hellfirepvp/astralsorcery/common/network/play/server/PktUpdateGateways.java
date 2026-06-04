@@ -68,15 +68,15 @@ public class PktUpdateGateways extends ASPacket<PktUpdateGateways> {
     @Nonnull
     @Override
     public Handler<PktUpdateGateways> handler() {
-        return new Handler<PktUpdateGateways>() {
-            @Override
-            @OnlyIn(Dist.CLIENT)
-            public void handleClient(PktUpdateGateways packet, NetworkEvent.Context context) {
-                context.enqueueWork(() -> CelestialGatewayHandler.INSTANCE.updateClientCache(packet.positions));
+        return (packet, context, side) -> {
+            if (side.isClient()) {
+                handleClient(packet, context);
             }
-
-            @Override
-            public void handle(PktUpdateGateways packet, NetworkEvent.Context context, LogicalSide side) {}
         };
+    }
+
+    @OnlyIn(Dist.CLIENT)
+    private void handleClient(PktUpdateGateways packet, NetworkEvent.Context context) {
+        context.enqueueWork(() -> CelestialGatewayHandler.INSTANCE.updateClientCache(packet.positions));
     }
 }

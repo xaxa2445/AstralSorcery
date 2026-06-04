@@ -57,33 +57,26 @@ public class RenderEntityGrapplingHook extends EntityRenderer<EntityGrapplingHoo
         }
 
         Vector3 entityPos = RenderingVectorUtils.interpolatePosition(entity, partialTicks);
-        // Construimos la lista de puntos que forman la "cuerda" del gancho
         List<Vector3> line = entity.buildLine(partialTicks);
 
-        // 1. OBTENEMOS LA TEXTURA DE TU REGISTRO
-        // Como TEX_GRAPPLING_HOOK ya está cargado en TexturesAS
         ResourceLocation texturaGancho = TexturesAS.TEX_GRAPPLING_HOOK.getTextureLocation();
 
-        // 2. PEDIMOS UN BUFFER A MINECRAFT USANDO ESA TEXTURA
-        // Usamos entityTranslucent para que soporte el alpha y la animación
         VertexConsumer hookBuf = buffer.getBuffer(RenderType.entityTranslucent(texturaGancho));
 
-        // 3. RENDERIZAMOS USANDO TU SPRITE DE SpritesAS
-        // Pasamos el SpriteSheetResource directamente
         RenderingDrawUtils.renderFacingSpriteVB(
-                hookBuf,                                      // 1
-                renderStack,                                  // 2
-                (float) entityPos.getX(),                     // 3
-                (float) entityPos.getY(),                     // 4
-                (float) entityPos.getZ(),                     // 5
-                1.3F,                                         // 6 (Scale)
-                0F,                                           // 7 (Angle)
-                SpritesAS.SPR_GRAPPLING_HOOK,                 // 8 (SpriteSheetResource)
-                ClientScheduler.getClientTick() + entity.tickCount, // 9 (Ticks/Frame)
-                255,                                          // 10 (Red)
-                255,                                          // 11 (Green)
-                255,                                          // 12 (Blue)
-                alphaMultiplier                               // 13 (Alpha)
+                hookBuf,
+                renderStack,
+                (float) entityPos.getX(),
+                (float) entityPos.getY(),
+                (float) entityPos.getZ(),
+                1.3F,
+                0F,
+                SpritesAS.SPR_GRAPPLING_HOOK,
+                ClientScheduler.getClientTick() + entity.tickCount,
+                255,
+                255,
+                255,
+                alphaMultiplier
         );
 
         // 4. PARA LA LÍNEA DE PARTÍCULAS (Usa la textura de partícula grande)

@@ -243,7 +243,10 @@ public class BlockLootTableProvider extends BlockLootSubProvider {
         return ForgeRegistries.BLOCKS.getValues().stream()
                 .filter(block -> {
                     ResourceLocation key = ForgeRegistries.BLOCKS.getKey(block);
-                    return key != null && Mods.ASTRAL_SORCERY.owns(key);
+
+                    return key != null
+                            && Mods.ASTRAL_SORCERY.owns(key)
+                            && block.asItem() != Items.AIR;
                 })
                 .collect(Collectors.toList());
     }

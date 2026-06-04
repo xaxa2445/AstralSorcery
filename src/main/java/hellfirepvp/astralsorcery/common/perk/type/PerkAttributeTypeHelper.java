@@ -28,13 +28,12 @@ public class PerkAttributeTypeHelper {
 
     @Nullable
     public static PerkAttributeType findVanillaType(net.minecraft.world.entity.ai.attributes.Attribute attribute) {
-        return RegistryPerkAttributeTypes.REGISTER.getEntries().stream()
-                .map(net.minecraftforge.registries.RegistryObject::get)
+        return RegistriesAS.REGISTRY_PERK_ATTRIBUTE_TYPES.getValues().stream()
                 .filter(type -> type instanceof VanillaPerkAttributeType)
                 .map(type -> (VanillaPerkAttributeType) type)
-                .filter(type -> type.getAttribute() == attribute)
-                .map(type -> (PerkAttributeType) type)
+                .filter(type -> type.getAttribute().equals(attribute))
                 .findFirst()
+                .map(type -> (PerkAttributeType) type)
                 .orElse(null);
     }
 }

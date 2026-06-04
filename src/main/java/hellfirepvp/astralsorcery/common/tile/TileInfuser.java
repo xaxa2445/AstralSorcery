@@ -22,10 +22,11 @@ import hellfirepvp.astralsorcery.common.item.wand.WandInteractable;
 import hellfirepvp.astralsorcery.common.lib.RecipeTypesAS;
 import hellfirepvp.astralsorcery.common.lib.SoundsAS;
 import hellfirepvp.astralsorcery.common.lib.StructureTypesAS;
-import hellfirepvp.astralsorcery.common.lib.TileEntityTypesAS;
+
 import hellfirepvp.astralsorcery.common.network.PacketChannel;
 import hellfirepvp.astralsorcery.common.network.play.server.PktPlayEffect;
 import hellfirepvp.astralsorcery.common.registry.RegistryStructureTypes;
+import hellfirepvp.astralsorcery.common.registry.RegistryTileEntities;
 import hellfirepvp.astralsorcery.common.structure.types.StructureType;
 import hellfirepvp.astralsorcery.common.tile.base.TileEntityTick;
 import hellfirepvp.astralsorcery.common.util.ColorUtils;
@@ -107,7 +108,7 @@ public class TileInfuser extends TileEntityTick implements WandInteractable {
     private Object clientCraftSound = null;
 
     public TileInfuser(BlockPos pos, BlockState state) {
-        super(TileEntityTypesAS.INFUSER, pos, state);
+        super(RegistryTileEntities.INFUSER.get(), pos, state);
         this.inventory = new TileInventory(this, () -> 1);
     }
 

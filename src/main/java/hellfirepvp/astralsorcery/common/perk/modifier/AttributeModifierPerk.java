@@ -108,26 +108,15 @@ public class AttributeModifierPerk extends AttributeConverterPerk implements Att
                     ResourceLocation customLoc = new ResourceLocation(customKey);
 
                     // 1. Buscamos el modificador personalizado en su DeferredRegister correspondiente
-                    PerkAttributeModifier customModifier = RegistryPerkCustomModifiers.REGISTER.getEntries().stream()
-                            .filter(ro -> ro.getId().equals(customLoc))
-                            .map(net.minecraftforge.registries.RegistryObject::get)
-                            .findFirst()
-                            .orElse(null);
-
+                    PerkAttributeModifier customModifier = RegistriesAS.REGISTRY_PERK_CUSTOM_MODIFIERS.getValue(new ResourceLocation(customKey));
                     if (customModifier == null) {
                         throw new IllegalArgumentException("Unknown specified modifier: " + customKey);
                     }
                     this.addModifier(customModifier);
                 } else {
                     String typeKey = GsonHelper.getAsString(serializedModifier, "type");
-                    ResourceLocation typeLoc = new ResourceLocation(typeKey);
-
                     // 2. Buscamos el tipo de atributo usando el DeferredRegister que ya estructuramos
-                    PerkAttributeType type = RegistryPerkAttributeTypes.REGISTER.getEntries().stream()
-                            .filter(ro -> ro.getId().equals(typeLoc))
-                            .map(net.minecraftforge.registries.RegistryObject::get)
-                            .findFirst()
-                            .orElse(null);
+                    PerkAttributeType type = RegistriesAS.REGISTRY_PERK_ATTRIBUTE_TYPES.getValue(new ResourceLocation(typeKey));
 
                     if (type == null) {
                         throw new IllegalArgumentException("Unknown modifier type: " + typeKey);

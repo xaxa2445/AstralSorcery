@@ -72,17 +72,15 @@ public class ScreenJournalOverlayPerkStatistics extends ScreenJournalOverlay {
         Player player = Minecraft.getInstance().player;
         PerkAttributeInterpreter interpreter = PerkAttributeInterpreter.defaultInterpreter(player);
 
-        RegistryPerkAttributeTypes.REGISTER.getEntries().stream()
-                .map(net.minecraftforge.registries.RegistryObject::get) // Extraemos el PerkAttributeType real
+        RegistriesAS.REGISTRY_PERK_ATTRIBUTE_TYPES.getValues()
+                .stream()
                 .filter(t -> t instanceof VanillaPerkAttributeType)
                 .forEach(t -> ((VanillaPerkAttributeType) t).refreshAttribute(player));
 
 
 // --- SEGUNDO BLOQUE: RECOPILAR ESTADÍSTICAS DEL JUGADOR ---
-        for (net.minecraftforge.registries.RegistryObject<PerkAttributeType> ro : RegistryPerkAttributeTypes.REGISTER.getEntries()) {
-            PerkAttributeType type = ro.get(); // Obtenemos el atributo de la variable estática
-
-            if (type.hasTypeApplied(player, net.minecraftforge.fml.LogicalSide.CLIENT)) {
+        for (PerkAttributeType type : RegistriesAS.REGISTRY_PERK_ATTRIBUTE_TYPES.getValues()) {
+            if (type.hasTypeApplied(player, LogicalSide.CLIENT)) {
                 PerkStatistic strPerkStat = interpreter.getValue(type);
                 if (strPerkStat != null) {
                     statistics.add(strPerkStat);
@@ -101,14 +99,13 @@ public class ScreenJournalOverlayPerkStatistics extends ScreenJournalOverlay {
         float height = 344;
 
         renderStack.pose().pushPose();
-        renderStack.pose().translate(0,0,150);
+        renderStack.pose().translate(0, 0, 150);
         TexturesAS.TEX_GUI_PARCHMENT_BLANK.bindTexture();
         RenderSystem.enableBlend();
         Blending.DEFAULT.apply();
-        RenderingGuiUtils.drawRect(renderStack.pose().last().pose(), guiLeft + guiWidth / 2F - width / 2F, guiTop + guiHeight / 2F - height / 2F, this.getGuiZLevel(),
-                width, height);
+        // Usamos Z=0 para el fondo
+        RenderingGuiUtils.drawRect(renderStack.pose().last().pose(), guiLeft + guiWidth / 2F - width / 2F, guiTop + guiHeight / 2F - height / 2F, 0, width, height);
         RenderSystem.disableBlend();
-
         renderStack.pose().popPose();
 
         drawHeader(renderStack);

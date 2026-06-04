@@ -44,50 +44,75 @@ public class PktToggleClientOption extends ASPacket<PktToggleClientOption> {
     @Nonnull
     @Override
     public Encoder<PktToggleClientOption> encoder() {
-        return (pkt, buf) -> ByteBufUtils.writeEnumValue(buf, pkt.option);
+        return (pkt, buf) ->
+                ByteBufUtils.writeEnumValue(buf, pkt.option);
     }
 
     @Nonnull
     @Override
     public Decoder<PktToggleClientOption> decoder() {
-        return buf -> new PktToggleClientOption(ByteBufUtils.readEnumValue(buf, Option.class));
+        return buf ->
+                new PktToggleClientOption(
+                        ByteBufUtils.readEnumValue(buf, Option.class)
+                );
     }
 
     @Nonnull
     @Override
     public Handler<PktToggleClientOption> handler() {
-        return new Handler<PktToggleClientOption>() {
-            @Override
-            @OnlyIn(Dist.CLIENT)
-            public void handleClient(PktToggleClientOption packet, NetworkEvent.Context context) {}
 
-            @Override
-            public void handleServer(PktToggleClientOption packet, NetworkEvent.Context context) {
+        return (packet, context, side) -> {
+
+            context.enqueueWork(() -> {
+
                 ServerPlayer player = context.getSender();
-                switch (packet.option) {
-                    case DISABLE_PERK_ABILITIES:
-                        if (ResearchManager.togglePerkAbilities(player)) {
-                            PlayerProgress prog = ResearchHelper.getProgress(player, LogicalSide.SERVER);
-                            if (prog.isValid()) {
-                                Component status;
-                                if (prog.doPerkAbilities()) {
-                                    status = Component.translatable("astralsorcery.progress.perk_abilities.enable").withStyle(ChatFormatting.GREEN);
-                                } else {
-                                        status = Component.translatable("astralsorcery.progress.perk_abilities.disable").withStyle(ChatFormatting.RED);
-                                }
-                                player.sendSystemMessage(Component.translatable("astralsorcery.progress.perk_abilities", status).withStyle(ChatFormatting.GRAY));
-                            }
-                        }
-                        break;
-                }
-            }
 
-            @Override
-            public void handle(PktToggleClientOption packet, NetworkEvent.Context context, LogicalSide side) {}
+                if (player == null) {
+                    return;
+                }
+
+                switch (packet.option) {
+
+                    case DISABLE_PERK_ABILITIES -> {
+
+                        if (ResearchManager.togglePerkAbilities(player)) {
+
+                            PlayerProgress prog =
+                                    ResearchHelper.getProgressServer(player);
+
+                            if (!prog.isValid()) {
+                                return;
+                            }
+
+                            Component status;
+
+                            if (prog.doPerkAbilities()) {
+
+                                status = Component.translatable(
+                                        "astralsorcery.progress.perk_abilities.enable"
+                                ).withStyle(ChatFormatting.GREEN);
+
+                            } else {
+
+                                status = Component.translatable(
+                                        "astralsorcery.progress.perk_abilities.disable"
+                                ).withStyle(ChatFormatting.RED);
+                            }
+
+                            player.sendSystemMessage(
+                                    Component.translatable(
+                                            "astralsorcery.progress.perk_abilities",
+                                            status
+                                    ).withStyle(ChatFormatting.GRAY)
+                            );
+                        }
+                    }
+                }
+            });
         };
     }
 
-    public static enum Option {
+    public enum Option {
 
         DISABLE_PERK_ABILITIES
 

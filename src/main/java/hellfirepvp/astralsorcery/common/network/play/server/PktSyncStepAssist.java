@@ -56,21 +56,25 @@ public class PktSyncStepAssist extends ASPacket<PktSyncStepAssist> {
     @Nonnull
     @Override
     public Handler<PktSyncStepAssist> handler() {
-        return new Handler<PktSyncStepAssist>() {
-            @Override
-            @OnlyIn(Dist.CLIENT)
-            public void handleClient(PktSyncStepAssist packet, NetworkEvent.Context context) {
-                context.enqueueWork(() -> {
-                    Player player = Minecraft.getInstance().player;
-                    AttributeInstance stepHeightAttr = player.getAttribute(Attributes.JUMP_STRENGTH);
-                    if (stepHeightAttr != null) {
-                        stepHeightAttr.setBaseValue(packet.stepHeight);
-                    }
-                });
+        return (packet, context, side) -> {
+            if (side.isClient()) {
+                handleClient(packet, context);
             }
-
-            @Override
-            public void handle(PktSyncStepAssist packet, NetworkEvent.Context context, LogicalSide side) {}
         };
+    }
+
+    @OnlyIn(Dist.CLIENT)
+    private void handleClient(PktSyncStepAssist packet, NetworkEvent.Context context) {
+        context.enqueueWork(() -> {
+            Player player = Minecraft.getInstance().player;
+            if (player != null) {
+                // Nota: Verifica si tu versión de 1.20.1 usa Attributes.STEP_HEIGHT
+                // Si el atributo no existe o sigue siendo JUMP_STRENGTH, ajusta según tu registro.
+                AttributeInstance stepHeightAttr = player.getAttribute(Attributes.JUMP_STRENGTH);
+                if (stepHeightAttr != null) {
+                    stepHeightAttr.setBaseValue(packet.stepHeight);
+                }
+            }
+        });
     }
 }

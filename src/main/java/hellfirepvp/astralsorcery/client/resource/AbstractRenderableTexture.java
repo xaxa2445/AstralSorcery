@@ -33,10 +33,6 @@ public abstract class AbstractRenderableTexture {
         return key;
     }
 
-    /**
-     * En 1.20.1 el bindeo manual es menos común debido al sistema de Shards,
-     * pero se mantiene por compatibilidad con el sistema de Astral.
-     */
 
     public ResourceLocation getTextureLocation() {
         return this.key;
@@ -44,12 +40,9 @@ public abstract class AbstractRenderableTexture {
 
     public abstract void bindTexture();
 
-    /**
-     * Representación del estado de la textura para el pipeline de renderizado.
-     */
+
     public abstract RenderStateShard.TextureStateShard asState();
 
-    // Reemplazamos Tuple por un método más directo para evitar errores de compilación
     public abstract float getUOffset();
 
     public abstract float getVOffset();
@@ -71,9 +64,6 @@ public abstract class AbstractRenderableTexture {
         return Objects.hash(this.getKey());
     }
 
-    /**
-     * Implementación para texturas completas (no atlas/sub-texturas).
-     */
     public static abstract class Full extends AbstractRenderableTexture {
 
         public Full(ResourceLocation key) {

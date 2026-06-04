@@ -8,7 +8,8 @@
 
 package hellfirepvp.astralsorcery.common.tile;
 
-import hellfirepvp.astralsorcery.common.lib.TileEntityTypesAS;
+
+import hellfirepvp.astralsorcery.common.registry.RegistryTileEntities;
 import hellfirepvp.astralsorcery.common.tile.base.TileFakedState;
 import hellfirepvp.astralsorcery.common.util.MiscUtils;
 import hellfirepvp.astralsorcery.common.util.nbt.NBTHelper;
@@ -31,7 +32,7 @@ public class TileTreeBeaconComponent extends TileFakedState {
     private BlockPos treeBeaconPos = BlockPos.ZERO;
 
     public TileTreeBeaconComponent(BlockPos pos, BlockState state) {
-        super(TileEntityTypesAS.TREE_BEACON_COMPONENT, pos, state);
+        super(RegistryTileEntities.TREE_BEACON_COMPONENT.get(), pos, state);
     }
 
     @Override

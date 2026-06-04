@@ -22,9 +22,11 @@ import hellfirepvp.astralsorcery.common.base.patreon.FlareColor;
 import hellfirepvp.astralsorcery.common.base.patreon.PatreonEffect;
 import hellfirepvp.astralsorcery.common.util.data.Vector3;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
@@ -126,40 +128,62 @@ public class TypeBlockRing extends PatreonEffect {
             addedRotationAngle = (rot / ((float) (rotationSpeed))) * 360F + this.rotationPart * pTicks;
         }
 
-        BlockAtlasTexture.getInstance().bindTexture();
-        RenderSystem.disableCull();
+        // Guardamos una copia final de la rotación añadida para que la lambda la pueda leer sin problemas
+        final float finalAddedRotation = addedRotationAngle;
+
+        // Configurar el pipeline moderno para geometría translúcida con luz dinámica
         RenderSystem.enableBlend();
         Blending.ADDITIVE_ALPHA.apply();
+        RenderSystem.disableCull();
 
-        for (int rotation = 0; rotation < 360; rotation += (360 / repetition)) {
-            for (BlockPos offset : pattern.keySet()) {
-                BlockState state = pattern.get(offset);
+        // Enlazado del Atlas de bloques y Shader correspondiente
+        RenderSystem.setShaderTexture(0, InventoryMenu.BLOCK_ATLAS);
+        RenderSystem.setShader(GameRenderer::getRendertypeEntityTranslucentCullShader);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
 
-                TextureAtlasSprite tas = RenderingUtils.getParticleTexture(state, offset);
-                if (tas == null) {
-                    continue;
+        int packedLight = LightmapUtil.getPackedLightCoords(player.level(), player.blockPosition());
+        RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP, buf -> {
+
+            for (int rotation = 0; rotation < 360; rotation += (360 / repetition)) {
+                for (BlockPos offset : pattern.keySet()) {
+                    BlockState state = pattern.get(offset);
+
+                    TextureAtlasSprite tas = RenderingUtils.getParticleTexture(state, offset);
+                    if (tas == null) {
+                        continue;
+                    }
+
+                    // CORREGIDO: Al declarar estas variables de forma local DENTRO del bucle que está
+                    // ejecutándose dentro de la lambda, son tratadas como efectivamente finales en cada ciclo.
+                    float angle = offset.getZ() * rotationAngle + rotation + finalAddedRotation;
+
+                    Vector3 dir = new Vector3(offset.getX() - distance, offset.getY(), 0);
+                    dir.rotate(Math.toRadians(angle), Vector3.RotAxis.Y_AXIS);
+                    dir.multiply(new Vector3(0.2F, 0.1F, 0.2F));
+
+                    // Modificamos la matriz de renderizado para el cubo actual
+                    renderStack.pushPose();
+                    renderStack.translate(dir.getX(), dir.getY(), dir.getZ());
+                    renderStack.scale(0.09F, 0.09F, 0.09F);
+
+                    // Dibujar las caras del cubo de manera unificada
+                    RenderingDrawUtils.renderTexturedCubeCentralColorLighted(
+                            buf,
+                            renderStack,
+                            tas.getU0(),
+                            tas.getV0(),
+                            tas.getU1() - tas.getU0(),
+                            tas.getV1() - tas.getV0(),
+                            255, 255, 255, alphaMultiplier,
+                            packedLight
+                    );
+
+                    renderStack.popPose();
                 }
-
-                float angle = offset.getZ() * rotationAngle + rotation + addedRotationAngle;
-
-                Vector3 dir = new Vector3(offset.getX() - distance, offset.getY(), 0);
-                dir.rotate(Math.toRadians(angle), Vector3.RotAxis.Y_AXIS);
-                dir.multiply(new Vector3(0.2F, 0.1F, 0.2F));
-
-                renderStack.pushPose();
-                renderStack.translate(dir.getX(), dir.getY(), dir.getZ());
-                renderStack.scale(0.09F, 0.09F, 0.09F);
-
-                RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP, buf -> {
-                    RenderingDrawUtils.renderTexturedCubeCentralColorLighted(buf, renderStack,
-                            tas.getU0(), tas.getV0(),
-                            tas.getU1() - tas.getU0(), tas.getV1() - tas.getV0(),
-                            255, 255, 255, alphaMultiplier, LightmapUtil.getPackedLightCoords(player.level(), player.blockPosition()));
-                });
-                renderStack.popPose();
             }
-        }
+        });
 
+        // Limpieza absoluta de estados
         Blending.DEFAULT.apply();
         RenderSystem.disableBlend();
         RenderSystem.enableCull();

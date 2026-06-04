@@ -30,14 +30,11 @@ public class CrystalPropertyRegistry {
 
     @Nullable
     public CrystalProperty getConstellationProperty(IConstellation cst) {
-        return RegistryCrystalProperties.PROPERTIES_REGISTER.getEntries().stream()
-                .map(net.minecraftforge.registries.RegistryObject::get)
-                .filter(prop -> prop instanceof PropertyConstellation)
-                .map(prop -> (PropertyConstellation) prop)
-                .filter(prop -> prop.getConstellation() == cst)
-                .map(prop -> (CrystalProperty) prop)
-                .findFirst()
-                .orElse(null);
+        return RegistriesAS.REGISTRY_CRYSTAL_PROPERTIES.getValues()
+                .stream()
+                .filter(prop -> prop instanceof PropertyConstellation &&
+                        ((PropertyConstellation) prop).getConstellation().equals(cst))
+                .findFirst().orElse(null);
     }
 
 }

@@ -12,7 +12,7 @@ import hellfirepvp.astralsorcery.AstralSorcery;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderStateShard;
 import net.minecraft.client.renderer.texture.TextureManager;
-import net.minecraft.world.inventory.InventoryMenu; // Nueva ubicación de la referencia al Atlas de bloques
+import net.minecraft.world.inventory.InventoryMenu;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -36,14 +36,11 @@ public class BlockAtlasTexture extends AbstractRenderableTexture.Full {
 
     @Override
     public void bindTexture() {
-        // En 1.20.1, el bindeo manual se hace a través de RenderSystem
         com.mojang.blaze3d.systems.RenderSystem.setShaderTexture(0, InventoryMenu.BLOCK_ATLAS);
     }
 
     @Override
     public RenderStateShard.TextureStateShard asState() {
-        // TextureState ahora es TextureStateShard
-        // El constructor pide el ResourceLocation, y los booleanos para blur y mipmap
         return new RenderStateShard.TextureStateShard(InventoryMenu.BLOCK_ATLAS, false, false);
     }
 }

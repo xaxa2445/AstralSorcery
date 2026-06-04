@@ -13,8 +13,10 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import hellfirepvp.astralsorcery.client.resource.AbstractRenderableTexture;
 import hellfirepvp.astralsorcery.client.resource.SpriteSheetResource;
+import hellfirepvp.astralsorcery.client.screen.base.IWidthHeightScreen;
 import hellfirepvp.astralsorcery.client.screen.base.WidthHeightScreen;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.util.Tuple;
 import org.joml.Matrix4f;
@@ -76,12 +78,21 @@ public class RenderingGuiUtils {
     public static void drawTexturedRect(Matrix4f matrix, float offsetX, float offsetY, float zLevel, float width, float height, float uFrom, float vFrom, float uWidth, float vWidth) {
         RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX, buf -> {
             rect(buf, matrix, offsetX, offsetY, zLevel, width, height)
+                    .color(1.0F, 1.0F, 1.0F, 1.0F)
                     .tex(uFrom, vFrom, uWidth, vWidth)
                     .draw();
         });
     }
 
-    public static DrawBuilder rect(VertexConsumer buf, GuiGraphics graphics, WidthHeightScreen screen) {
+    public static void drawBatchTexturedRect(GuiGraphics guiGraphics, RenderType renderType, float offsetX, float offsetY, float zLevel, float width, float height, float uFrom, float vFrom, float uWidth, float vHeight) {
+        Matrix4f matrix = guiGraphics.pose().last().pose();
+        VertexConsumer buf = guiGraphics.bufferSource().getBuffer(renderType);
+        rect(buf, matrix, offsetX, offsetY, zLevel, width, height)
+                .tex(uFrom, vFrom, uWidth, vHeight)
+                .draw();
+    }
+
+    public static DrawBuilder rect(VertexConsumer buf, GuiGraphics graphics, IWidthHeightScreen screen) {
         // Obtenemos la matriz 4x4 de la pose actual del stack de GuiGraphics
         return rect(buf, graphics.pose().last().pose(),
                 (float) screen.getGuiLeft(),
@@ -91,7 +102,7 @@ public class RenderingGuiUtils {
                 (float) screen.getGuiHeight());
     }
 
-    public static DrawBuilder rect(VertexConsumer buf, Matrix4f matrix, WidthHeightScreen screen) {
+    public static DrawBuilder rect(VertexConsumer buf, Matrix4f matrix, IWidthHeightScreen screen) {
         return rect(buf, matrix,
                 (float) screen.getGuiLeft(),
                 (float) screen.getGuiTop(),
@@ -116,7 +127,7 @@ public class RenderingGuiUtils {
         private final Matrix4f renderStack;
         private float offsetX, offsetY, offsetZ;
         private float width, height;
-        private float u = 0F, v = 0F, uWidth = 1F, vWidth = 1F;
+        private float u = 0F, v = 0F, uWidth = 1F, vHeight = 1F; // Semántica corregida de vWidth a vHeight
         private Color color = Color.WHITE;
 
         private DrawBuilder(VertexConsumer buf, Matrix4f renderStack, float offsetX, float offsetY, float offsetZ, float width, float height) {
@@ -164,7 +175,7 @@ public class RenderingGuiUtils {
             this.u = u;
             this.v = v;
             this.uWidth = uWidth;
-            this.vWidth = vWidth;
+            this.vHeight = vWidth;
             return this;
         }
 
@@ -191,11 +202,16 @@ public class RenderingGuiUtils {
             int b = this.color.getBlue();
             int a = this.color.getAlpha();
 
-            // Usando vertex(Matrix4f, ...) y uv(...) para 1.20.1
-            buf.vertex(renderStack, offsetX,         offsetY + height, offsetZ).color(r, g, b, a).uv(u, v + vWidth).endVertex();
-            buf.vertex(renderStack, offsetX + width, offsetY + height, offsetZ).color(r, g, b, a).uv(u + uWidth, v + vWidth).endVertex();
-            buf.vertex(renderStack, offsetX + width, offsetY,          offsetZ).color(r, g, b, a).uv(u + uWidth, v).endVertex();
-            buf.vertex(renderStack, offsetX,         offsetY,          offsetZ).color(r, g, b, a).uv(u, v).endVertex();
+            // Mapeo perfecto de vértices en sentido antihorario (CCW) compatible con el pipeline de Mojang
+            // Vértice inferior izquierdo
+            buf.vertex(renderStack, offsetX,         offsetY + height, offsetZ).color(r, g, b, a).uv(u,          v + vHeight).endVertex();
+            // Vértice inferior derecho
+            buf.vertex(renderStack, offsetX + width, offsetY + height, offsetZ).color(r, g, b, a).uv(u + uWidth, v + vHeight).endVertex();
+            // Vértice superior derecho
+            buf.vertex(renderStack, offsetX + width, offsetY,          offsetZ).color(r, g, b, a).uv(u + uWidth, v).          endVertex();
+            // Vértice superior izquierdo
+            buf.vertex(renderStack, offsetX,         offsetY,          offsetZ).color(r, g, b, a).uv(u,          v).          endVertex();
+
             return this;
         }
     }

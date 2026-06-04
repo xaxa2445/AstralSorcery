@@ -35,5 +35,6 @@ public class TelescopeRotationDrawArea extends ConstellationDiscoveryScreen.Draw
     @Override
     public boolean isVisible() {
         return this.rotation == screenTelescope.getRotation();
+        //return true; // FORZADO: Esto mostrará todo lo que haya en todas las rotaciones
     }
 }

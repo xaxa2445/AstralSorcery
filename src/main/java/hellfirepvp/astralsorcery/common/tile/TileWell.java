@@ -21,9 +21,10 @@ import hellfirepvp.astralsorcery.common.entity.EntityFlare;
 import hellfirepvp.astralsorcery.common.fluid.BlockLiquidStarlight;
 import hellfirepvp.astralsorcery.common.fluid.FluidLiquidStarlight;
 import hellfirepvp.astralsorcery.common.lib.RecipeTypesAS;
-import hellfirepvp.astralsorcery.common.lib.TileEntityTypesAS;
+
 import hellfirepvp.astralsorcery.common.network.PacketChannel;
 import hellfirepvp.astralsorcery.common.network.play.server.PktPlayEffect;
+import hellfirepvp.astralsorcery.common.registry.RegistryTileEntities;
 import hellfirepvp.astralsorcery.common.tile.base.network.TileReceiverBase;
 import hellfirepvp.astralsorcery.common.tile.network.StarlightReceiverWell;
 import hellfirepvp.astralsorcery.common.util.data.ByteBufUtils;
@@ -75,7 +76,7 @@ public class TileWell extends TileReceiverBase<StarlightReceiverWell> {
     private float posDistribution = -1;
 
     public TileWell(BlockPos pos, BlockState state) {
-        super(TileEntityTypesAS.WELL, pos, state);
+        super(RegistryTileEntities.WELL.get(), pos, state);
 
         this.tank = new PrecisionSingleFluidTank(TANK_SIZE);
         this.tank.setAllowInput(false);

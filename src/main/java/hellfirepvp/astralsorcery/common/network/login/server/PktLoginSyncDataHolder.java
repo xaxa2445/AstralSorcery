@@ -13,7 +13,7 @@ import hellfirepvp.astralsorcery.common.data.sync.SyncDataRegistry;
 import hellfirepvp.astralsorcery.common.data.sync.base.AbstractData;
 import hellfirepvp.astralsorcery.common.data.sync.base.ClientData;
 import hellfirepvp.astralsorcery.common.data.sync.base.ClientDataReader;
-import hellfirepvp.astralsorcery.common.network.base.ASLoginPacket;
+import hellfirepvp.astralsorcery.common.network.base.ASPacket;
 import hellfirepvp.astralsorcery.common.util.data.ByteBufUtils;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
@@ -33,33 +33,44 @@ import java.util.Map;
  * Created by HellFirePvP
  * Date: 23.08.2019 / 21:43
  */
-public class PktLoginSyncDataHolder extends ASLoginPacket<PktLoginSyncDataHolder> {
+public class PktLoginSyncDataHolder extends ASPacket<PktLoginSyncDataHolder> {
 
-    private Map<ResourceLocation, CompoundTag> syncData = new HashMap<>();
+    private final Map<ResourceLocation, CompoundTag> syncData = new HashMap<>();
 
     public PktLoginSyncDataHolder() {}
 
-    public static PktLoginSyncDataHolder makeLogin() {
+    public static PktLoginSyncDataHolder create() {
+
         PktLoginSyncDataHolder pkt = new PktLoginSyncDataHolder();
+
         for (ResourceLocation key : SyncDataRegistry.getKnownKeys()) {
+
             SyncDataHolder.executeServer(key, AbstractData.class, data -> {
+
                 CompoundTag nbt = new CompoundTag();
+
                 data.writeAllDataToPacket(nbt);
+
                 pkt.syncData.put(key, nbt);
             });
         }
+
         return pkt;
     }
 
     @Nonnull
     @Override
     public Encoder<PktLoginSyncDataHolder> encoder() {
+
         return (packet, buffer) -> {
+
             buffer.writeInt(packet.syncData.size());
 
-            for (ResourceLocation key : packet.syncData.keySet()) {
-                ByteBufUtils.writeResourceLocation(buffer, key);
-                ByteBufUtils.writeNBTTag(buffer, packet.syncData.get(key));
+            for (Map.Entry<ResourceLocation, CompoundTag> entry : packet.syncData.entrySet()) {
+
+                ByteBufUtils.writeResourceLocation(buffer, entry.getKey());
+
+                ByteBufUtils.writeNBTTag(buffer, entry.getValue());
             }
         };
     }
@@ -67,41 +78,58 @@ public class PktLoginSyncDataHolder extends ASLoginPacket<PktLoginSyncDataHolder
     @Nonnull
     @Override
     public Decoder<PktLoginSyncDataHolder> decoder() {
+
         return buffer -> {
-            PktLoginSyncDataHolder pktData = new PktLoginSyncDataHolder();
+
+            PktLoginSyncDataHolder pkt = new PktLoginSyncDataHolder();
+
             int size = buffer.readInt();
 
             for (int i = 0; i < size; i++) {
+
                 ResourceLocation key = ByteBufUtils.readResourceLocation(buffer);
+
                 CompoundTag tag = ByteBufUtils.readNBTTag(buffer);
-                pktData.syncData.put(key, tag);
+
+                pkt.syncData.put(key, tag);
             }
-            return pktData;
+
+            return pkt;
         };
     }
 
     @Nonnull
     @Override
     public Handler<PktLoginSyncDataHolder> handler() {
+
         return new Handler<PktLoginSyncDataHolder>() {
+
             @Override
             @OnlyIn(Dist.CLIENT)
             public void handleClient(PktLoginSyncDataHolder packet, NetworkEvent.Context context) {
+
                 context.enqueueWork(() -> {
-                    for (ResourceLocation key : packet.syncData.keySet()) {
-                        ClientDataReader reader = SyncDataHolder.getReader(key);
+
+                    for (Map.Entry<ResourceLocation, CompoundTag> entry : packet.syncData.entrySet()) {
+
+                        ClientDataReader reader = SyncDataHolder.getReader(entry.getKey());
+
                         if (reader != null) {
-                            SyncDataHolder.executeClient(key, ClientData.class, data -> {
-                                reader.readFromIncomingFullSync(data, packet.syncData.get(key));
-                            });
+
+                            SyncDataHolder.executeClient(
+                                    entry.getKey(),
+                                    ClientData.class,
+                                    data -> reader.readFromIncomingFullSync(data, entry.getValue())
+                            );
                         }
                     }
-                    acknowledge(context);
                 });
             }
 
             @Override
-            public void handle(PktLoginSyncDataHolder packet, NetworkEvent.Context context, LogicalSide side) {}
+            public void handle(PktLoginSyncDataHolder packet,
+                               NetworkEvent.Context context,
+                               LogicalSide side) {}
         };
     }
 }

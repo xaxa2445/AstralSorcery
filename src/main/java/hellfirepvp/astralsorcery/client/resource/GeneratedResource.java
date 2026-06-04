@@ -86,9 +86,7 @@ public class GeneratedResource extends BindableResource implements ReloadableRes
         }
 
         private void loadImage(NativeImage imageIn, boolean blurIn, boolean clampIn) {
-            // TextureUtil prepara la textura en la GPU
-            TextureUtil.prepareImage(this.getId(), 0, imageIn.getWidth(), imageIn.getHeight());
-            // upload es el método estándar ahora para subir los píxeles
+            this.setFilter(blurIn, clampIn);
             imageIn.upload(0, 0, 0, 0, 0, imageIn.getWidth(), imageIn.getHeight(), blurIn, clampIn, false, true);
         }
 

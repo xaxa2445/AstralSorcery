@@ -55,7 +55,6 @@ import java.util.List;
 public class RenderingDrawUtils {
 
     private static final RandomSource rand = RandomSource.create();
-    private static final PoseStack EMPTY = new PoseStack();
 
     public static void renderStringCentered(@Nullable Font fr, GuiGraphics guiGraphics, FormattedText text, int x, int y, float scale, int color) {
         PoseStack renderStack = guiGraphics.pose();
@@ -442,52 +441,53 @@ public class RenderingDrawUtils {
                                                              int combinedLight) {
 
         Matrix4f matr = renderStack.last().pose();
+        Matrix3f normalMatr = renderStack.last().normal();
 
-        // CARA INFERIOR
-        vb.vertex(matr, -0.5F, -0.5F, -0.5F).color(r, g, b, a).uv(u, v).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(combinedLight).normal(0, -1, 0).endVertex();
-        vb.vertex(matr,  0.5F, -0.5F, -0.5F).color(r, g, b, a).uv(u + uLength, v).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(combinedLight).normal(0, -1, 0).endVertex();
-        vb.vertex(matr,  0.5F, -0.5F,  0.5F).color(r, g, b, a).uv(u + uLength, v + vLength).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(combinedLight).normal(0, -1, 0).endVertex();
-        vb.vertex(matr, -0.5F, -0.5F,  0.5F).color(r, g, b, a).uv(u, v + vLength).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(combinedLight).normal(0, -1, 0).endVertex();
+        vb.vertex(matr, -0.5F, -0.5F, -0.5F).color(r, g, b, a).uv(u, v).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(combinedLight).normal(normalMatr, 0, -1, 0).endVertex();
+        vb.vertex(matr,  0.5F, -0.5F, -0.5F).color(r, g, b, a).uv(u + uLength, v).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(combinedLight).normal(normalMatr, 0, -1, 0).endVertex();
+        vb.vertex(matr,  0.5F, -0.5F,  0.5F).color(r, g, b, a).uv(u + uLength, v + vLength).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(combinedLight).normal(normalMatr, 0, -1, 0).endVertex();
+        vb.vertex(matr, -0.5F, -0.5F,  0.5F).color(r, g, b, a).uv(u, v + vLength).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(combinedLight).normal(normalMatr, 0, -1, 0).endVertex();
 
         // CARA SUPERIOR
-        vb.vertex(matr, -0.5F,  0.5F,  0.5F).color(r, g, b, a).uv(u, v).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(combinedLight).normal(0, 1, 0).endVertex();
-        vb.vertex(matr,  0.5F,  0.5F,  0.5F).color(r, g, b, a).uv(u + uLength, v).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(combinedLight).normal(0, 1, 0).endVertex();
-        vb.vertex(matr,  0.5F,  0.5F, -0.5F).color(r, g, b, a).uv(u + uLength, v + vLength).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(combinedLight).normal(0, 1, 0).endVertex();
-        vb.vertex(matr, -0.5F,  0.5F, -0.5F).color(r, g, b, a).uv(u, v + vLength).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(combinedLight).normal(0, 1, 0).endVertex();
+        vb.vertex(matr, -0.5F,  0.5F,  0.5F).color(r, g, b, a).uv(u, v).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(combinedLight).normal(normalMatr, 0, 1, 0).endVertex();
+        vb.vertex(matr,  0.5F,  0.5F,  0.5F).color(r, g, b, a).uv(u + uLength, v).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(combinedLight).normal(normalMatr, 0, 1, 0).endVertex();
+        vb.vertex(matr,  0.5F,  0.5F, -0.5F).color(r, g, b, a).uv(u + uLength, v + vLength).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(combinedLight).normal(normalMatr, 0, 1, 0).endVertex();
+        vb.vertex(matr, -0.5F,  0.5F, -0.5F).color(r, g, b, a).uv(u, v + vLength).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(combinedLight).normal(normalMatr, 0, 1, 0).endVertex();
 
         // CARA IZQUIERDA
-        vb.vertex(matr, -0.5F, -0.5F,  0.5F).color(r, g, b, a).uv(u + uLength, v).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(combinedLight).normal(-1, 0, 0).endVertex();
-        vb.vertex(matr, -0.5F,  0.5F,  0.5F).color(r, g, b, a).uv(u + uLength, v + vLength).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(combinedLight).normal(-1, 0, 0).endVertex();
-        vb.vertex(matr, -0.5F,  0.5F, -0.5F).color(r, g, b, a).uv(u, v + vLength).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(combinedLight).normal(-1, 0, 0).endVertex();
-        vb.vertex(matr, -0.5F, -0.5F, -0.5F).color(r, g, b, a).uv(u, v).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(combinedLight).normal(-1, 0, 0).endVertex();
+        vb.vertex(matr, -0.5F, -0.5F,  0.5F).color(r, g, b, a).uv(u + uLength, v).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(combinedLight).normal(normalMatr, -1, 0, 0).endVertex();
+        vb.vertex(matr, -0.5F,  0.5F,  0.5F).color(r, g, b, a).uv(u + uLength, v + vLength).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(combinedLight).normal(normalMatr, -1, 0, 0).endVertex();
+        vb.vertex(matr, -0.5F,  0.5F, -0.5F).color(r, g, b, a).uv(u, v + vLength).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(combinedLight).normal(normalMatr, -1, 0, 0).endVertex();
+        vb.vertex(matr, -0.5F, -0.5F, -0.5F).color(r, g, b, a).uv(u, v).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(combinedLight).normal(normalMatr, -1, 0, 0).endVertex();
 
         // CARA DERECHA
-        vb.vertex(matr,  0.5F, -0.5F, -0.5F).color(r, g, b, a).uv(u + uLength, v).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(combinedLight).normal(1, 0, 0).endVertex();
-        vb.vertex(matr,  0.5F,  0.5F, -0.5F).color(r, g, b, a).uv(u + uLength, v + vLength).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(combinedLight).normal(1, 0, 0).endVertex();
-        vb.vertex(matr,  0.5F,  0.5F,  0.5F).color(r, g, b, a).uv(u, v + vLength).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(combinedLight).normal(1, 0, 0).endVertex();
-        vb.vertex(matr,  0.5F, -0.5F,  0.5F).color(r, g, b, a).uv(u, v).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(combinedLight).normal(1, 0, 0).endVertex();
+        vb.vertex(matr,  0.5F, -0.5F, -0.5F).color(r, g, b, a).uv(u + uLength, v).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(combinedLight).normal(normalMatr, 1, 0, 0).endVertex();
+        vb.vertex(matr,  0.5F,  0.5F, -0.5F).color(r, g, b, a).uv(u + uLength, v + vLength).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(combinedLight).normal(normalMatr, 1, 0, 0).endVertex();
+        vb.vertex(matr,  0.5F,  0.5F,  0.5F).color(r, g, b, a).uv(u, v + vLength).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(combinedLight).normal(normalMatr, 1, 0, 0).endVertex();
+        vb.vertex(matr,  0.5F, -0.5F,  0.5F).color(r, g, b, a).uv(u, v).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(combinedLight).normal(normalMatr, 1, 0, 0).endVertex();
 
         // CARA FRONTAL
-        vb.vertex(matr,  0.5F, -0.5F, -0.5F).color(r, g, b, a).uv(u, v).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(combinedLight).normal(0, 0, -1).endVertex();
-        vb.vertex(matr, -0.5F, -0.5F, -0.5F).color(r, g, b, a).uv(u + uLength, v).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(combinedLight).normal(0, 0, -1).endVertex();
-        vb.vertex(matr, -0.5F,  0.5F, -0.5F).color(r, g, b, a).uv(u + uLength, v + vLength).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(combinedLight).normal(0, 0, -1).endVertex();
-        vb.vertex(matr,  0.5F,  0.5F, -0.5F).color(r, g, b, a).uv(u, v + vLength).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(combinedLight).normal(0, 0, -1).endVertex();
+        vb.vertex(matr,  0.5F, -0.5F, -0.5F).color(r, g, b, a).uv(u, v).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(combinedLight).normal(normalMatr, 0, 0, -1).endVertex();
+        vb.vertex(matr, -0.5F, -0.5F, -0.5F).color(r, g, b, a).uv(u + uLength, v).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(combinedLight).normal(normalMatr, 0, 0, -1).endVertex();
+        vb.vertex(matr, -0.5F,  0.5F, -0.5F).color(r, g, b, a).uv(u + uLength, v + vLength).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(combinedLight).normal(normalMatr, 0, 0, -1).endVertex();
+        vb.vertex(matr,  0.5F,  0.5F, -0.5F).color(r, g, b, a).uv(u, v + vLength).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(combinedLight).normal(normalMatr, 0, 0, -1).endVertex();
 
         // CARA TRASERA
-        vb.vertex(matr, -0.5F, -0.5F,  0.5F).color(r, g, b, a).uv(u, v).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(combinedLight).normal(0, 0, 1).endVertex();
-        vb.vertex(matr,  0.5F, -0.5F,  0.5F).color(r, g, b, a).uv(u + uLength, v).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(combinedLight).normal(0, 0, 1).endVertex();
-        vb.vertex(matr,  0.5F,  0.5F,  0.5F).color(r, g, b, a).uv(u + uLength, v + vLength).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(combinedLight).normal(0, 0, 1).endVertex();
-        vb.vertex(matr, -0.5F,  0.5F,  0.5F).color(r, g, b, a).uv(u, v + vLength).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(combinedLight).normal(0, 0, 1).endVertex();
+        vb.vertex(matr, -0.5F, -0.5F,  0.5F).color(r, g, b, a).uv(u, v).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(combinedLight).normal(normalMatr, 0, 0, 1).endVertex();
+        vb.vertex(matr,  0.5F, -0.5F,  0.5F).color(r, g, b, a).uv(u + uLength, v).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(combinedLight).normal(normalMatr, 0, 0, 1).endVertex();
+        vb.vertex(matr,  0.5F,  0.5F,  0.5F).color(r, g, b, a).uv(u + uLength, v + vLength).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(combinedLight).normal(normalMatr, 0, 0, 1).endVertex();
+        vb.vertex(matr, -0.5F,  0.5F,  0.5F).color(r, g, b, a).uv(u, v + vLength).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(combinedLight).normal(normalMatr, 0, 0, 1).endVertex();
     }
 
 
     public static void renderTexturedCubeCentralColorNormal(PoseStack renderStack, VertexConsumer vb,
                                                             float u, float v, float uLength, float vLength,
-                                                            int r, int g, int b, int a,
-                                                            Matrix3f normalMatr) {
+                                                            int r, int g, int b, int a) {
 
         Matrix4f offset = renderStack.last().pose();
-           // CARA INFERIOR
+        Matrix3f normalMatr = renderStack.last().normal();
+
+        // CARA INFERIOR
         vb.vertex(offset, -0.5F, -0.5F, -0.5F).color(r, g, b, a).uv(u, v).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(LightTexture.FULL_BRIGHT).normal(normalMatr, 0, -1, 0).endVertex();
         vb.vertex(offset,  0.5F, -0.5F, -0.5F).color(r, g, b, a).uv(u + uLength, v).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(LightTexture.FULL_BRIGHT).normal(normalMatr, 0, -1, 0).endVertex();
         vb.vertex(offset,  0.5F, -0.5F,  0.5F).color(r, g, b, a).uv(u + uLength, v + vLength).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(LightTexture.FULL_BRIGHT).normal(normalMatr, 0, -1, 0).endVertex();
@@ -524,21 +524,29 @@ public class RenderingDrawUtils {
         vb.vertex(offset, -0.5F,  0.5F,  0.5F).color(r, g, b, a).uv(u, v + vLength).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(LightTexture.FULL_BRIGHT).normal(normalMatr, 0, 0, 1).endVertex();
     }
 
-    public static void renderAngleRotatedTexturedRectVB(VertexConsumer vb, PoseStack renderStack, Vector3 renderOffset, Vector3 axis, float angleRad, float scale, float u, float v, float uLength, float vLength, int r, int g, int b, int a) {
+    public static void renderAngleRotatedTexturedRectVB(PoseStack renderStack, VertexConsumer vb,
+                                                        Vector3 renderOffset, Vector3 axis, float angleRad, float scale,
+                                                        float u, float v, float uLength, float vLength,
+                                                        int r, int g, int b, int a, int combinedLight) {
         Vector3 renderStart = axis.clone().perpendicular().rotate(angleRad, axis).normalize();
         Matrix4f matr = renderStack.last().pose();
+        Matrix3f normalMatr = renderStack.last().normal();
+
+        float nx = (float) axis.getX();
+        float ny = (float) axis.getY();
+        float nz = (float) axis.getZ();
 
         Vector3 vec = renderStart.clone().rotate(Math.toRadians(90), axis).normalize().multiply(scale).add(renderOffset);
-        vec.drawPos(matr, vb).color(r, g, b, a).uv(u, v + vLength).endVertex();
+        vec.drawPos(matr, vb).color(r, g, b, a).uv(u, v + vLength).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(combinedLight).normal(normalMatr, nx, ny, nz).endVertex();
 
         vec = renderStart.clone().multiply(-1).normalize().multiply(scale).add(renderOffset);
-        vec.drawPos(matr, vb).color(r, g, b, a).uv(u + uLength, v + vLength).endVertex();
+        vec.drawPos(matr, vb).color(r, g, b, a).uv(u + uLength, v + vLength).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(combinedLight).normal(normalMatr, nx, ny, nz).endVertex();
 
         vec = renderStart.clone().rotate(Math.toRadians(270), axis).normalize().multiply(scale).add(renderOffset);
-        vec.drawPos(matr, vb).color(r, g, b, a).uv(u + uLength, v).endVertex();
+        vec.drawPos(matr, vb).color(r, g, b, a).uv(u + uLength, v).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(combinedLight).normal(normalMatr, nx, ny, nz).endVertex();
 
         vec = renderStart.clone().normalize().multiply(scale).add(renderOffset);
-        vec.drawPos(matr, vb).color(r, g, b, a).uv(u, v).endVertex();
+        vec.drawPos(matr, vb).color(r, g, b, a).uv(u, v).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(combinedLight).normal(normalMatr, nx, ny, nz).endVertex();
     }
 }
 

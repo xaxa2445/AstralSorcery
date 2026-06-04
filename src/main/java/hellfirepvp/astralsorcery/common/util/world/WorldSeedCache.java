@@ -42,7 +42,10 @@ public class WorldSeedCache {
     @OnlyIn(Dist.CLIENT)
     public static void updateSeedCache(ResourceKey<Level> dim, int session, long seed) {
         if (activeSession == session) {
+            System.out.println("DEBUG: Semilla recibida para " + dim + ": " + seed); // <--- AÑADE ESTO
             cacheSeedLookup.put(dim, seed);
+        } else {
+            System.out.println("DEBUG: Session ID mismatch. Paquete ignorado.");
         }
     }
 

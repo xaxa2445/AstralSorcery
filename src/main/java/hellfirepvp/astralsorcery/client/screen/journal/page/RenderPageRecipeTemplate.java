@@ -33,6 +33,7 @@ import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -75,11 +76,21 @@ public abstract class RenderPageRecipeTemplate extends RenderablePage {
         this.thisFrameInfoStar = null;
     }
 
-    public void renderRecipeGrid(PoseStack renderStack, float offsetX, float offsetY, float zLevel, AbstractRenderableTexture tex) {
+    public void renderRecipeGrid(GuiGraphics graphics, float offsetX, float offsetY, float zLevel, AbstractRenderableTexture tex) {
+        // 1. Configurar el shader necesario para texturas
+        RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+
+        // 2. Vincular la textura correctamente usando el método moderno
+        RenderSystem.setShaderTexture(0, tex.getTextureLocation());
+
         RenderSystem.enableBlend();
-        Blending.DEFAULT.apply();
-        tex.bindTexture();
-        RenderingGuiUtils.drawRect(renderStack.last().pose(), offsetX + 25, offsetY, zLevel, 129, 202);
+        RenderSystem.defaultBlendFunc();
+
+        // 3. Dibujar usando el PoseStack actual de GuiGraphics
+        // Asegúrate de pasar el zLevel correctamente
+        RenderingGuiUtils.drawRect(graphics.pose().last().pose(), offsetX + 25, offsetY, zLevel, 129, 202);
+
         RenderSystem.disableBlend();
     }
 
@@ -215,7 +226,7 @@ public abstract class RenderPageRecipeTemplate extends RenderablePage {
         if (constellation != null) {
             RenderSystem.enableBlend();
             Blending.DEFAULT.apply();
-            RenderingConstellationUtils.renderConstellationIntoGUI(new Color(0xEEEEEE), constellation, renderStack.pose(),
+            RenderingConstellationUtils.renderConstellationIntoGUI(new Color(0xEEEEEE), constellation, renderStack,
                     Math.round(offsetX + 30), Math.round(offsetY + 78), zLevel,
                     125, 125, 2F, () -> 0.4F, true, false);
             RenderSystem.disableBlend();

@@ -21,6 +21,7 @@ import hellfirepvp.astralsorcery.common.perk.AbstractPerk;
 import hellfirepvp.astralsorcery.common.perk.AllocationStatus;
 import hellfirepvp.astralsorcery.common.perk.node.socket.GemSocketPerk;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.util.Tuple;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
@@ -54,17 +55,17 @@ public class PerkTreeGem<T extends AbstractPerk & GemSocketPerk> extends PerkTre
 
     @Override
     @OnlyIn(Dist.CLIENT)
-    public void renderAt(AllocationStatus status, PoseStack renderStack, long spriteOffsetTick, float pTicks, float x, float y, float zLevel, float scale) {
+    public void renderAt(AllocationStatus status, GuiGraphics renderStack, long spriteOffsetTick, float pTicks, float x, float y, float zLevel, float scale) {
         ItemStack stack = this.getPerk().getContainedItem(Minecraft.getInstance().player, LogicalSide.CLIENT);
         if (!stack.isEmpty()) {
             float posX = x - (8 * scale);
             float posY = y - (8 * scale);
 
-            renderStack.pushPose();
-            renderStack.translate(posX, posY, zLevel - 50F);
-            renderStack.scale(scale, scale, 1F);
+            renderStack.pose().pushPose();
+            renderStack.pose().translate(posX, posY, zLevel - 50F);
+            renderStack.pose().scale(scale, scale, 1F);
             RenderingUtils.renderItemStackWithPose(renderStack, stack, null);
-            renderStack.popPose();
+            renderStack.pose().popPose();
         }
     }
 

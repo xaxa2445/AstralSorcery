@@ -52,9 +52,10 @@ public class RenderWell extends CustomTileEntityRenderer<TileWell> {
 
             Vector3 offset = new Vector3(0.5D, 0.32D, 0.5D).addY(tank.getPercentageFilled() * 0.6);
 
-            RenderingDrawUtils.renderAngleRotatedTexturedRectVB(buf, renderStack, offset, Vector3.RotAxis.Y_AXIS, (float) Math.toRadians(45F), 0.54F,
+            RenderingDrawUtils.renderAngleRotatedTexturedRectVB(renderStack, buf, offset, Vector3.RotAxis.Y_AXIS, (float) Math.toRadians(45F), 0.54F,
                     tas.getU0(), tas.getV0(), tas.getU1() - tas.getU0(), tas.getV1() - tas.getV0(),
-                    fluidColor.getRed(), fluidColor.getGreen(), fluidColor.getBlue(), 255);
+                    fluidColor.getRed(), fluidColor.getGreen(), fluidColor.getBlue(), 255,
+                    net.minecraft.client.renderer.LightTexture.FULL_BRIGHT);
         }
 
         ItemStack catalyst = tile.getInventory().getStackInSlot(0);

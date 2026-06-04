@@ -9,7 +9,6 @@
 package hellfirepvp.astralsorcery.common.item;
 
 import hellfirepvp.astralsorcery.AstralSorcery;
-import hellfirepvp.astralsorcery.common.CommonProxy;
 import hellfirepvp.astralsorcery.common.GuiType;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;

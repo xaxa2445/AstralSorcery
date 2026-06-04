@@ -14,6 +14,7 @@ import hellfirepvp.astralsorcery.client.ClientScheduler;
 import hellfirepvp.astralsorcery.client.lib.TexturesAS;
 import hellfirepvp.astralsorcery.client.util.RenderingGuiUtils;
 import hellfirepvp.astralsorcery.client.util.RenderingUtils;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.GameRenderer;
 import org.joml.Matrix4f;
 
@@ -28,24 +29,24 @@ import java.awt.*;
  */
 public interface NavigationArrowScreen {
 
-    default public Rectangle drawArrow(PoseStack renderStack, int offsetLeft, int offsetTop, int guiZLevel, Type direction, int mouseX, int mouseY, float pTicks) {
+    default public Rectangle drawArrow(GuiGraphics renderStack, int offsetLeft, int offsetTop, float guiZLevel, Type direction, int mouseX, int mouseY, float pTicks) {
         float width = 30F;
         float height = 15F;
 
         Rectangle rectArrow = new Rectangle(offsetLeft, offsetTop, (int) width, (int) height);
-        renderStack.pushPose();
-        renderStack.translate(rectArrow.getX() + (width / 2), rectArrow.getY() + (height / 2), 0);
+        renderStack.pose().pushPose();
+        renderStack.pose().translate(rectArrow.getX() + (width / 2), rectArrow.getY() + (height / 2), 0);
         float uFrom, vFrom = direction == Type.LEFT ? 0.5F : 0F;
         if (rectArrow.contains(mouseX, mouseY)) {
             uFrom = 0.5F;
-            renderStack.scale(1.1F, 1.1F, 1.1F);
+            renderStack.pose().scale(1.1F, 1.1F, 1.1F);
         } else {
             uFrom = 0F;
             double t = ClientScheduler.getClientTick() + pTicks;
             float sin = ((float) Math.sin(t / 4F)) / 32F + 1F;
-            renderStack.scale(sin, sin, sin);
+            renderStack.pose().scale(sin, sin, sin);
         }
-        renderStack.translate(-(width / 2), -(height / 2), 0);
+        renderStack.pose().translate(-(width / 2), -(height / 2), 0);
 
         TexturesAS.TEX_GUI_BOOK_ARROWS.bindTexture();
         RenderSystem.enableBlend();
@@ -56,7 +57,7 @@ public interface NavigationArrowScreen {
 
         Tesselator tess = Tesselator.getInstance();
         BufferBuilder buf = tess.getBuilder();
-        Matrix4f matrix = renderStack.last().pose();
+        Matrix4f matrix = renderStack.pose().last().pose();
 
         buf.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
 
@@ -68,7 +69,7 @@ public interface NavigationArrowScreen {
         tess.end();
         RenderSystem.disableBlend();
 
-        renderStack.popPose();
+        renderStack.pose().popPose();
 
         return rectArrow;
     }

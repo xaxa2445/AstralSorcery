@@ -87,7 +87,6 @@ public class MarkerManagerAS {
             BlockState chest = Blocks.CHEST.defaultBlockState();
 
             world.setBlock(pos, chest, Block.UPDATE_ALL);
-            // Static setLootTable used instead of manual tile fetch -> member setLootTable to provide compatibility with Lootr.
             RandomizableContainerBlockEntity.setLootTable(world, rand, pos, tableName);
         }
     }

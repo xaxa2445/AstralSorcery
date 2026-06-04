@@ -50,13 +50,15 @@ public class ChainingSkyRenderer {
 
     private void renderConstellations(ClientLevel level, PoseStack poseStack, float partialTicks) {
         RenderSystem.enableBlend();
+
+        // ¡Usando tu clase adaptada!
         Blending.ADDITIVE_ALPHA.apply();
-        RenderSystem.depthMask(false);
-        RenderSystem.disableDepthTest();
 
         RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
+        RenderSystem.depthMask(false);
 
-        float alpha = 1.0F - level.getRainLevel(partialTicks);
+        float alphaSubRain = 1.0F - level.getRainLevel(partialTicks);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, alphaSubRain);
 
         poseStack.pushPose();
         poseStack.mulPose(Axis.XP.rotationDegrees(180));
@@ -65,10 +67,13 @@ public class ChainingSkyRenderer {
 
         poseStack.popPose();
 
+        // Limpieza usando tu clase
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.depthMask(true);
         RenderSystem.enableDepthTest();
-        Blending.DEFAULT.apply(); // Volver al blending normal
+
+        // Volver al blending por defecto del juego usando tu enum
+        Blending.DEFAULT.apply();
         RenderSystem.disableBlend();
     }
 }

@@ -10,7 +10,9 @@ package hellfirepvp.astralsorcery;
 
 import hellfirepvp.astralsorcery.client.ClientProxy;
 import hellfirepvp.astralsorcery.common.CommonProxy;
+import hellfirepvp.astralsorcery.common.auxiliary.tabs.AstralTab;
 import hellfirepvp.astralsorcery.common.base.patreon.PatreonDataManager;
+import hellfirepvp.astralsorcery.common.constellation.ConstellationRegistry;
 import hellfirepvp.astralsorcery.common.constellation.IConstellation;
 import hellfirepvp.astralsorcery.common.constellation.effect.ConstellationEffectProvider;
 import hellfirepvp.astralsorcery.common.constellation.engraving.EngravingEffect;
@@ -30,6 +32,7 @@ import hellfirepvp.astralsorcery.common.starlight.transmission.registry.SourceCl
 import hellfirepvp.astralsorcery.common.starlight.transmission.registry.TransmissionClassRegistry;
 import hellfirepvp.astralsorcery.common.structure.types.StructureType;
 import hellfirepvp.observerlib.api.util.PatternBlockArray;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation; // CORRECCIÓN: Nuevo paquete en 1.20.1
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.common.MinecraftForge;
@@ -40,11 +43,11 @@ import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.data.loading.DatagenModLoader; // Actualizado para 1.20.1
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.NewRegistryEvent;
-import net.minecraftforge.registries.RegistryBuilder;
+import net.minecraftforge.registries.*;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+
+import javax.annotation.Nullable;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -79,13 +82,14 @@ public class AstralSorcery {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
         log.info("AstralSorcery() - registering DeferredRegisters and init hooks on mod event bus");
         ASFluidTypes.register(modBus);
+        RegistrySounds.init();
         RegistryFluids.register(modBus);
         RegistryBlocks.init(modBus);
         RegistryItems.init(modBus);
         RegistryWorldGeneration.init(modBus);
         RegistryTileEntities.init(modBus);
         RegistryEntities.register(modBus);
-        WorldGenerationAS.PLACEMENT_MODIFIERS.register(modBus);
+        AstralTab.register(modBus);
         log.info("AstralSorcery() - registry registration complete");
 
         // Aquí es donde sucede la magia: el proxy se encarga de llamar
@@ -111,6 +115,7 @@ public class AstralSorcery {
         RegistrySounds.SOUNDS.register(modBus);
         EnchantmentsAS.ENCHANTMENTS.register(modBus);
         ContainerTypesAS.CONTAINERS.register(modBus);
+        modBus.addListener(this::onCommonSetup);
         modBus.addListener(RegistryPerkAttributeTypes::onCommonSetup);
         modBus.addListener(this::onNewRegistry);
         modBus.addListener(this::setup);
@@ -176,39 +181,55 @@ public class AstralSorcery {
     }
 
     private void onNewRegistry(NewRegistryEvent event) {
-        // Forge infiere el tipo IConstellation por el genérico <IConstellation>
+        // 1. Constelaciones
         event.create(new RegistryBuilder<IConstellation>()
                 .setName(RegistryConstellations.KEY_CONSTELLATIONS.location())
-                .setDefaultKey(AstralSorcery.key("none")));
+                .setDefaultKey(AstralSorcery.key("none"))
+                .add(new IForgeRegistry.AddCallback<IConstellation>() {
+                    @Override
+                    public void onAdd(IForgeRegistryInternal<IConstellation> owner, RegistryManager registryManager, int id, ResourceKey<IConstellation> key, IConstellation obj, @Nullable IConstellation oldObj) {
+                        if (obj != null) {
+                            ConstellationRegistry.addConstellation(obj);
+                            System.out.println("DEBUG: Constelación registrada: " + obj.getRegistryName());
+                        }
+                    }
+                }));
 
+        // 2. Efectos de Constelación
         event.create(new RegistryBuilder<ConstellationEffectProvider>()
                 .setName(RegistryConstellationEffects.KEY_CONSTELLATION_EFFECTS.location())
                 .setDefaultKey(AstralSorcery.key("none")));
 
+        // 3. Efectos de Manto
         event.create(new RegistryBuilder<MantleEffect>()
                 .setName(RegistryMantleEffects.KEY_CONSTELLATION_MANTLE_EFFECTS.location())
                 .setDefaultKey(AstralSorcery.key("none")));
 
+        // 4. Efectos de Grabado
         event.create(new RegistryBuilder<EngravingEffect>()
                 .setName(RegistryEngravingEffects.KEY_CONSTELLATION_ENGRAVING_EFFECTS.location())
                 .setDefaultKey(AstralSorcery.key("none")));
 
+        // 5. Atributos de Perk
         event.create(new RegistryBuilder<PerkAttributeType>()
                 .setName(RegistryPerkAttributeTypes.KEY_PERK_ATTRIBUTE_TYPES.location())
                 .setDefaultKey(AstralSorcery.key("none")));
-
+        // 6. Lectores de Perk
         event.create(new RegistryBuilder<PerkAttributeReader>()
                 .setName(RegistryPerkAttributeReaders.KEY_PERK_ATTRIBUTE_READERS.location())
                 .setDefaultKey(AstralSorcery.key("none")));
 
+        // 7. Convertidores de Perk
         event.create(new RegistryBuilder<PerkConverter>()
                 .setName(RegistryPerkConverters.KEY_PERK_ATTRIBUTE_CONVERTERS.location())
                 .setDefaultKey(AstralSorcery.key("none")));
 
+        // 8. Modificadores de Perk
         event.create(new RegistryBuilder<PerkAttributeModifier>()
                 .setName(RegistryPerkCustomModifiers.KEY_PERK_ATTRIBUTE_MODIFIERS.location())
                 .setDefaultKey(AstralSorcery.key("none")));
 
+        // 9 y 10. Estructuras (Sin callback según tu petición)
         event.create(new RegistryBuilder<PatternBlockArray>()
                 .setName(RegistryStructures.KEY_STRUCTURE.location())
                 .setDefaultKey(AstralSorcery.key("none")));
@@ -217,20 +238,44 @@ public class AstralSorcery {
                 .setName(RegistryStructureTypes.KEY_STRUCTURE_TYPE.location())
                 .setDefaultKey(AstralSorcery.key("none")));
 
+        // 11. Propiedades de Cristal
         event.create(new RegistryBuilder<CrystalProperty>()
                 .setName(RegistryCrystalProperties.KEY_CRYSTAL_PROPERTIES.location())
                 .setDefaultKey(AstralSorcery.key("none")));
 
+        // 12. Atributos de Cristal
         event.create(new RegistryBuilder<CrystalAttributes>()
                 .setName(RegistryCrystalProperties.KEY_CRYSTAL_ATTRIBUTES.location())
                 .setDefaultKey(AstralSorcery.key("none")));
 
+        // 13. Uso de Propiedades
         event.create(new RegistryBuilder<PropertyUsage>()
                 .setName(RegistryCrystalPropertyUsages.KEY_CRYSTAL_PROPERTY_USAGES.location())
                 .setDefaultKey(AstralSorcery.key("none")));
 
+        // 14. Efectos de Altar
         event.create(new RegistryBuilder<AltarRecipeEffect>()
                 .setName(RegistryRecipeTypes.KEY_ALTAR_EFFECTS.location())
                 .setDefaultKey(AstralSorcery.key("none")));
+    }
+
+    private void onCommonSetup(final FMLCommonSetupEvent event) {
+        event.enqueueWork(() -> {
+            // Este es el puente que inyecta los datos reales en tu clase antigua
+            RegistriesAS.REGISTRY_CONSTELLATIONS = RegistryManager.ACTIVE.getRegistry(RegistryConstellations.KEY_CONSTELLATIONS.location());
+            RegistriesAS.REGISTRY_CONSTELLATION_EFFECT = RegistryManager.ACTIVE.getRegistry(RegistryConstellationEffects.KEY_CONSTELLATION_EFFECTS.location());
+            RegistriesAS.REGISTRY_MANTLE_EFFECT = RegistryManager.ACTIVE.getRegistry(RegistryMantleEffects.KEY_CONSTELLATION_MANTLE_EFFECTS.location());
+            RegistriesAS.REGISTRY_ENGRAVING_EFFECT = RegistryManager.ACTIVE.getRegistry(RegistryEngravingEffects.KEY_CONSTELLATION_ENGRAVING_EFFECTS.location());
+            RegistriesAS.REGISTRY_STRUCTURE_TYPES = RegistryManager.ACTIVE.getRegistry(RegistryStructureTypes.KEY_STRUCTURE_TYPE.location());
+            RegistriesAS.REGISTRY_PERK_ATTRIBUTE_TYPES = RegistryManager.ACTIVE.getRegistry(RegistryPerkAttributeTypes.KEY_PERK_ATTRIBUTE_TYPES.location());
+            RegistriesAS.REGISTRY_PERK_ATTRIBUTE_CONVERTERS = RegistryManager.ACTIVE.getRegistry(RegistryPerkConverters.KEY_PERK_ATTRIBUTE_CONVERTERS.location());
+            RegistriesAS.REGISTRY_PERK_CUSTOM_MODIFIERS = RegistryManager.ACTIVE.getRegistry(RegistryPerkCustomModifiers.KEY_PERK_ATTRIBUTE_MODIFIERS.location());
+            RegistriesAS.REGISTRY_PERK_ATTRIBUTE_READERS = RegistryManager.ACTIVE.getRegistry(RegistryPerkAttributeReaders.KEY_PERK_ATTRIBUTE_READERS.location());
+            RegistriesAS.REGISTRY_CRYSTAL_PROPERTIES = RegistryManager.ACTIVE.getRegistry(RegistryCrystalProperties.KEY_CRYSTAL_PROPERTIES.location());
+            RegistriesAS.REGISTRY_CRYSTAL_USAGES = RegistryManager.ACTIVE.getRegistry(RegistryCrystalPropertyUsages.KEY_CRYSTAL_PROPERTY_USAGES.location());
+            RegistriesAS.REGISTRY_ALTAR_EFFECTS = RegistryManager.ACTIVE.getRegistry(RegistryRecipeTypes.KEY_ALTAR_EFFECTS.location());
+
+            System.out.println("DEBUG: RegistriesAS sincronizado exitosamente.");
+        });
     }
 }

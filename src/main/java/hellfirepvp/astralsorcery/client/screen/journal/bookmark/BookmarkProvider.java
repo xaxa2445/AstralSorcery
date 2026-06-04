@@ -29,13 +29,14 @@ public class BookmarkProvider {
 
     private final Supplier<Screen> provider;
     private final int index;
-    private final Component unlocName;
+    private final Component displayName;
     private final Supplier<Boolean> canSeeTest;
 
-    public BookmarkProvider(String unlocName, int bookmarkIndex,
+    public BookmarkProvider(String translationKey, int bookmarkIndex,
                             Supplier<Screen> guiProvider,
                             Supplier<Boolean> canSeeTest) {
-        this.unlocName = Component.translatable(unlocName);
+        // En 1.20.1, Component.translatable inicializa la clave de traducción de manera segura
+        this.displayName = Component.translatable(translationKey);
         this.index = bookmarkIndex;
         this.provider = guiProvider;
         this.canSeeTest = canSeeTest;
@@ -54,7 +55,7 @@ public class BookmarkProvider {
     }
 
     public Component getUnlocalizedName() {
-        return unlocName;
+        return displayName;
     }
 
     public AbstractRenderableTexture getTextureBookmark() {

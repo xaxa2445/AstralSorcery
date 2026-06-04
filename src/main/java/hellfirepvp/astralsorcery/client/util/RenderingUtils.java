@@ -341,7 +341,7 @@ public class RenderingUtils {
 
         // 1. Renderizar el modelo (Tu método personalizado de Astral)
         // Asegúrate de que este método también acepte PoseStack
-        renderTranslucentItemStackModelGUI(stack, poseStack, Color.WHITE, Blending.DEFAULT, 255);
+        renderTranslucentItemStackModelGUI(stack, graphics, Color.WHITE, Blending.DEFAULT, 255);
 
         // 2. Renderizar decoraciones (barras de durabilidad, cantidad)
         // GuiGraphics requiere el font, el stack, coordenadas x, y (0,0 por el translate) y el texto
@@ -354,7 +354,7 @@ public class RenderingUtils {
      * Método auxiliar que permite renderizar un ItemStack utilizando directamente un PoseStack.
      * Útil para integraciones con sistemas de renderizado personalizados.
      */
-    public static void renderItemStackWithPose(PoseStack poseStack, ItemStack stack, @Nullable String alternativeText) {
+    public static void renderItemStackWithPose(GuiGraphics poseStack, ItemStack stack, @Nullable String alternativeText) {
         if (stack.isEmpty()) return;
 
         // Obtenemos la instancia de Minecraft y el Font para las decoraciones
@@ -362,10 +362,10 @@ public class RenderingUtils {
 
         // 1.20.1: Para las decoraciones (durabilidad/cantidad) necesitamos GuiGraphics.
         // Creamos un wrapper temporal si no lo tenemos, o llamamos a las utilidades de ItemRenderer.
-        poseStack.pushPose();
+        poseStack.pose().pushPose();
 
         // Ajuste de profundidad (Z-Level)
-        poseStack.translate(0, 0, 100F);
+        poseStack.pose().translate(0, 0, 100F);
 
         // 1. Renderizar el modelo translúcido personalizado de Astral
         renderTranslucentItemStackModelGUI(stack, poseStack, Color.WHITE, Blending.DEFAULT, 255);
@@ -379,8 +379,8 @@ public class RenderingUtils {
         // Copiamos el estado actual del poseStack al GuiGraphics para que las decoraciones
         // se dibujen en la posición correcta (0,0 después del translate).
         decorGraphics.pose().pushPose();
-        decorGraphics.pose().last().pose().set(poseStack.last().pose());
-        decorGraphics.pose().last().normal().set(poseStack.last().normal());
+        decorGraphics.pose().last().pose().set(poseStack.pose().last().pose());
+        decorGraphics.pose().last().normal().set(poseStack.pose().last().normal());
 
         decorGraphics.renderItemDecorations(mc.font, stack, 0, 0, alternativeText);
 
@@ -388,7 +388,7 @@ public class RenderingUtils {
         bufferSource.endBatch();
 
         decorGraphics.pose().popPose();
-        poseStack.popPose();
+        poseStack.pose().popPose();
     }
 
 
@@ -446,66 +446,75 @@ public class RenderingUtils {
         bufferSource.endBatch();
     }
 
-    public static void renderTranslucentItemStackModelGUI(ItemStack stack, PoseStack renderStack, Color overlayColor, Blending blendMode, int alpha) {
+    public static void renderTranslucentItemStackModelGUI(ItemStack stack, GuiGraphics renderStack, Color overlayColor, Blending blendMode, int alpha) {
         TextureManager textureManager = Minecraft.getInstance().getTextureManager();
+
+        // Desactivar temporalmente el difuminado para el renderizado del ítem
         textureManager.getTexture(InventoryMenu.BLOCK_ATLAS).setBlurMipmap(false, false);
 
         RenderSystem.enableBlend();
-        blendMode.apply();
+        blendMode.apply(); // Aplica tu mezcla dinámica pasada por parámetro
+
+        // CORREGIDO: Shader obligatorio para renderizado translúcido de modelos de ítems en GUIs
+        RenderSystem.setShader(GameRenderer::getRendertypeEntityTranslucentCullShader);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
 
-        renderStack.pushPose(); // push -> pushPose
-        renderStack.translate(8.0F, 8.0F, 0.0F);
-        renderStack.scale(16.0F, -16.0F, 16.0F);
+        renderStack.pose().pushPose();
+        renderStack.pose().translate(8.0F, 8.0F, 0.0F);
+        renderStack.pose().scale(16.0F, -16.0F, 16.0F);
 
         BakedModel bakedModel = getItemModel(stack);
-        bakedModel.getTransforms().getTransform(ItemDisplayContext.GUI).apply(false, renderStack);
+        bakedModel.getTransforms().getTransform(ItemDisplayContext.GUI).apply(false, renderStack.pose());
 
-        boolean isSideLit = bakedModel.usesBlockLight(); // isSideLit -> usesBlockLight
+        boolean isSideLit = bakedModel.usesBlockLight();
         if (!isSideLit) {
-            Lighting.setupForFlatItems(); // setupGuiFlatDiffuseLighting -> setupForFlatItems
+            Lighting.setupForFlatItems();
         }
 
         MultiBufferSource.BufferSource buffer = Minecraft.getInstance().renderBuffers().bufferSource();
-        renderItemModelWithColor(stack, ItemDisplayContext.GUI, bakedModel, renderStack, buffer,
+
+        // Renderizado interno personalizado de Astral Sorcery
+        renderItemModelWithColor(stack, ItemDisplayContext.GUI, bakedModel, renderStack.pose(), buffer,
                 LightmapUtil.getPackedFullbrightCoords(), OverlayTexture.NO_OVERLAY, overlayColor, Mth.clamp(alpha, 0, 255));
 
+        // Forzar el dibujado inmediato del búfer acumulado
         buffer.endBatch();
 
         if (!isSideLit) {
-            Lighting.setupFor3DItems(); // setupGui3DDiffuseLighting -> setupFor3DItems
+            Lighting.setupFor3DItems();
         }
 
+        // LIMPIEZA ABSOLUTA DE ESTADOS (Evita corromper el inventario)
         Blending.DEFAULT.apply();
         RenderSystem.disableBlend();
-        // AlphaTest y RescaleNormal ya no son necesarios/existentes de esta forma
         RenderSystem.enableDepthTest();
-        renderStack.popPose();
+        renderStack.pose().popPose();
 
+        // CORREGIDO CRÍTICO: Restaurar el Mipmapping del Atlas de bloques a los valores por defecto de Minecraft.
+        // Esto previene fallos gráficos globales en el inventario.
+        textureManager.getTexture(InventoryMenu.BLOCK_ATLAS).restoreLastBlurMipmap();
     }
 
-    //TODO wait for mojang to do their work and actually port this method so i don't have to do this myself
     @Deprecated
     public static void mcdefault_renderItemOverlayIntoGUI(Font fr, PoseStack renderStack, ItemStack stack, float pTicks, @Nullable String text) {
         if (stack.isEmpty()) {
             return;
         }
 
-        renderStack.pushPose();
+        renderStack.pushPose(); // Primer y único Push global del método
         // 200F para que el texto siempre flote sobre el ítem traslúcido
         renderStack.translate(0, 0, 200F);
 
-        // 1. Renderizado del Texto (Cantidad o Texto Alternativo)
+        // ==========================================
+        // 1. RENDERIZADO DEL TEXTO (CANTIDAD)
+        // ==========================================
         if (stack.getCount() > 1 || text != null) {
-            // En 1.20.1: StringTextComponent -> Component.literal
             Component display = Component.literal(text != null ? text : String.valueOf(stack.getCount()));
-            // getStringPropertyWidth -> width
             int length = fr.width(display);
 
             renderStack.pushPose();
             renderStack.translate(17 - length, 9, 0);
 
-            // Usamos el BufferSource de Minecraft para el texto
             var bufferSource = Minecraft.getInstance().renderBuffers().bufferSource();
             fr.drawInBatch(display, 0, 0, 0xFFFFFFFF, true, renderStack.last().pose(), bufferSource, Font.DisplayMode.NORMAL, 0, 15728880);
             bufferSource.endBatch();
@@ -513,59 +522,70 @@ public class RenderingUtils {
             renderStack.popPose();
         }
 
-        // 2. Barra de Durabilidad
-        // showDurabilityBar -> isBarVisible
+        // ==========================================
+        // 2. BARRA DE DURABILIDAD
+        // ==========================================
         if (stack.isBarVisible()) {
             RenderSystem.disableDepthTest();
-            // RenderSystem.disableTexture ya no se usa así, ahora se usa el Shader correcto
+            RenderSystem.enableBlend();
+            Blending.DEFAULT.apply();
 
+            RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
+            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
 
-            // getDurabilityForDisplay -> getBarWidth (devuelve 0-13 directamente)
             int barWidth = stack.getBarWidth();
-            // getRGBDurabilityForDisplay -> getBarColor
             int color = stack.getBarColor();
 
-            Matrix4f matrix = renderStack.last().pose();
+            float red   = ((color >> 16) & 255) / 255.0F;
+            float green = ((color >> 8) & 255) / 255.0F;
+            float blue  = (color & 255) / 255.0F;
 
-
-            // Aquí Astral usa su propio sistema de rectángulos.
-            // Asegúrate de que RenderingGuiUtils.rect acepte PoseStack.
-            RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR, buf -> {
-                // Fondo negro de la barra
-                RenderingGuiUtils.rect(buf, matrix, 2, 13, 0, 13, 2)
-                        .color(0, 0, 0, 255)
+            RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX, buf -> {
+                // Fondo negro
+                RenderingGuiUtils.rect(buf, renderStack.last().pose(), 2, 13, 0, 13, 2)
+                        .color(0.0F, 0.0F, 0.0F, 1.0F)
                         .draw();
-                // La barra de color
-                RenderingGuiUtils.rect(buf, matrix, 2, 13, 0, barWidth, 1)
-                        .color((color >> 16) & 255, (color >> 8) & 255, color & 255, 255)
+
+                // Barra de color
+                RenderingGuiUtils.rect(buf, renderStack.last().pose(), 2, 13, 0, barWidth, 1)
+                        .color(red, green, blue, 1.0F)
                         .draw();
             });
 
             RenderSystem.enableDepthTest();
+            RenderSystem.disableBlend();
         }
 
-        // 3. Cooldown
-        // ClientPlayerEntity -> LocalPlayer
+        // ==========================================
+        // 3. RECUBRIMIENTO DE COOLDOWN (ENFRIAMIENTO)
+        // ==========================================
         LocalPlayer player = Minecraft.getInstance().player;
         float cooldownPercent = player == null ? 0F : player.getCooldowns().getCooldownPercent(stack.getItem(), pTicks);
 
         if (cooldownPercent > 0F) {
             RenderSystem.disableDepthTest();
             RenderSystem.enableBlend();
-            RenderSystem.defaultBlendFunc();
+            Blending.DEFAULT.apply(); // Reemplaza a defaultBlendFunc usando tu clase
+
+            // Aseguramos el shader de textura plano
+            RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
+            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
 
             Matrix4f matrix = renderStack.last().pose();
 
-            RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR, buf -> {
-                RenderingGuiUtils.rect(buf, matrix, 0, 16F * (1F - cooldownPercent),0, 16, 16F * cooldownPercent)
-                        .color(255, 255, 255, 127)
+            // CORREGIDO: Mantenemos POSITION_COLOR_TEX para evitar crasheos de formato con RenderingGuiUtils.rect
+            RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX, buf -> {
+                // CORREGIDO: Valores RGB mapeados a floats (1.0f) y alpha al 50% (0.5f) para el sombreado blanco de vanilla
+                RenderingGuiUtils.rect(buf, matrix, 0, 16F * (1F - cooldownPercent), 0, 16, 16F * cooldownPercent)
+                        .color(1.0F, 1.0F, 1.0F, 0.5F)
                         .draw();
             });
 
             RenderSystem.enableDepthTest();
+            RenderSystem.disableBlend();
         }
 
-        renderStack.popPose();
+        renderStack.popPose(); // CORREGIDO: Único pop final para cerrar de forma segura el push global inicial
     }
 
     private static BakedModel getItemModel(ItemStack stack) {

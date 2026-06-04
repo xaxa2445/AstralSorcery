@@ -17,6 +17,7 @@ import hellfirepvp.astralsorcery.client.util.RenderingGuiUtils;
 import hellfirepvp.astralsorcery.client.util.RenderingUtils;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -29,7 +30,7 @@ import org.lwjgl.opengl.GL11;
  * Created by HellFirePvP
  * Date: 15.08.2019 / 14:56
  */
-public abstract class ScreenCustomContainer<T extends AbstractContainerMenu> extends AbstractContainerScreen<T> {
+public abstract class ScreenCustomContainer<T extends AbstractContainerMenu> extends AbstractContainerScreen<T> implements IWidthHeightScreen {
 
     private final int sWidth, sHeight;
 
@@ -52,28 +53,57 @@ public abstract class ScreenCustomContainer<T extends AbstractContainerMenu> ext
 
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        // En 1.20.1 renderBackground maneja el oscurecimiento de la pantalla
         this.renderBackground(guiGraphics);
         super.render(guiGraphics, mouseX, mouseY, partialTicks);
-        // Renderiza el tooltip de los ítems sobre los que está el ratón
         this.renderTooltip(guiGraphics, mouseX, mouseY);
     }
 
     @Override
     protected void renderBg(GuiGraphics guiGraphics, float partialTicks, int mouseX, int mouseY) {
-        // Vincular la textura antes de renderizar
-        this.getBackgroundTexture().bindTexture();
-
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
-        // Establecer el color blanco para evitar tintes en la textura
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
 
-        // Uso de RenderingUtils adaptado a 1.20.1 (suponiendo que maneja el nuevo sistema de buffers)
+        // 1. Vincular textura del fondo
+        this.getBackgroundTexture().bindTexture();
+
+        // 2. CORRECCIÓN CRÍTICA: Indicar a Minecraft qué Shader usar para este buffer manual
+        RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
+
+        float u = this.getBackgroundTexture().getUOffset();
+        float v = this.getBackgroundTexture().getVOffset();
+        float uWidth = this.getBackgroundTexture().getUWidth();
+        float vHeight = this.getBackgroundTexture().getVWidth();
+
+        // 3. Renderizar el plano usando el builder limpio pasándole la instancia de la pantalla (this)
         RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX, buf -> {
-            RenderingGuiUtils.rect(buf, guiGraphics.pose().last().pose(), this.leftPos, this.topPos, 0, this.sWidth, this.sHeight).draw();
+            RenderingGuiUtils.rect(buf, guiGraphics, this)
+                    .tex(u, v, uWidth, vHeight)
+                    .draw();
         });
+    }
 
-        RenderSystem.disableBlend();
+    @Override
+    public int getGuiLeft() {
+        return this.leftPos; // Mapea al campo nativo de AbstractContainerScreen
+    }
+
+    @Override
+    public int getGuiTop() {
+        return this.topPos; // Mapea al campo nativo de AbstractContainerScreen
+    }
+
+    @Override
+    public int getGuiWidth() {
+        return this.sWidth;
+    }
+
+    @Override
+    public int getGuiHeight() {
+        return this.sHeight;
+    }
+
+    @Override
+    public float getGuiZLevel() {
+        return 0F;
     }
 }

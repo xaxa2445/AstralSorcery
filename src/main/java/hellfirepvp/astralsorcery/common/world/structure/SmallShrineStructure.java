@@ -11,11 +11,12 @@ package hellfirepvp.astralsorcery.common.world.structure;
 import hellfirepvp.astralsorcery.common.lib.WorldGenerationAS;
 import hellfirepvp.astralsorcery.common.registry.RegistryWorldGeneration;
 import hellfirepvp.astralsorcery.common.world.TemplateStructure;
-import net.minecraft.nbt.CompoundTag; // 1.20.1: CompoundNBT -> CompoundTag
-import net.minecraft.resources.ResourceLocation; // 1.20.1: util -> resources
-import net.minecraft.core.BlockPos; // 1.20.1: util.math -> core
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
-import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager; // 1.20.1: TemplateManager -> StructureTemplateManager
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -26,22 +27,15 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
  */
 public class SmallShrineStructure extends TemplateStructure {
 
-    public SmallShrineStructure(net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager mgr, BlockPos templatePosition) {
-        super(
-                RegistryWorldGeneration.SMALL_SHRINE_PIECE.get(),
+    public SmallShrineStructure(StructureTemplateManager mgr, BlockPos pos, Rotation rotation) {
+        super(RegistryWorldGeneration.SMALL_SHRINE_PIECE.get(),
                 mgr,
-                templatePosition,
-                hellfirepvp.astralsorcery.common.lib.WorldGenerationAS.Structures.KEY_SMALL_SHRINE
-        );
+                pos,
+                WorldGenerationAS.Structures.KEY_SMALL_SHRINE);
     }
 
-    // EL CAMBIO CLAVE: Cambiar StructureTemplateManager por StructurePieceSerializationContext
-    public SmallShrineStructure(StructurePieceSerializationContext context, CompoundTag nbt) {
-        super(
-                RegistryWorldGeneration.SMALL_SHRINE_PIECE.get(),
-                context.structureTemplateManager(), // Extraemos el manager del contexto
-                nbt
-        );
+    public SmallShrineStructure(StructurePieceSerializationContext ctx, CompoundTag tag) {
+        super(RegistryWorldGeneration.SMALL_SHRINE_PIECE.get(), ctx.structureTemplateManager(), tag);
     }
 
     @Override

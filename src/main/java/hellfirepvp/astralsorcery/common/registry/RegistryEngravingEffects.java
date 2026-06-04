@@ -10,6 +10,7 @@ package hellfirepvp.astralsorcery.common.registry;
 
 import hellfirepvp.astralsorcery.AstralSorcery;
 import hellfirepvp.astralsorcery.common.constellation.IConstellation;
+import hellfirepvp.astralsorcery.common.constellation.effect.ConstellationEffectProvider;
 import hellfirepvp.astralsorcery.common.constellation.engraving.EngravingEffect;
 
 import hellfirepvp.astralsorcery.common.lib.EnchantmentsAS;
@@ -24,6 +25,11 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.RegistryObject;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
 
 import static hellfirepvp.astralsorcery.common.lib.EngravingEffectsAS.*;
 
@@ -42,6 +48,16 @@ public class RegistryEngravingEffects {
     // 2. Creamos el DeferredRegister para los efectos de grabado
     public static final DeferredRegister<EngravingEffect> REGISTER =
             DeferredRegister.create(KEY_CONSTELLATION_ENGRAVING_EFFECTS, AstralSorcery.MODID);
+
+    private static final List<EngravingEffect> EFFECTS = new ArrayList<>();
+
+    public static void addEffect(EngravingEffect effect) {
+        EFFECTS.add(effect);
+    }
+
+    public static Collection<EngravingEffect> getEffects() {
+        return Collections.unmodifiableCollection(EFFECTS);
+    }
 
     public static final RegistryObject <EngravingEffect> AEVITAS = REGISTER.register("aevitas", () ->
             new EngravingEffect(RegistryConstellations.AEVITAS.get())

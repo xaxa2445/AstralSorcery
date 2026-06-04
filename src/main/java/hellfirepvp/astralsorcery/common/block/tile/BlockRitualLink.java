@@ -10,7 +10,8 @@ package hellfirepvp.astralsorcery.common.block.tile;
 
 import hellfirepvp.astralsorcery.common.block.base.CustomItemBlock;
 import hellfirepvp.astralsorcery.common.block.properties.PropertiesGlass;
-import hellfirepvp.astralsorcery.common.lib.TileEntityTypesAS;
+
+import hellfirepvp.astralsorcery.common.registry.RegistryTileEntities;
 import hellfirepvp.astralsorcery.common.tile.TileRitualLink;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
@@ -56,6 +57,6 @@ public class BlockRitualLink extends BaseEntityBlock implements CustomItemBlock 
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         // createNewTileEntity -> newBlockEntity
         // Se recomienda usar el tipo registrado para mayor compatibilidad
-        return TileEntityTypesAS.RITUAL_LINK.create(pos, state);
+        return RegistryTileEntities.RITUAL_LINK.get().create(pos, state);
     }
 }

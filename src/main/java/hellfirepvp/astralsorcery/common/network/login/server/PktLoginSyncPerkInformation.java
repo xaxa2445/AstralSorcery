@@ -10,7 +10,7 @@ package hellfirepvp.astralsorcery.common.network.login.server;
 
 import com.google.gson.JsonObject;
 import hellfirepvp.astralsorcery.AstralSorcery;
-import hellfirepvp.astralsorcery.common.network.base.ASLoginPacket;
+import hellfirepvp.astralsorcery.common.network.base.ASPacket;
 import hellfirepvp.astralsorcery.common.perk.PerkLevelManager;
 import hellfirepvp.astralsorcery.common.perk.PerkTree;
 import hellfirepvp.astralsorcery.common.perk.data.PerkTreeData;
@@ -34,27 +34,41 @@ import java.util.List;
  * Created by HellFirePvP
  * Date: 23.08.2020 / 12:54
  */
-public class PktLoginSyncPerkInformation extends ASLoginPacket<PktLoginSyncPerkInformation> {
+public class PktLoginSyncPerkInformation extends ASPacket<PktLoginSyncPerkInformation> {
 
     private List<JsonObject> rawPerkTreeData = new ArrayList<>();
+
     private int maxLevel = 0;
 
     public PktLoginSyncPerkInformation() {}
 
-    public static PktLoginSyncPerkInformation makeLogin() {
-        PktLoginSyncPerkInformation pkt = new PktLoginSyncPerkInformation();
+    public static PktLoginSyncPerkInformation create() {
+
+        PktLoginSyncPerkInformation pkt =
+                new PktLoginSyncPerkInformation();
+
         PerkTree.PERK_TREE.getLoginPerkData().ifPresent(treeData -> {
             pkt.rawPerkTreeData.addAll(treeData);
         });
-        pkt.maxLevel = PerkLevelManager.getLevelCap(LogicalSide.SERVER, null);
+
+        pkt.maxLevel =
+                PerkLevelManager.getLevelCap(LogicalSide.SERVER, null);
+
         return pkt;
     }
 
     @Nonnull
     @Override
     public Encoder<PktLoginSyncPerkInformation> encoder() {
+
         return (pkt, buf) -> {
-            ByteBufUtils.writeCollection(buf, pkt.rawPerkTreeData, ByteBufUtils::writeJsonObject);
+
+            ByteBufUtils.writeCollection(
+                    buf,
+                    pkt.rawPerkTreeData,
+                    ByteBufUtils::writeJsonObject
+            );
+
             buf.writeInt(pkt.maxLevel);
         };
     }
@@ -62,10 +76,20 @@ public class PktLoginSyncPerkInformation extends ASLoginPacket<PktLoginSyncPerkI
     @Nonnull
     @Override
     public Decoder<PktLoginSyncPerkInformation> decoder() {
+
         return buf -> {
-            PktLoginSyncPerkInformation pkt = new PktLoginSyncPerkInformation();
-            pkt.rawPerkTreeData = ByteBufUtils.readList(buf, ByteBufUtils::readJsonObject);
+
+            PktLoginSyncPerkInformation pkt =
+                    new PktLoginSyncPerkInformation();
+
+            pkt.rawPerkTreeData =
+                    ByteBufUtils.readList(
+                            buf,
+                            ByteBufUtils::readJsonObject
+                    );
+
             pkt.maxLevel = buf.readInt();
+
             return pkt;
         };
     }
@@ -73,31 +97,55 @@ public class PktLoginSyncPerkInformation extends ASLoginPacket<PktLoginSyncPerkI
     @Nonnull
     @Override
     public Handler<PktLoginSyncPerkInformation> handler() {
+
         return new Handler<PktLoginSyncPerkInformation>() {
+
             @Override
             @OnlyIn(Dist.CLIENT)
-            public void handleClient(PktLoginSyncPerkInformation packet, NetworkEvent.Context context) {
+            public void handleClient(PktLoginSyncPerkInformation packet,
+                                     NetworkEvent.Context context) {
 
-                acknowledge(context);
+                Thread thread = new Thread(() -> {
 
-                new Thread(() -> {
                     try {
-                        PerkTreeData treeData = PerkTreeLoader.loadPerkTree(packet.rawPerkTreeData);
-                        PreparedPerkTreeData preparedData = treeData.prepare();
+
+                        PerkTreeData treeData =
+                                PerkTreeLoader.loadPerkTree(
+                                        packet.rawPerkTreeData
+                                );
+
+                        PreparedPerkTreeData preparedData =
+                                treeData.prepare();
 
                         context.enqueueWork(() -> {
-                            PerkTree.PERK_TREE.receivePerkTree(preparedData);
-                            PerkLevelManager.receiveLevelCap(packet.maxLevel);
+
+                            PerkTree.PERK_TREE
+                                    .receivePerkTree(preparedData);
+
+                            PerkLevelManager
+                                    .receiveLevelCap(packet.maxLevel);
+
                         });
 
                     } catch (Exception e) {
-                        AstralSorcery.log.error("Error crítico procesando los perks en el login", e);
+
+                        AstralSorcery.log.error(
+                                "Failed to process perk sync packet",
+                                e
+                        );
                     }
-                }, "AS-Login-Perk-Sync").start();
+
+                }, "AS-PerkTree-Loader");
+
+                thread.setDaemon(true);
+
+                thread.start();
             }
 
             @Override
-            public void handle(PktLoginSyncPerkInformation packet, NetworkEvent.Context context, LogicalSide side) {}
+            public void handle(PktLoginSyncPerkInformation packet,
+                               NetworkEvent.Context context,
+                               LogicalSide side) {}
         };
     }
 }

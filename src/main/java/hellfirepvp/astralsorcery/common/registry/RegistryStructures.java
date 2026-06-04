@@ -86,12 +86,6 @@ public class RegistryStructures {
     public static final RegistryObject<PatternBlockArray> STRUCT_FOUNTAIN =
             register("fountain", PatternFountain::new);
 
-
-    /**
-     * Helper interno que automatiza el doble registro simultáneo para la 1.20.1.
-     * Registra la estructura en el registro de estructuras y genera/registra automáticamente
-     * su ObserverProviderStructure correspondiente con el mismo ID exacto.
-     */
     private static <T extends PatternBlockArray> RegistryObject<PatternBlockArray> register(String name, java.util.function.Supplier<T> structureSupplier) {
         // 1. Registramos el bloque del patrón estructural
         RegistryObject<PatternBlockArray> registeredStruct = STRUCTURE_REGISTER.register(name, structureSupplier);

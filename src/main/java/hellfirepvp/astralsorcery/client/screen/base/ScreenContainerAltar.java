@@ -14,6 +14,7 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import hellfirepvp.astralsorcery.client.lib.SpritesAS;
 import hellfirepvp.astralsorcery.client.lib.TexturesAS;
 import hellfirepvp.astralsorcery.client.resource.SpriteSheetResource;
+import hellfirepvp.astralsorcery.client.util.Blending;
 import hellfirepvp.astralsorcery.client.util.RenderingGuiUtils;
 import hellfirepvp.astralsorcery.client.util.RenderingUtils;
 import hellfirepvp.astralsorcery.common.container.ContainerAltarBase;
@@ -23,6 +24,7 @@ import hellfirepvp.astralsorcery.common.lib.RecipeTypesAS;
 import hellfirepvp.astralsorcery.common.tile.altar.TileAltar;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Tuple;
 import net.minecraft.world.entity.player.Inventory;
@@ -47,7 +49,6 @@ public abstract class ScreenContainerAltar<T extends ContainerAltarBase> extends
 
     @Nullable
     public SimpleAltarRecipe findRecipe(boolean ignoreStarlightRequirement) {
-        // En 1.20.1 se usa getMenu() en lugar de getContainer()
         TileAltar ta = this.getMenu().getTileEntity();
         return RecipeTypesAS.TYPE_ALTAR.findRecipe(new SimpleAltarRecipeContext(Minecraft.getInstance().player, LogicalSide.CLIENT, ta)
                 .setIgnoreStarlightRequirement(ignoreStarlightRequirement));
@@ -56,21 +57,25 @@ public abstract class ScreenContainerAltar<T extends ContainerAltarBase> extends
     @Override
     protected void renderBg(GuiGraphics guiGraphics, float partialTicks, int mouseX, int mouseY) {
         RenderSystem.enableDepthTest();
-        // Llamamos al renderizado de fondo específico del altar (como la barra de luz)
-        this.renderGuiBackground(guiGraphics, partialTicks, mouseX, mouseY);
-        // Llamamos al renderizado de fondo base (textura principal)
+
+        // CORRECCIÓN CRÍTICA: Primero dibujamos el fondo del contenedor de la superclase
         super.renderBg(guiGraphics, partialTicks, mouseX, mouseY);
+
+        // Ahora que el fondo está listo, dibujamos la barra de Starlight encima
+        this.renderGuiBackground(guiGraphics, partialTicks, mouseX, mouseY);
     }
 
     protected void renderStarlightBar(GuiGraphics guiGraphics, int offsetX, int offsetZ, int width, int height) {
         TileAltar altar = this.getMenu().getTileEntity();
 
+        RenderSystem.enableBlend();
+        Blending.DEFAULT.apply();
+        RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
 
-        // 1. Dibujar fondo negro de la barra
-        TexturesAS.TEX_BLACK.bindTexture();
+        RenderSystem.setShaderTexture(0, TexturesAS.TEX_BLACK.getTextureLocation());
         RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX, buf -> {
-            RenderingGuiUtils.rect(buf, guiGraphics.pose().last().pose(), this.leftPos + offsetX, this.topPos + offsetZ, 0, width, height)
+            RenderingGuiUtils.rect(buf, guiGraphics, this.leftPos + offsetX, this.topPos + offsetZ, 0, width, height)
                     .draw();
         });
 
@@ -86,25 +91,24 @@ public abstract class ScreenContainerAltar<T extends ContainerAltarBase> extends
 
         if (percFilled > 0) {
             SpriteSheetResource spriteStarlight = SpritesAS.SPR_STARLIGHT_STORE;
-            spriteStarlight.getResource().bindTexture();
+
+            // CORREGIDO: Enlazado moderno de la textura animada de la luz estelar
+            RenderSystem.setShaderTexture(0, spriteStarlight.getResource().getTextureLocation());
 
             int tick = altar.getTicksExisted();
 
-            // CORRECCIÓN: Usar los nuevos métodos individuales en lugar de la Tupla
             float uOffset = spriteStarlight.getUOffset(tick);
             float vOffset = spriteStarlight.getVOffset(tick);
             float uWidth  = spriteStarlight.getUWidth();
             float vWidth  = spriteStarlight.getVWidth();
 
-            // 2. Dibujar la luz estelar actual
             RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX, buf -> {
-                RenderingGuiUtils.rect(buf, guiGraphics.pose().last().pose(), this.leftPos + offsetX, this.topPos + offsetZ, 0, (int) (width * percFilled), height)
-                        .tex(uOffset, vOffset, uWidth * percFilled, vWidth) // Usar las nuevas variables
-                        .color(barColor)
+                RenderingGuiUtils.rect(buf, guiGraphics, this.leftPos + offsetX, this.topPos + offsetZ, 0, (int) (width * percFilled), height)
+                        .tex(uOffset, vOffset, uWidth * percFilled, vWidth)
+                        .color(barColor.getRed() / 255.0F, barColor.getGreen() / 255.0F, barColor.getBlue() / 255.0F, 1.0F) // Mapeo a floats
                         .draw();
             });
 
-            // 3. Dibujar el requerimiento de la receta si falta luz
             if (altar.hasMultiblock()) {
                 SimpleAltarRecipe aar = findRecipe(true);
                 if (aar != null) {
@@ -117,16 +121,18 @@ public abstract class ScreenContainerAltar<T extends ContainerAltarBase> extends
                         int to = (int) (width * percReq);
 
                         RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX, buf -> {
-                            RenderingGuiUtils.rect(buf, guiGraphics.pose().last().pose(), this.leftPos + offsetX + from, this.topPos + offsetZ, 0, to, height)
-                                    // CORRECCIÓN: Ajuste de offset de textura usando los nuevos nombres
+                            RenderingGuiUtils.rect(buf, guiGraphics, this.leftPos + offsetX + from, this.topPos + offsetZ, 0, to, height)
                                     .tex(uOffset + uWidth * percFilled, vOffset, uWidth * percReq, vWidth)
-                                    .color(0.2F, 0.5F, 1.0F, 0.4F)
+                                    .color(0.2F, 0.5F, 1.0F, 0.4F) // Mantiene la previsualización azul transparente
                                     .draw();
                         });
                     }
                 }
             }
         }
+
+        // Limpieza de estados al terminar la barra
+        RenderSystem.disableBlend();
     }
 
     public abstract void renderGuiBackground(GuiGraphics guiGraphics, float partialTicks, int mouseX, int mouseY);

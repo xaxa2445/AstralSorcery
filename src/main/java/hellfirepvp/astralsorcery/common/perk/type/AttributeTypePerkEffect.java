@@ -35,8 +35,8 @@ public class AttributeTypePerkEffect extends PerkAttributeType {
         super.onApply(player, side, source);
 
         // Reemplazamos el viejo registro por el Stream del DeferredRegister
-        RegistryPerkAttributeTypes.REGISTER.getEntries().stream()
-                .map(net.minecraftforge.registries.RegistryObject::get) // Extraemos el PerkAttributeType
+        RegistriesAS.REGISTRY_PERK_ATTRIBUTE_TYPES.getValues()
+                .stream()
                 .filter(t -> t instanceof VanillaAttributeType)
                 .forEach(t -> ((VanillaAttributeType) t).refreshAttribute(player));
     }
@@ -46,8 +46,8 @@ public class AttributeTypePerkEffect extends PerkAttributeType {
         super.onRemove(player, side, removedCompletely, source);
 
         // Aplicamos exactamente la misma lógica de refresco al remover el perk
-        RegistryPerkAttributeTypes.REGISTER.getEntries().stream()
-                .map(net.minecraftforge.registries.RegistryObject::get) // Extraemos el PerkAttributeType
+        RegistriesAS.REGISTRY_PERK_ATTRIBUTE_TYPES.getValues()
+                .stream()
                 .filter(t -> t instanceof VanillaAttributeType)
                 .forEach(t -> ((VanillaAttributeType) t).refreshAttribute(player));
     }

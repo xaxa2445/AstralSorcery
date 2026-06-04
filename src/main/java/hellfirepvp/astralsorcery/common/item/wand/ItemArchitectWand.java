@@ -38,6 +38,8 @@ import hellfirepvp.astralsorcery.common.util.nbt.NBTHelper;
 import hellfirepvp.observerlib.client.util.BufferDecoratorBuilder;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
@@ -55,6 +57,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -102,6 +105,7 @@ public class ItemArchitectWand extends Item implements ItemBlockStorage, ItemOve
     }
 
     @Override
+    @OnlyIn(Dist.CLIENT)
     public boolean renderInHand(ItemStack stack, PoseStack poseStack, float partialTicks) {
         Player player = Minecraft.getInstance().player;
         if (player == null) return true;
@@ -110,35 +114,51 @@ public class ItemArchitectWand extends Item implements ItemBlockStorage, ItemOve
         if (placeStates.isEmpty()) {
             return true;
         }
+
+        // 1. Preparar el pipeline gráfico de forma moderna
         RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
+        // CORREGIDO: Restauramos el efecto espectral oscuro original de Astral Sorcery
+        Blending.ADDITIVEDARK.apply();
         RenderSystem.disableDepthTest();
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder buffer = tesselator.getBuilder();
-        buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.BLOCK);
-        int light = LightTexture.FULL_BRIGHT;
+
+        // CORREGIDO: Enlazar la textura del Atlas de bloques y su Shader obligatorio
+        RenderSystem.setShaderTexture(0, InventoryMenu.BLOCK_ATLAS);
+        RenderSystem.setShader(GameRenderer::getRendertypeSolidShader);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+
+        // CORREGIDO: Creamos un BufferSource inmediato limpio vinculado al Tesselator global
+        MultiBufferSource.BufferSource bufferSource = MultiBufferSource.immediate(Tesselator.getInstance().getBuilder());
         Vec3 offset = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+        int light = LightTexture.FULL_BRIGHT;
+
+        // 2. Iterar y acumular la geometría de todos los bloques en el búfer
         placeStates.forEach((pos, state) -> {
             poseStack.pushPose();
-
             poseStack.translate(
                     pos.getX() - offset.x + 0.1,
                     pos.getY() - offset.y + 0.1,
                     pos.getZ() - offset.z + 0.1
             );
             poseStack.scale(0.8F, 0.8F, 0.8F);
+
+            // Pasamos el bufferSource unificado. Esto acumula los vértices sin dibujar todavía
             Minecraft.getInstance().getBlockRenderer().renderSingleBlock(
                     state,
                     poseStack,
-                    MultiBufferSource.immediate(buffer),
+                    bufferSource,
                     light,
                     OverlayTexture.NO_OVERLAY
             );
+
             poseStack.popPose();
         });
-        BufferUploader.drawWithShader(buffer.end());
 
+        // CORREGIDO: Invocar de golpe el dibujado de toda la geometría acumulada con los shaders activos
+        bufferSource.endBatch();
+
+        // 3. Limpieza absoluta de estados para no alterar la mano ni el mundo
         RenderSystem.enableDepthTest();
+        Blending.DEFAULT.apply();
         RenderSystem.disableBlend();
 
         return true;
@@ -146,7 +166,7 @@ public class ItemArchitectWand extends Item implements ItemBlockStorage, ItemOve
 
     @Override
     @OnlyIn(Dist.CLIENT)
-    public boolean renderOverlay(PoseStack renderStack, ItemStack stack, float pTicks) {
+    public boolean renderOverlay(GuiGraphics renderStack, ItemStack stack, float pTicks) {
         List<Tuple<ItemStack, Integer>> foundStacks = ItemBlockStorage.getInventoryMatchingItemStacks(Minecraft.getInstance().player, stack);
         RenderingOverlayUtils.renderDefaultItemDisplay(renderStack, foundStacks);
         return true;

@@ -66,6 +66,8 @@ public class AstralDataGenerator {
             event.getGenerator().addProvider(true, new AstralPerkTreeProvider(output));
         }
 
+        event.getGenerator().addProvider(true, new AstralWorldGenProvider(output, event.getLookupProvider()));
+
         if (event.includeClient()) {
             event.getGenerator().addProvider(true,
                     new AstralBlockStateMappingProvider(output, fileHelper)

@@ -10,8 +10,10 @@ package hellfirepvp.astralsorcery.common.world.structure.feature;
 
 import com.mojang.serialization.Codec;
 import hellfirepvp.astralsorcery.common.registry.RegistryStructuresAS;
+import hellfirepvp.astralsorcery.common.registry.RegistryWorldGeneration;
 import hellfirepvp.astralsorcery.common.world.structure.DesertShrineStructure;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureType;
@@ -35,37 +37,23 @@ public class FeatureDesertShrineStructure extends Structure {
     }
 
     @Override
-    public Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
+    protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
+        return onTopOfChunkCenter(context, Heightmap.Types.WORLD_SURFACE_WG, builder -> {
+            // Posición centrada en el chunk
+            BlockPos pos = context.chunkPos().getMiddleBlockPosition(0);
 
-        int x = context.chunkPos().getMinBlockX() + context.random().nextInt(16);
-        int z = context.chunkPos().getMinBlockZ() + context.random().nextInt(16);
-
-        int y = context.chunkGenerator().getFirstOccupiedHeight(
-                x,
-                z,
-                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                context.heightAccessor(),
-                context.randomState()
-        );
-
-        BlockPos pos = new BlockPos(x, y, z);
-
-        return Optional.of(new GenerationStub(
-                pos,
-                builder -> {
-                    DesertShrineStructure structure =
-                            new DesertShrineStructure(
-                                    context.structureTemplateManager(),
-                                    pos
-                            );
-
-                    builder.addPiece(structure);
-                }
-        ));
+            // Instanciamos tu estructura DesertShrinePiece
+            // Rotation.NONE o context.random() para una rotación aleatoria
+            builder.addPiece(new DesertShrineStructure(
+                    context.structureTemplateManager(),
+                    pos,
+                    Rotation.NONE
+            ));
+        });
     }
 
     @Override
     public StructureType<?> type() {
-        return RegistryStructuresAS.DESERT_SHRINE_TYPE.get();
+        return RegistryWorldGeneration.DESERT_SHRINE.get();
     }
 }

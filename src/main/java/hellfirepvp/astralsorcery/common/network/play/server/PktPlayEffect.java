@@ -21,11 +21,13 @@ import hellfirepvp.astralsorcery.common.tile.altar.TileAltar;
 import hellfirepvp.astralsorcery.common.util.CelestialStrike;
 import hellfirepvp.astralsorcery.common.util.data.ByteBufUtils;
 import hellfirepvp.astralsorcery.common.util.time.TimeStopEffectHelper;
+import io.netty.buffer.Unpooled;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.fml.LogicalSide;
 import net.minecraftforge.network.NetworkEvent;
+import javax.annotation.Nonnull;
+import java.util.function.Consumer;
 
 import javax.annotation.Nonnull;
 import java.util.function.Consumer;
@@ -49,14 +51,13 @@ public class PktPlayEffect extends ASPacket<PktPlayEffect> {
         this.type = type;
     }
 
-
     public PktPlayEffect addData(Consumer<FriendlyByteBuf> encoder) {
         this.encoder = this.encoder.andThen(encoder);
         return this;
     }
 
     public FriendlyByteBuf getExtraData() {
-        return data;
+        return data != null ? data : new FriendlyByteBuf(Unpooled.EMPTY_BUFFER);
     }
 
     @Nonnull
@@ -76,10 +77,10 @@ public class PktPlayEffect extends ASPacket<PktPlayEffect> {
             PktPlayEffect pkt = new PktPlayEffect(type);
             int readable = buffer.readableBytes();
             if (readable > 0) {
-                // Creamos un nuevo buffer con el contenido restante
+                // Importante: readBytes crea un nuevo buffer, correcto para 1.20.1
                 pkt.data = new FriendlyByteBuf(buffer.readBytes(readable));
             } else {
-                pkt.data = new FriendlyByteBuf(io.netty.buffer.Unpooled.EMPTY_BUFFER);
+                pkt.data = new FriendlyByteBuf(Unpooled.EMPTY_BUFFER);
             }
             return pkt;
         };
@@ -88,16 +89,16 @@ public class PktPlayEffect extends ASPacket<PktPlayEffect> {
     @Nonnull
     @Override
     public Handler<PktPlayEffect> handler() {
-        return new Handler<PktPlayEffect>() {
-            @Override
-            @OnlyIn(Dist.CLIENT)
-            public void handleClient(PktPlayEffect packet, NetworkEvent.Context context) {
-                context.enqueueWork(() -> packet.type.runEffect().accept(packet));
+        return (packet, context, side) -> {
+            if (side.isClient()) {
+                handleClient(packet, context);
             }
-
-            @Override
-            public void handle(PktPlayEffect packet, NetworkEvent.Context context, LogicalSide side) {}
         };
+    }
+
+    @OnlyIn(Dist.CLIENT)
+    private void handleClient(PktPlayEffect packet, NetworkEvent.Context context) {
+        context.enqueueWork(() -> packet.type.runEffect().accept(packet));
     }
 
     public static enum Type {

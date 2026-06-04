@@ -95,8 +95,7 @@ public class ScreenContainerAltarRadiance extends ScreenContainerAltar<Container
         if (c != null && altar.hasMultiblock() && ResearchHelper.getClientProgress().hasConstellationDiscovered(c)) {
             rand.setSeed(0x61FF25A5B7C24109L);
 
-            // Nota: Se asume que renderConstellationIntoGUI ha sido actualizado para aceptar GuiGraphics o PoseStack
-            RenderingConstellationUtils.renderConstellationIntoGUI(c.getConstellationColor(), c, guiGraphics.pose(),
+            RenderingConstellationUtils.renderConstellationIntoGUI(c.getConstellationColor(), c, guiGraphics,
                     16, 41, 0,
                     58, 58,
                     2, () -> 0.2F + 0.8F * RenderingConstellationUtils.conCFlicker(Minecraft.getInstance().level.getGameTime(), pTicks, 5 + rand.nextInt(5)),
