@@ -130,6 +130,10 @@ public class WidthHeightScreen extends InputScreen implements IWidthHeightScreen
 
         if (button == 1 && shouldRightClickCloseScreen(mouseX, mouseY)) {
             this.onClose();
+
+            if (Minecraft.getInstance().screen == null) {
+                Minecraft.getInstance().mouseHandler.grabMouse();
+            }
             return true;
         }
         return false;

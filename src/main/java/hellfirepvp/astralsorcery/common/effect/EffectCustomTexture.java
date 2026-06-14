@@ -8,11 +8,14 @@
 
 package hellfirepvp.astralsorcery.common.effect;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import hellfirepvp.astralsorcery.client.ClientScheduler;
+import hellfirepvp.astralsorcery.client.lib.TexturesAS;
 import hellfirepvp.astralsorcery.client.resource.SpriteSheetResource;
 import hellfirepvp.astralsorcery.client.resource.query.SpriteQuery;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.EffectRenderingInventoryScreen;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -57,7 +60,9 @@ public abstract class EffectCustomTexture extends MobEffect {
                                                int x, int y, int blitOffset) {
                 // Lógica original de Astral Sorcery
                 SpriteSheetResource ssr = getSpriteQuery().resolveSprite();
-                ssr.bindTexture();
+                RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
+                RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+                RenderSystem.setShaderTexture(0, ssr.getTextureLocation());
                 var u = ssr.getUOffset(ClientScheduler.getClientTick());
                 var v = ssr.getVOffset(ClientScheduler.getClientTick());
 
@@ -83,7 +88,9 @@ public abstract class EffectCustomTexture extends MobEffect {
                                          int x, int y, float z, float alpha) {
                 // Lógica original de Astral Sorcery
                 SpriteSheetResource ssr = getSpriteQuery().resolveSprite();
-                ssr.bindTexture();
+                RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
+                RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+                RenderSystem.setShaderTexture(0, ssr.getTextureLocation());
 
                 float u = ssr.getUOffset(ClientScheduler.getClientTick());
                 float v = ssr.getVOffset(ClientScheduler.getClientTick());

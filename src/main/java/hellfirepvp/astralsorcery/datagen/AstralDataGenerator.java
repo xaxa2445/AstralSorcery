@@ -9,6 +9,7 @@
 package hellfirepvp.astralsorcery.datagen;
 
 import hellfirepvp.astralsorcery.AstralSorcery;
+import hellfirepvp.astralsorcery.common.registry.RegistryConstellations;
 import hellfirepvp.astralsorcery.datagen.assets.AstralBlockStateMappingProvider;
 import hellfirepvp.astralsorcery.datagen.data.advancements.AstralAdvancementProvider;
 import hellfirepvp.astralsorcery.datagen.data.loot.AstralLootTableProvider;
@@ -38,7 +39,7 @@ public class AstralDataGenerator {
         if (!AstralSorcery.isDoingDataGeneration()) {
             return;
         }
-
+        RegistryConstellations.registerSignatureItems();
         PackOutput output = event.getGenerator().getPackOutput();
         ExistingFileHelper fileHelper = event.getExistingFileHelper();
 

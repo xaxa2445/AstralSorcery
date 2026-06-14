@@ -63,7 +63,9 @@ public class RenderingOverlayUtils {
             float currentY = tempY;
 
             if (first) {
-                TexturesAS.TEX_OVERLAY_ITEM_FRAME.bindTexture();
+                RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
+                RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+                RenderSystem.setShaderTexture(0, TexturesAS.TEX_OVERLAY_ITEM_FRAME.getTextureLocation());
                 RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX, buf -> {
                     Matrix4f offset = poseStack.last().pose();
                     buf.vertex(offset, offsetX,            currentY + heightSplit, 10).uv(0, 0.5F).endVertex();
@@ -73,7 +75,9 @@ public class RenderingOverlayUtils {
                 });
                 tempY += heightSplit;
             } else {
-                TexturesAS.TEX_OVERLAY_ITEM_FRAME_EXTENSION.bindTexture();
+                RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
+                RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+                RenderSystem.setShaderTexture(0, TexturesAS.TEX_OVERLAY_ITEM_FRAME_EXTENSION.getTextureLocation());
                 RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX, buf -> {
                     Matrix4f offset = poseStack.last().pose();
                     buf.vertex(offset, offsetX,            currentY + heightNormal, 10).uv(0, 1).endVertex();
@@ -85,7 +89,9 @@ public class RenderingOverlayUtils {
             }
             if (last) {
                 float drawY = tempY;
-                TexturesAS.TEX_OVERLAY_ITEM_FRAME.bindTexture();
+                RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
+                RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+                RenderSystem.setShaderTexture(0, TexturesAS.TEX_OVERLAY_ITEM_FRAME.getTextureLocation());
                 RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX, buf -> {
                     Matrix4f offset = poseStack.last().pose();
                     buf.vertex(offset, offsetX,            drawY + heightSplit, 10).uv(0, 1)  .endVertex();

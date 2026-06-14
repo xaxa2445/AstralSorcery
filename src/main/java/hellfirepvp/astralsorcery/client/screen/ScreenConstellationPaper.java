@@ -135,7 +135,9 @@ public class ScreenConstellationPaper extends WidthHeightScreen {
             int offsetX = (width / 2) - (phases.size() * (size + 2)) / 2;
             int offsetY = guiTop + 237;
             for (int i = 0; i < phases.size(); i++) {
-                phases.get(i).getTexture().bindTexture();
+                RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
+                RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+                RenderSystem.setShaderTexture(0, phases.get(i).getTexture().getTextureLocation());
                 RenderSystem.enableBlend();
                 Blending.DEFAULT.apply();
                 RenderingGuiUtils.drawRect(renderStack.last().pose(), offsetX + (i * (size + 2)), offsetY, this.getGuiZLevel(), size, size);

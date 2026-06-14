@@ -54,6 +54,8 @@ public class ScreenHandTelescope extends ConstellationDiscoveryScreen<Constellat
 
     private static final int randomStars = 40;
     private static final List<Point.Float> usedStars = new ArrayList<>(randomStars);
+    private double lastGrabbedX = -1;
+    private double lastGrabbedY = -1;
 
     public ScreenHandTelescope() {
         super(Component.translatable("screen.astralsorcery.hand_telescope"), 216, 216);
@@ -98,10 +100,6 @@ public class ScreenHandTelescope extends ConstellationDiscoveryScreen<Constellat
     @Override
     public void render(GuiGraphics renderStack, int mouseX, int mouseY, float pTicks) {
         RenderSystem.enableDepthTest();
-
-        if (Minecraft.getInstance().mouseHandler.isMouseGrabbed()) {
-            Minecraft.getInstance().mouseHandler.releaseMouse();
-        }
 
         super.render(renderStack, mouseX, mouseY, pTicks);
 
@@ -241,7 +239,7 @@ public class ScreenHandTelescope extends ConstellationDiscoveryScreen<Constellat
 
     @Override
     public void mouseMoved(double xPos, double yPos) {
-        if (!Minecraft.getInstance().mouseHandler.isMouseGrabbed()) {
+        if (hasShiftDown()) {
             return;
         }
 
@@ -288,6 +286,6 @@ public class ScreenHandTelescope extends ConstellationDiscoveryScreen<Constellat
 
     @Override
     protected boolean shouldRightClickCloseScreen(double mouseX, double mouseY) {
-        return true;
+        return false;
     }
 }

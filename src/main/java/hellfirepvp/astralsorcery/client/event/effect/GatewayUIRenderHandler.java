@@ -193,7 +193,9 @@ public class GatewayUIRenderHandler implements ITickHandler {
         Blending.DEFAULT.apply();
         RenderSystem.enableDepthTest();
         RenderSystem.depthMask(false);
-        TexturesAS.TEX_STAR_1.bindTexture();
+        RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.setShaderTexture(0, TexturesAS.TEX_STAR_1.getTextureLocation());
         RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX, buf -> {
             for (int i = 0; i < 300; i++) {
                 Vector3 at = Vector3.random(rand).normalize().multiply(this.currentUI.getSphereRadius() * 0.9).add(renderOffset);

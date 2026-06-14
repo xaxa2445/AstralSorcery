@@ -78,7 +78,6 @@ public class RenderingGuiUtils {
     public static void drawTexturedRect(Matrix4f matrix, float offsetX, float offsetY, float zLevel, float width, float height, float uFrom, float vFrom, float uWidth, float vWidth) {
         RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX, buf -> {
             rect(buf, matrix, offsetX, offsetY, zLevel, width, height)
-                    .color(1.0F, 1.0F, 1.0F, 1.0F)
                     .tex(uFrom, vFrom, uWidth, vWidth)
                     .draw();
         });
@@ -93,7 +92,6 @@ public class RenderingGuiUtils {
     }
 
     public static DrawBuilder rect(VertexConsumer buf, GuiGraphics graphics, IWidthHeightScreen screen) {
-        // Obtenemos la matriz 4x4 de la pose actual del stack de GuiGraphics
         return rect(buf, graphics.pose().last().pose(),
                 (float) screen.getGuiLeft(),
                 (float) screen.getGuiTop(),

@@ -14,6 +14,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import hellfirepvp.astralsorcery.client.effect.EntityDynamicFX;
 import hellfirepvp.astralsorcery.client.effect.EntityVisualFX;
 import hellfirepvp.astralsorcery.client.effect.handler.EffectHandler;
+import hellfirepvp.astralsorcery.client.lib.TexturesAS;
 import hellfirepvp.astralsorcery.client.render.IDrawRenderTypeBuffer;
 import hellfirepvp.astralsorcery.client.resource.AbstractRenderableTexture;
 import hellfirepvp.astralsorcery.client.resource.BlockAtlasTexture;
@@ -21,6 +22,7 @@ import hellfirepvp.astralsorcery.client.resource.SpriteSheetResource;
 import hellfirepvp.astralsorcery.client.util.draw.RenderInfo;
 import hellfirepvp.astralsorcery.common.util.data.Vector3;
 import hellfirepvp.astralsorcery.common.util.order.OrderSortable;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.MultiBufferSource; // Parte del nuevo sistema de buffers
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.world.phys.Vec3; // Reemplaza Vector3d
@@ -95,7 +97,9 @@ public class BatchRenderContext<T extends EntityVisualFX> extends OrderSortable 
 
         // 2. Preparación de la textura
         if (this.drawWithTexture) {
-            this.getSprite().bindTexture();
+            RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
+            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+            RenderSystem.setShaderTexture(0, this.getSprite().getTextureLocation());
         }
 
         // 3. Obtención del buffer nativo de la 1.20.1

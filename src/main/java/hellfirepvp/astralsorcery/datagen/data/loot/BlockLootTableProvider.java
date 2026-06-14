@@ -231,23 +231,18 @@ public class BlockLootTableProvider extends BlockLootSubProvider {
         this.dropSelf(FOUNTAIN_PRIME_VORTEX.get());
         this.dropSelf(FOUNTAIN_PRIME_ORE.get());
 
-        this.add(FLARE_LIGHT.get(), (block) -> LootTable.lootTable());
-        this.add(TRANSLUCENT_BLOCK.get(), (block) -> LootTable.lootTable());
-        this.add(VANISHING.get(), (block) -> LootTable.lootTable());
-        this.add(STRUCTURAL.get(), (block) -> LootTable.lootTable());
-        this.add(TREE_BEACON_COMPONENT.get(), (block) -> LootTable.lootTable());
+        this.add(FLARE_LIGHT.get(), noDrop());
+        this.add(TRANSLUCENT_BLOCK.get(), noDrop());
+        this.add(VANISHING.get(), noDrop());
+        this.add(STRUCTURAL.get(), noDrop());
+        this.add(TREE_BEACON_COMPONENT.get(), noDrop());
     }
 
     @Override
     protected Iterable<Block> getKnownBlocks() {
-        return ForgeRegistries.BLOCKS.getValues().stream()
-                .filter(block -> {
-                    ResourceLocation key = ForgeRegistries.BLOCKS.getKey(block);
-
-                    return key != null
-                            && Mods.ASTRAL_SORCERY.owns(key)
-                            && block.asItem() != Items.AIR;
-                })
+        // Vincula el validador directamente al DeferredRegister de tu mod
+        return hellfirepvp.astralsorcery.common.registry.RegistryBlocks.BLOCKS.getEntries().stream()
+                .map(net.minecraftforge.registries.RegistryObject::get)
                 .collect(Collectors.toList());
     }
 }

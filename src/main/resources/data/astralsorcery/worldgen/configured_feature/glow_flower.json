@@ -1,11 +1,22 @@
 {
-  "type": "minecraft:simple_block",
+  "type": "minecraft:random_patch",
   "config": {
-    "to_place": {
-      "type": "minecraft:simple_state_provider",
-      "state": {
-        "Name": "astralsorcery:glow_flower"
-      }
-    }
+    "feature": {
+      "feature": {
+        "type": "minecraft:simple_block",
+        "config": {
+          "to_place": {
+            "type": "minecraft:simple_state_provider",
+            "state": {
+              "Name": "astralsorcery:glow_flower"
+            }
+          }
+        }
+      },
+      "placement": []
+    },
+    "tries": 12,
+    "xz_spread": 6,
+    "y_spread": 2
   }
 }

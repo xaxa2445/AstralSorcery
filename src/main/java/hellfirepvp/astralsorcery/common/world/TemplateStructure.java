@@ -36,12 +36,13 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
  */
 public abstract class TemplateStructure extends TemplateStructurePiece {
 
-    private int yOffset = 0;
+    private int yOffset ;
 
     public TemplateStructure(StructurePieceType pieceType,
                              StructureTemplateManager templateManager,
                              BlockPos templatePosition,
-                             ResourceLocation structureId) {
+                             ResourceLocation structureId,
+                             int yOffset) { // Pasa el offset aquí
         super(
                 pieceType,
                 0,
@@ -49,9 +50,9 @@ public abstract class TemplateStructure extends TemplateStructurePiece {
                 structureId,
                 structureId.toString(),
                 makeSettings(),
-                templatePosition
+                templatePosition.offset(0, yOffset, 0) // Aplica el offset ANTES
         );
-        // En 1.20.1 la superclase ya guarda la posición, pero si necesitas el offset:
+        this.yOffset = yOffset;
     }
 
     public TemplateStructure(StructurePieceType pieceType,
@@ -80,31 +81,7 @@ public abstract class TemplateStructure extends TemplateStructurePiece {
         tag.putInt("yOffset", this.yOffset);
     }
 
-    @SuppressWarnings("unchecked")
-    public <T extends TemplateStructure> T setYOffset(int offset) {
-        this.yOffset = offset;
-        return (T) this;
-    }
-
     public abstract ResourceLocation getStructureName();
-
-    @Override
-    public void postProcess(WorldGenLevel level,
-                            StructureManager structureManager,
-                            ChunkGenerator generator,
-                            RandomSource random,
-                            BoundingBox boundingBox,
-                            ChunkPos chunkPos,
-                            BlockPos centerPos) {
-        BlockPos originalPos = this.templatePosition;
-        this.templatePosition = originalPos.offset(0, this.yOffset, 0);
-
-        try {
-            super.postProcess(level, structureManager, generator, random, boundingBox, chunkPos, centerPos);
-        } finally {
-            this.templatePosition = originalPos; // Restauramos para no romper el guardado
-        }
-    }
 
     @Override
     protected void handleDataMarker(String function,

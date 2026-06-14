@@ -270,7 +270,7 @@ public class ScreenTelescope extends TileConstellationDiscoveryScreen<TileTelesc
     }
 
     @Override
-    protected boolean isMouseRotatingGui() {
+    public boolean isMouseRotatingGui() {
         return false;
     }
 }

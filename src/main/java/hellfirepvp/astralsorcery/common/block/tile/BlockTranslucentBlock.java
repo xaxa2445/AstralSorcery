@@ -39,7 +39,6 @@ public class BlockTranslucentBlock extends BlockFakedState {
                 .mapColor(MapColor.NONE)
                 .strength(-1.0F, 3600000.0F) // hardnessAndResistance
                 .lightLevel(state -> 12)
-                .noLootTable()
                 .offsetType(BlockBehaviour.OffsetType.NONE)
                 .noOcclusion()); // Importante para bloques traslúcidos
     }

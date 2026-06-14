@@ -30,6 +30,7 @@ import hellfirepvp.astralsorcery.common.util.sound.SoundHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
@@ -177,7 +178,7 @@ public class ScreenJournalProgression extends ScreenJournal {
     }
 
     private void renderProgressView(GuiGraphics guiGraphics, int mouseX, int mouseY, float pTicks) {
-
+        double guiFactor = Minecraft.getInstance().getWindow().getGuiScale();
         // El Scissor se mantiene similar pero con la nueva API de Window
         guiGraphics.enableScissor(guiLeft + 27, guiTop + 27, guiLeft + 27 + (guiWidth - 54), guiTop + 27 + (guiHeight - 54));
         progressionRenderer.drawProgressionPart(guiGraphics, this.getGuiZLevel(), mouseX, mouseY);
@@ -195,6 +196,7 @@ public class ScreenJournalProgression extends ScreenJournal {
         drawSearchBox(guiGraphics);
         guiGraphics.pose().popPose();
 
+        guiGraphics.pose().pushPose();
         guiGraphics.pose().translate(0,0,150);
         drawMouseHighlight(guiGraphics, this.getGuiZLevel(), mouseX, mouseY);
         guiGraphics.pose().popPose();
@@ -281,7 +283,9 @@ public class ScreenJournalProgression extends ScreenJournal {
     }
 
     private void drawSearchBox(GuiGraphics graphics) {
-        TexturesAS.TEX_GUI_TEXT_FIELD.bindTexture();
+        RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.setShaderTexture(0, TexturesAS.TEX_GUI_TEXT_FIELD.getTextureLocation());
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX, buf -> {
@@ -330,7 +334,9 @@ public class ScreenJournalProgression extends ScreenJournal {
                 renderStack.pose().scale(sin, sin, 1F);
             }
             renderStack.pose().translate(-(width / 2F), -(height / 2F), 0);
-            TexturesAS.TEX_GUI_BOOK_ARROWS.bindTexture();
+            RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
+            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+            RenderSystem.setShaderTexture(0, TexturesAS.TEX_GUI_BOOK_ARROWS.getTextureLocation());
             RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX, buf -> {
                 RenderingGuiUtils.rect(buf, renderStack, 0, 0, 0, width, height)
                         .tex(uFrom, vFrom, 0.5F, 0.5F)
@@ -358,7 +364,9 @@ public class ScreenJournalProgression extends ScreenJournal {
                 renderStack.pose().scale(sin, sin, 1F);
             }
             renderStack.pose().translate(-(width / 2F), -(height / 2F), 0);
-            TexturesAS.TEX_GUI_BOOK_ARROWS.bindTexture();
+            RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
+            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+            RenderSystem.setShaderTexture(0, TexturesAS.TEX_GUI_BOOK_ARROWS.getTextureLocation());
             RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX, buf -> {
                 RenderingGuiUtils.rect(buf, renderStack, 0, 0, 0, width, height)
                         .tex(uFrom, vFrom, 0.5F, 0.5F)

@@ -25,7 +25,7 @@ import net.minecraft.world.level.block.state.BlockState;
 public class BlockRockCrystalOre extends Block implements CustomItemBlock {
 
     public BlockRockCrystalOre() {
-        super(PropertiesMisc.defaultRock());
+        super(PropertiesMisc.defaultRock().noOcclusion());
     }
 
     @Override

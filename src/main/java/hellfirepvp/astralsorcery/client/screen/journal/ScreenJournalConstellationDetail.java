@@ -395,7 +395,9 @@ public class ScreenJournalConstellationDetail extends ScreenJournal implements N
                 int index = i;
 
                 float brightness;
-                phase.getTexture().bindTexture();
+                RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
+                RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+                RenderSystem.setShaderTexture(0, phase.getTexture().getTextureLocation());
                 if (known && this.activePhases.contains(phase)) {
                     Blending.PREALPHA.apply();
                     brightness = 1F;

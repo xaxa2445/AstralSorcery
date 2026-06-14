@@ -136,7 +136,6 @@ public class ClientProxy extends CommonProxy {
         OverlayRenderer.INSTANCE.attachEventListeners(eventBus);
 
         CameraEventHelper.attachEventListeners(eventBus);
-        MouseUtil.attachEventListeners(eventBus);
         GatewayInteractionHandler.attachEventListeners(eventBus);
 
         // El render del cielo debe ir al final

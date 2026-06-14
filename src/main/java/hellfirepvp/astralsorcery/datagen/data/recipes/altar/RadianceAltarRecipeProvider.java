@@ -258,7 +258,25 @@ public class RadianceAltarRecipeProvider {
     }
 
     private static void registerConstellationRecipes(Consumer<FinishedRecipe> registrar) {
-        RegistriesAS.REGISTRY_CONSTELLATIONS.forEach(cst -> {
+        java.util.List<hellfirepvp.astralsorcery.common.constellation.IConstellation> constellations = java.util.List.of(
+                RegistryConstellations.AEVITAS.get(),
+                RegistryConstellations.DISCIDIA.get(),
+                RegistryConstellations.ARMARA.get(),
+                RegistryConstellations.VICIO.get(),
+                RegistryConstellations.EVORSIO.get(),
+                RegistryConstellations.LUCERNA.get(),
+                RegistryConstellations.MINERALIS.get(),
+                RegistryConstellations.HOROLOGIUM.get(),
+                RegistryConstellations.OCTANS.get(),
+                RegistryConstellations.BOOTES.get(),
+                RegistryConstellations.FORNAX.get(),
+                RegistryConstellations.PELOTRIO.get(),
+                RegistryConstellations.GELU.get(),
+                RegistryConstellations.ULTERIA.get(),
+                RegistryConstellations.ALCARA.get(),
+                RegistryConstellations.VORUX.get()
+        );
+        constellations.forEach(cst -> {
             if (Mods.ASTRAL_SORCERY.owns(cst.getRegistryName())) {
                 registerConstellationPaperRecipe(registrar, cst);
                 if (cst instanceof IWeakConstellation) {

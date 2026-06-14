@@ -217,7 +217,13 @@ public abstract class RenderPageRecipeTemplate extends RenderablePage {
     public void renderInfoStar(GuiGraphics renderStack, float offsetX, float offsetY, float zLevel, float pTicks) {
         renderStack.pose().pushPose();
         renderStack.pose().translate(offsetX + 140, offsetY + 20, zLevel);
-        this.thisFrameInfoStar = RenderingDrawUtils.drawInfoStar(renderStack.pose(), IDrawRenderTypeBuffer.defaultBuffer(), 15F, pTicks);
+        this.thisFrameInfoStar = RenderingDrawUtils.drawInfoStar(
+                renderStack.pose(),
+                IDrawRenderTypeBuffer.of(renderStack.bufferSource()), // Adaptador al buffer real
+                15F,
+                pTicks
+        );
+
         this.thisFrameInfoStar.translate((int) (offsetX + 140), (int) (offsetY + 20));
         renderStack.pose().popPose();
     }

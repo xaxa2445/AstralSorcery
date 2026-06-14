@@ -261,7 +261,7 @@ public class ScreenJournalClusterRenderer {
                 SpriteSheetResource res = node.getSpriteTexture().resolveSprite();
 
                 // 🔥 bindTexture moderno
-                RenderSystem.setShaderTexture(0, res.getTextureLocation());
+                RenderSystem.setShaderTexture(0, res.getResource().getTextureLocation());
 
                 float u = res.getUOffset(ClientScheduler.getClientTick());
                 float v = res.getVOffset(ClientScheduler.getClientTick());
@@ -285,7 +285,7 @@ public class ScreenJournalClusterRenderer {
                 vertexConsumer.vertex(matrix, zoomedWH - pxWH, pxWH, zLevel).color(r, g, b, a).uv(u + uW, v).endVertex();
                 vertexConsumer.vertex(matrix, pxWH, pxWH, zLevel).color(r, g, b, a).uv(u, v).endVertex();
 
-                RenderSystem.disableBlend();
+                poseStack.flush();
 
                 poseStack.pose().popPose();
                 break;
@@ -296,41 +296,48 @@ public class ScreenJournalClusterRenderer {
     }
 
     private void drawConnection(GuiGraphics guiGraphics, float originX, float originY, float targetX, float targetY, float zLevel) {
-        RenderSystem.disableDepthTest();
         RenderSystem.enableBlend();
-
-        // Obtener el consumidor de líneas directamente de GuiGraphics
-        VertexConsumer consumer = guiGraphics.bufferSource().getBuffer(RenderType.lines());
-        Matrix4f matrix = guiGraphics.pose().last().pose();
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.disableDepthTest();
+        VertexConsumer consumer = guiGraphics.bufferSource().getBuffer(RenderType.debugLineStrip(4.0D));
 
         long clientTicks = ClientScheduler.getClientTick();
-        Vector3 origin = new Vector3(originX, originY, 0);
-        Vector3 line = origin.vectorFromHereTo(targetX, targetY, 0);
-
-        int segments = (int) Math.ceil(line.length());
+        Vector3 vecOrigin = new Vector3(originX, originY, 0);
+        Vector3 line = vecOrigin.vectorFromHereTo(targetX, targetY, 0);
+        int segments = Math.max(1, (int) Math.ceil(line.length()));
         int activeSegment = (int) (clientTicks % segments);
         Vector3 segmentIter = line.divide(segments);
 
-        for (int i = segments; i >= 0; i--) {
+        for (int i = 0; i < segments; i++) {
             float brightness = 0.6F + (0.4F * evaluateBrightness(i, activeSegment));
-            // Usamos .pos() en lugar de .vertex() para las líneas si el formato es POS_COLOR
-            consumer.vertex(matrix, (float) origin.getX(), (float) origin.getY(), zLevel)
-                    .color(brightness * alpha, brightness * alpha, brightness * alpha, 0.4F * alpha)
-                    .endVertex();
-            origin.add(segmentIter);
+
+            float x1 = originX + (float)segmentIter.getX() * i;
+            float y1 = originY + (float)segmentIter.getY() * i;
+            float x2 = originX + (float)segmentIter.getX() * (i + 1);
+            float y2 = originY + (float)segmentIter.getY() * (i + 1);
+
+            // Ahora sí, llamamos a tu método modular
+            drawLinePart(consumer, guiGraphics.pose(), x1, y1, x2, y2, zLevel, brightness);
         }
 
-        // Al usar bufferSource, no necesitas BufferUploader.draw
         RenderSystem.enableDepthTest();
+        RenderSystem.disableBlend();
     }
 
     private void drawLinePart(VertexConsumer buf, PoseStack renderStack, double lx, double ly, double hx, double hy, float zLevel, float brightness) {
-        Matrix4f offset = renderStack.last().pose();
-        buf.vertex(offset, (float) lx, (float) ly, zLevel)
-                .color(brightness * alpha, brightness * alpha, brightness * alpha, 0.4F * alpha)
+        Matrix4f matrix = renderStack.last().pose();
+        float a = 0.4F * alpha; // Asegúrate de que alpha esté definido en tu clase
+
+        // Vértice 1
+        buf.vertex(matrix, (float) lx, (float) ly, zLevel)
+                .color(brightness * alpha, brightness * alpha, brightness * alpha, a)
+                .normal(0, 0, 1) // Esencial en 1.20.1 para que el buffer no crashee
                 .endVertex();
-        buf.vertex(offset, (float) hx, (float) hy, zLevel)
-                .color(brightness * alpha, brightness * alpha, brightness * alpha, 0.4F * alpha)
+
+        // Vértice 2
+        buf.vertex(matrix, (float) hx, (float) hy, zLevel)
+                .color(brightness * alpha, brightness * alpha, brightness * alpha, a)
+                .normal(0, 0, 1)
                 .endVertex();
     }
 

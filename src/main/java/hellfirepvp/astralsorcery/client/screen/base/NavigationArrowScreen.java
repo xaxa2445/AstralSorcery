@@ -47,27 +47,17 @@ public interface NavigationArrowScreen {
             renderStack.pose().scale(sin, sin, sin);
         }
         renderStack.pose().translate(-(width / 2), -(height / 2), 0);
+        RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.setShaderTexture(0, TexturesAS.TEX_GUI_BOOK_ARROWS.getTextureLocation());
 
-        TexturesAS.TEX_GUI_BOOK_ARROWS.bindTexture();
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
+        RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX, buf -> {
+            RenderingGuiUtils.rect(buf, renderStack, 0, 0, guiZLevel, width, height)
+                    .tex(uFrom, vFrom, 0.5F, 0.5F)
+                    .color(1F, 1F, 1F, 0.8F)
+                    .draw();
+        });
 
-        TexturesAS.TEX_GUI_BOOK_ARROWS.bindTexture();
-
-        Tesselator tess = Tesselator.getInstance();
-        BufferBuilder buf = tess.getBuilder();
-        Matrix4f matrix = renderStack.pose().last().pose();
-
-        buf.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
-
-        buf.vertex(matrix, 0, height, guiZLevel).uv(uFrom, vFrom + 0.5F).color(1F,1F,1F,0.8F).endVertex();
-        buf.vertex(matrix, width, height, guiZLevel).uv(uFrom + 0.5F, vFrom + 0.5F).color(1F,1F,1F,0.8F).endVertex();
-        buf.vertex(matrix, width, 0, guiZLevel).uv(uFrom + 0.5F, vFrom).color(1F,1F,1F,0.8F).endVertex();
-        buf.vertex(matrix, 0, 0, guiZLevel).uv(uFrom, vFrom).color(1F,1F,1F,0.8F).endVertex();
-
-        tess.end();
-        RenderSystem.disableBlend();
 
         renderStack.pose().popPose();
 

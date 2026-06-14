@@ -31,13 +31,16 @@ public class AncientShrineStructure extends TemplateStructure {
         super(
                 RegistryWorldGeneration.ANCIENT_SHRINE_PIECE.get(),
                 mgr,
-                pos,
-                WorldGenerationAS.Structures.KEY_ANCIENT_SHRINE
+                pos, // La posición base (la lógica del offset ya la hace el super)
+                WorldGenerationAS.Structures.KEY_ANCIENT_SHRINE,
+                -7 // Aquí pasas el quinto argumento que falta
         );
     }
 
     public AncientShrineStructure(StructurePieceSerializationContext ctx, CompoundTag tag) {
-        super(RegistryWorldGeneration.ANCIENT_SHRINE_PIECE.get(), ctx.structureTemplateManager(), tag);
+        super(RegistryWorldGeneration.ANCIENT_SHRINE_PIECE.get(),
+                ctx.structureTemplateManager(),
+                tag);
     }
 
     @Override

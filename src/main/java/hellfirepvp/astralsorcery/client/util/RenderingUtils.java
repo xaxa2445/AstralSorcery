@@ -242,6 +242,8 @@ public class RenderingUtils {
         renderStack.popPose();
     }
 
+    private static final Tesselator PRIVATE_TESSELATOR = new Tesselator(256);
+
     public static void draw(VertexFormat.Mode drawMode, VertexFormat format, Consumer<BufferBuilder> fn) {
         draw(drawMode, format, bufferBuilder -> {
             fn.accept(bufferBuilder);
@@ -250,10 +252,22 @@ public class RenderingUtils {
     }
 
     public static <R> R draw(VertexFormat.Mode drawMode, VertexFormat format, Function<BufferBuilder, R> fn) {
-        BufferBuilder buf = Tesselator.getInstance().getBuilder();
+        // 2. Usamos tu Tesselator privado en lugar de Tesselator.getInstance()
+        BufferBuilder buf = PRIVATE_TESSELATOR.getBuilder();
+
+        // Por seguridad, si por algún error previo quedó abierto, lo cerramos silenciosamente
+        if (buf.building()) {
+            buf.end();
+        }
+
+        // 3. Ejecutamos exactamente la misma lógica que tenías original
         buf.begin(drawMode, format);
         R result = fn.apply(buf);
+
+        // 4. Al llamar a tu finishDrawing, usará el BufferUploader interno
+        // y enviará los vértices directamente a la tarjeta gráfica.
         finishDrawing(buf);
+
         return result;
     }
 

@@ -25,6 +25,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource; // Antes IRenderTypeBuffer
 import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.locale.Language;
 import net.minecraft.util.FormattedCharSequence; // Antes IReorderingProcessor
@@ -125,7 +126,7 @@ public class RenderingDrawUtils {
     }
 
     public static Rectangle drawInfoStar(PoseStack renderStack, IDrawRenderTypeBuffer buffer, float widthHeightBase, float pTicks) {
-        VertexConsumer vb = buffer.getBuffer(RenderTypesAS.GUI_MISC_INFO_STAR);
+        VertexConsumer vb = buffer.getBuffer(RenderType.gui());
 
         float tick = ClientScheduler.getClientTick() + pTicks;
         float deg = (tick * 2) % 360F;
@@ -148,10 +149,33 @@ public class RenderingDrawUtils {
         Vector3 uv10   = new Vector3( widthHeight / 2D, -widthHeight / 2D, 0).rotate(deg, Vector3.RotAxis.Z_AXIS);
 
         Matrix4f matr = renderStack.last().pose();
-        vb.vertex(matr, (float) uv01.getX(),   (float) uv01.getY(),   0).uv(0, 1).endVertex();
-        vb.vertex(matr, (float) uv11.getX(),   (float) uv11.getY(),   0).uv(1, 1).endVertex();
-        vb.vertex(matr, (float) uv10.getX(),   (float) uv10.getY(),   0).uv(1, 0).endVertex();
-        vb.vertex(matr, (float) offset.getX(), (float) offset.getY(), 0).uv(0, 0).endVertex();
+        // Debemos incluir .color() y .uv2() (lightmap)
+        // 0xFFFFFFFF es blanco opaco
+        // 0x00F000F0 es el valor estándar para "brillo máximo" en la GUI
+
+        vb.vertex(matr, (float) uv01.getX(), (float) uv01.getY(), 0)
+                .color(255, 255, 255, 255)
+                .uv(0, 1)
+                .uv2(0x00F000F0)
+                .endVertex();
+
+        vb.vertex(matr, (float) uv11.getX(), (float) uv11.getY(), 0)
+                .color(255, 255, 255, 255)
+                .uv(1, 1)
+                .uv2(0x00F000F0)
+                .endVertex();
+
+        vb.vertex(matr, (float) uv10.getX(), (float) uv10.getY(), 0)
+                .color(255, 255, 255, 255)
+                .uv(1, 0)
+                .uv2(0x00F000F0)
+                .endVertex();
+
+        vb.vertex(matr, (float) offset.getX(), (float) offset.getY(), 0)
+                .color(255, 255, 255, 255)
+                .uv(0, 0)
+                .uv2(0x00F000F0)
+                .endVertex();
     }
 
     public static void renderBlueTooltipComponents(GuiGraphics graphics, float x, float y, float zLevel,

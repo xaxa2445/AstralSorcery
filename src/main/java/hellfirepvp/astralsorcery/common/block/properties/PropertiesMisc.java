@@ -33,7 +33,8 @@ public class PropertiesMisc {
         return BlockBehaviour.Properties.of()
                 .mapColor(MapColor.SAND)
                 .strength(0.5F)
-                .sound(SoundType.SAND);
+                .sound(SoundType.SAND)
+                .noOcclusion();
     }
 
     public static BlockBehaviour.Properties defaultRock() {

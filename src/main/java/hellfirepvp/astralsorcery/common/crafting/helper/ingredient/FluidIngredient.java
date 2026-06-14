@@ -124,7 +124,10 @@ public class FluidIngredient extends Ingredient {
     @Override
     public JsonElement toJson() { // Renombrado de serialize
         JsonObject object = new JsonObject();
-        object.addProperty("type", IngredientSerializersAS.FLUID_SERIALIZER.toString());
+        String serializerId = IngredientSerializersAS.CRYSTAL_SERIALIZER != null
+                ? IngredientSerializersAS.CRYSTAL_SERIALIZER.toString()
+                : "astralsorcery:crystal";
+        object.addProperty("type", serializerId);
 
         JsonArray array = new JsonArray();
         for (FluidStack stack : this.fluids) {

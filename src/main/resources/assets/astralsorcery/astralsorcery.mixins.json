@@ -17,7 +17,8 @@
         "MixinServerPlayNetHandler",
         "MixinVoxelShapeSpliterator",
         "MixinWorld",
-        "MixinServerItemCooldowns"
+        "MixinServerItemCooldowns",
+        "MixinMouseHandler"
     ],
     "client": [
         "client.MixinClientWorld",

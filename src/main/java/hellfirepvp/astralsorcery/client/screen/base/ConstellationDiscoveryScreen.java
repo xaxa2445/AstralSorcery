@@ -9,6 +9,7 @@
 package hellfirepvp.astralsorcery.client.screen.base;
 
 import com.google.common.collect.Iterables;
+import com.mojang.blaze3d.systems.RenderSystem;
 import hellfirepvp.astralsorcery.client.ClientScheduler;
 import hellfirepvp.astralsorcery.client.lib.TexturesAS;
 import hellfirepvp.astralsorcery.client.util.MouseUtil;
@@ -31,6 +32,7 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
@@ -81,7 +83,7 @@ public abstract class ConstellationDiscoveryScreen<D extends ConstellationDiscov
         }
     }
 
-    protected boolean isMouseRotatingGui() {
+    public boolean isMouseRotatingGui() {
         return true;
     }
 
@@ -130,15 +132,18 @@ public abstract class ConstellationDiscoveryScreen<D extends ConstellationDiscov
 
     @Override
     public void render(GuiGraphics renderStack, int mouseX, int mouseY, float partialTicks) {
+        boolean isGrabbed = Minecraft.getInstance().mouseHandler.isMouseGrabbed();
+
         if (this.isMouseRotatingGui()) {
-            if (hasShiftDown() && Minecraft.getInstance().mouseHandler.isMouseGrabbed()) {
+            // Si presionas Shift y el mouse está capturado -> lo liberamos (mostramos cursor)
+            if (hasShiftDown() && isGrabbed) {
                 MouseUtil.ungrab();
             }
-            if (!hasShiftDown() && !Minecraft.getInstance().mouseHandler.isMouseGrabbed()) {
+            // Si sueltas Shift y el mouse está libre -> lo capturamos (ocultamos cursor)
+            else if (!hasShiftDown() && !isGrabbed) {
                 MouseUtil.grab();
             }
         }
-
         super.render(renderStack, mouseX, mouseY, partialTicks);
     }
 
@@ -150,7 +155,9 @@ public abstract class ConstellationDiscoveryScreen<D extends ConstellationDiscov
 
         float lineBreadth = 2.0F;
         Supplier<Float> brightnessFn = () -> RenderingConstellationUtils.conCFlicker(ClientScheduler.getClientTick(), pTicks, 5 + rand.nextInt(10));
-        TexturesAS.TEX_STAR_CONNECTION.bindTexture();
+        RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.setShaderTexture(0, TexturesAS.TEX_STAR_CONNECTION.getTextureLocation());
 
         RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX, buf -> {
             for (DrawnLine line : drawnLines) {
@@ -271,6 +278,15 @@ public abstract class ConstellationDiscoveryScreen<D extends ConstellationDiscov
     private void stopCurrentDrawing() {
         this.dragStart = null;
         this.dragEnd  = null;
+    }
+
+    @Override
+    public void onClose() {
+        // 1. Liberamos el mouse ANTES de cerrar
+        MouseUtil.ungrab();
+
+        // 2. Avisamos a Minecraft que debe limpiar la pantalla correctamente
+        super.onClose();
     }
 
     @Override

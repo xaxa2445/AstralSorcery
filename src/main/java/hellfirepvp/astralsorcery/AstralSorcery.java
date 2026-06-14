@@ -69,6 +69,7 @@ public class AstralSorcery {
     private final CommonProxy proxy;
 
     public AstralSorcery() {
+        try {
         // 1. Guardar instancia
         instance = this;
         modContainer = ModLoadingContext.get().getActiveContainer(); // <-- ¡AÑADE ESTO AQUÍ!
@@ -122,6 +123,14 @@ public class AstralSorcery {
         modBus.addListener(this::clientSetup);
         this.proxy.attachLifecycle(modBus);
         log.info("AstralSorcery() - constructor finished");
+        } catch (Throwable t) {
+            // Esto va a forzar a Java a imprimir el error real en la consola antes del shutdown
+            System.err.println("!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
+            System.err.println("ERROR CRÍTICO DETECTADO EN EL CONSTRUCTOR DE ASTRAL SORCERY:");
+            t.printStackTrace();
+            System.err.println("!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
+            throw new RuntimeException("Fallo forzado para debug", t);
+        }
     }
 
     private void setup(final FMLCommonSetupEvent event) {

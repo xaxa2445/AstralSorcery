@@ -36,7 +36,6 @@ public class BlockTreeBeaconComponent extends BlockFakedState {
         super(BlockBehaviour.Properties.of()
                 .mapColor(MapColor.NONE)
                 .replaceable() // Reemplaza el comportamiento de Material.BARRIER en parte
-                .noLootTable()
                 .strength(-1.0F, 3600000.0F)
                 .lightLevel(state -> 12)
                 .noOcclusion()

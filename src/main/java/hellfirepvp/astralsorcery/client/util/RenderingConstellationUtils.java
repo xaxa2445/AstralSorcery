@@ -57,7 +57,9 @@ public class RenderingConstellationUtils {
 
         ConstellationBackgroundInfo backgroundInfo = ConstellationRenderInfos.getBackgroundRenderInfo(c);
         if (backgroundInfo != null) {
-            backgroundInfo.getBackgroundTexture().bindTexture();
+            RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
+            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+            RenderSystem.setShaderTexture(0, backgroundInfo.getBackgroundTexture().getTextureLocation());
 
             RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX, buf -> {
                 int bgScale = IConstellation.STAR_GRID_WIDTH_HEIGHT;
@@ -76,7 +78,9 @@ public class RenderingConstellationUtils {
 
         // Re-asegurar Shader antes de pintar las conexiones
         RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
-        TexturesAS.TEX_STAR_CONNECTION.bindTexture();
+        RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.setShaderTexture(0, TexturesAS.TEX_STAR_CONNECTION.getTextureLocation());
         RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX, buf -> {
             for (int j = 0; j < 2; j++) {
                 for (StarConnection con : c.getStarConnections()) {
@@ -100,7 +104,8 @@ public class RenderingConstellationUtils {
         });
 
         RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
-        TexturesAS.TEX_STAR_1.bindTexture();
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.setShaderTexture(0, TexturesAS.TEX_STAR_1.getTextureLocation());
         RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX, buf -> {
             for (StarLocation star : c.getStars()) {
                 int x = star.x;
@@ -276,7 +281,8 @@ public class RenderingConstellationUtils {
                 RenderSystem.enableBlend();
                 RenderSystem.defaultBlendFunc();
                 RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
-                backgroundInfo.getBackgroundTexture().bindTexture();
+                RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+                RenderSystem.setShaderTexture(0, backgroundInfo.getBackgroundTexture().getTextureLocation());
 
                 RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX, buf -> {
                     int alpha = Mth.clamp((int) (brightnessFn.get() * brightness * 0.5 * 255F), 0, 255);
@@ -294,7 +300,8 @@ public class RenderingConstellationUtils {
 
             graphics.flush();
             RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
-            TexturesAS.TEX_STAR_CONNECTION.bindTexture();
+            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+            RenderSystem.setShaderTexture(0, TexturesAS.TEX_STAR_CONNECTION.getTextureLocation());
             RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX, buf -> {
                 for (int j = 0; j < 2; j++) {
                     for (StarConnection sc : c.getStarConnections()) {
@@ -328,7 +335,8 @@ public class RenderingConstellationUtils {
 
         graphics.flush();
         RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
-        TexturesAS.TEX_STAR_1.bindTexture();
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.setShaderTexture(0, TexturesAS.TEX_STAR_1.getTextureLocation());
         RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX, buf -> {
             for (StarLocation sl : c.getStars()) {
                 int alpha = Mth.clamp((int) (brightnessFn.get() * brightness * 255F), 0, 255);

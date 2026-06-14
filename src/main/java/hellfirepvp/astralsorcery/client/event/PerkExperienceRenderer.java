@@ -23,6 +23,7 @@ import hellfirepvp.astralsorcery.common.item.base.PerkExperienceRevealer;
 import hellfirepvp.observerlib.common.util.tick.ITickHandler;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
@@ -81,8 +82,9 @@ public class PerkExperienceRenderer implements ITickHandler {
         RenderSystem.defaultBlendFunc();
 
         graphics.setColor(1F, 1F, 1F, visibilityReveal * 0.9F);
-
-        TexturesAS.TEX_OVERLAY_EXP_FRAME.bindTexture();
+        RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.setShaderTexture(0, TexturesAS.TEX_OVERLAY_EXP_FRAME.getTextureLocation());
         RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX, buf -> {
             RenderingGuiUtils.rect(buf, graphics, frameOffsetX, frameOffsetY, 10, frameWidth, frameHeight)
                     .color(1F, 1F, 1F, visibilityReveal * 0.9F)
@@ -95,8 +97,9 @@ public class PerkExperienceRenderer implements ITickHandler {
         float expWidth   =  32F;
         float expOffsetX =   0F;
         float expOffsetY =  27.5F + (1F - perc) * 78F;
-
-        TexturesAS.TEX_OVERLAY_EXP_BAR.bindTexture();
+        RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.setShaderTexture(0, TexturesAS.TEX_OVERLAY_EXP_BAR.getTextureLocation());
         RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX, buf -> {
             RenderingGuiUtils.rect(buf, graphics, expOffsetX, expOffsetY, 10, expWidth, expHeight)
                     .color(1F, 0.9F, 0F, visibilityReveal * 0.9F)

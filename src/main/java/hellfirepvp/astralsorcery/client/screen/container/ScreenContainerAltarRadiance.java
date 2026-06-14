@@ -26,6 +26,7 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Inventory;
@@ -72,7 +73,9 @@ public class ScreenContainerAltarRadiance extends ScreenContainerAltar<Container
         RenderSystem.disableDepthTest();
 
         float pTicks = Minecraft.getInstance().getFrameTime();
-        TexturesAS.TEX_STAR_1.bindTexture();
+        RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.setShaderTexture(0, TexturesAS.TEX_STAR_1.getTextureLocation());
 
         // Seed constante para que las estrellas no "salten" de posición
         rand.setSeed(0x889582997FF29A92L);

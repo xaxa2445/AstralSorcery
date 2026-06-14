@@ -29,16 +29,23 @@ public class JournalProgressionClusterMapping {
     private static final Map<ResearchProgression, JournalCluster> CLUSTER_MAPPING = new EnumMap<>(ResearchProgression.class);
 
     static {
-        init();
-    }
+        AbstractRenderableTexture tex = TexturesAS.TEX_GUI_CLUSTER_DISCOVERY;
+        register(ResearchProgression.DISCOVERY, new JournalCluster(tex, tex, -2, -2, 0, 0));
 
-    private static void init() {
-        register(ResearchProgression.DISCOVERY, new JournalCluster(TexturesAS.TEX_GUI_CLUSTER_DISCOVERY, TexturesAS.TEX_GUI_CLUSTER_DISCOVERY, -2, -2, 0, 0));
-        register(ResearchProgression.BASIC_CRAFT, new JournalCluster(TexturesAS.TEX_GUI_CLUSTER_BASICCRAFT, TexturesAS.TEX_GUI_CLUSTER_BASICCRAFT, 0, 1, 3, 3));
-        register(ResearchProgression.ATTUNEMENT, new JournalCluster(TexturesAS.TEX_GUI_CLUSTER_ATTUNEMENT, TexturesAS.TEX_GUI_CLUSTER_ATTUNEMENT, 2, -2, 4, 0));
-        register(ResearchProgression.CONSTELLATION, new JournalCluster(TexturesAS.TEX_GUI_CLUSTER_CONSTELLATION, TexturesAS.TEX_GUI_CLUSTER_CONSTELLATION, 4, 0, 7, 2));
-        register(ResearchProgression.RADIANCE, new JournalCluster(TexturesAS.TEX_GUI_CLUSTER_RADIANCE, TexturesAS.TEX_GUI_CLUSTER_RADIANCE, 5, -3, 8, -1));
-        register(ResearchProgression.BRILLIANCE, new JournalCluster(TexturesAS.TEX_GUI_CLUSTER_BRILLIANCE, TexturesAS.TEX_GUI_CLUSTER_BRILLIANCE, 8, -1, 10, 1));
+        tex = TexturesAS.TEX_GUI_CLUSTER_BASICCRAFT;
+        register(ResearchProgression.BASIC_CRAFT, new JournalCluster(tex, tex, 0, 1, 3, 3));
+
+        tex = TexturesAS.TEX_GUI_CLUSTER_ATTUNEMENT;
+        register(ResearchProgression.ATTUNEMENT, new JournalCluster(tex, tex, 2, -2, 4, 0));
+
+        tex = TexturesAS.TEX_GUI_CLUSTER_CONSTELLATION;
+        register(ResearchProgression.CONSTELLATION, new JournalCluster(tex, tex, 4, 0, 7, 2));
+
+        tex = TexturesAS.TEX_GUI_CLUSTER_RADIANCE;
+        register(ResearchProgression.RADIANCE, new JournalCluster(tex, tex, 5, -3, 8, -1));
+
+        tex = TexturesAS.TEX_GUI_CLUSTER_BRILLIANCE;
+        register(ResearchProgression.BRILLIANCE, new JournalCluster(tex, tex, 8, -1, 10, 1));
     }
 
     public static void register(ResearchProgression prog, JournalCluster cluster) {

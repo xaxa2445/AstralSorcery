@@ -105,7 +105,10 @@ public class CrystalIngredient extends Ingredient {
     @Override
     public JsonElement toJson() { // Renombrado de serialize
         JsonObject object = new JsonObject();
-        object.addProperty("type", IngredientSerializersAS.CRYSTAL_SERIALIZER.toString());
+        String serializerId = IngredientSerializersAS.CRYSTAL_SERIALIZER != null
+                ? IngredientSerializersAS.CRYSTAL_SERIALIZER.toString()
+                : "astralsorcery:crystal";
+        object.addProperty("type", serializerId);
         object.addProperty("hasToBeAttuned", this.hasToBeAttuned());
         object.addProperty("hasToBeCelestial", this.hasToBeCelestial());
         object.addProperty("canBeAttuned", this.canBeAttuned());

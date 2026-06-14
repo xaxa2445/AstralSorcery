@@ -11,8 +11,10 @@ package hellfirepvp.astralsorcery.common.world.structure.feature;
 import com.mojang.serialization.Codec;
 import hellfirepvp.astralsorcery.common.registry.RegistryStructuresAS;
 import hellfirepvp.astralsorcery.common.registry.RegistryWorldGeneration;
+import hellfirepvp.astralsorcery.common.world.TemplateStructureFeature;
 import hellfirepvp.astralsorcery.common.world.structure.DesertShrineStructure;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.Structure;
@@ -27,7 +29,7 @@ import java.util.Optional;
  * Created by HellFirePvP
  * Date: 18.11.2020 / 22:01
  */
-public class FeatureDesertShrineStructure extends Structure {
+public class FeatureDesertShrineStructure extends TemplateStructureFeature {
 
     public static final Codec<FeatureDesertShrineStructure> CODEC =
             simpleCodec(FeatureDesertShrineStructure::new);
@@ -39,14 +41,24 @@ public class FeatureDesertShrineStructure extends Structure {
     @Override
     protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
         return onTopOfChunkCenter(context, Heightmap.Types.WORLD_SURFACE_WG, builder -> {
-            // Posición centrada en el chunk
-            BlockPos pos = context.chunkPos().getMiddleBlockPosition(0);
+            ChunkPos chunkPos = context.chunkPos();
 
-            // Instanciamos tu estructura DesertShrinePiece
-            // Rotation.NONE o context.random() para una rotación aleatoria
+            // 1. Obtenemos las coordenadas X y Z centrales del chunk
+            int chunkX = chunkPos.getMiddleBlockX();
+            int chunkZ = chunkPos.getMiddleBlockZ();
+
+            int surfaceY = context.chunkGenerator().getBaseHeight(
+                    chunkX,
+                    chunkZ,
+                    Heightmap.Types.WORLD_SURFACE_WG,
+                    context.heightAccessor(),
+                    context.randomState()
+            );
+
+            BlockPos surfacePos = new BlockPos(chunkX, surfaceY, chunkZ);
             builder.addPiece(new DesertShrineStructure(
                     context.structureTemplateManager(),
-                    pos,
+                    surfacePos,
                     Rotation.NONE
             ));
         });

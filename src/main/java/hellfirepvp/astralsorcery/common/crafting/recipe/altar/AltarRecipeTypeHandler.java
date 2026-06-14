@@ -88,6 +88,16 @@ public class AltarRecipeTypeHandler {
         }
 
         public T convert(SimpleAltarRecipe recipe) {
+            // Si el entorno DataGen corre en frío y el convertidor está vacío, forzamos el init()
+            if (this.converter == null) {
+                AltarRecipeTypeHandler.init();
+            }
+
+            // Si por alguna razón sigue siendo nulo tras el init (p. ej. DEFAULT), evitamos el crash
+            if (this.converter == null) {
+                return (T) recipe;
+            }
+
             return this.converter.apply(recipe);
         }
 

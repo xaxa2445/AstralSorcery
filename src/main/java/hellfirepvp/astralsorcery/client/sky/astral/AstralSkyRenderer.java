@@ -411,7 +411,9 @@ public class AstralSkyRenderer {
 
         @Override
         public void render(PoseStack renderStack) {
-            this.texture.bindTexture();
+            RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
+            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+            RenderSystem.setShaderTexture(0, this.texture.getTextureLocation());
             super.render(renderStack);
         }
     }

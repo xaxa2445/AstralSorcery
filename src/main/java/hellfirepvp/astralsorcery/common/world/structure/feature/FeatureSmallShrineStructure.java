@@ -14,6 +14,7 @@ import hellfirepvp.astralsorcery.common.registry.RegistryWorldGeneration;
 import hellfirepvp.astralsorcery.common.world.TemplateStructureFeature;
 import hellfirepvp.astralsorcery.common.world.structure.SmallShrineStructure;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -29,7 +30,7 @@ import java.util.Optional;
  * Created by HellFirePvP
  * Date: 18.11.2020 / 22:12
  */
-public class FeatureSmallShrineStructure extends Structure {
+public class FeatureSmallShrineStructure extends TemplateStructureFeature {
 
     public static final Codec<FeatureSmallShrineStructure> CODEC =
             simpleCodec(FeatureSmallShrineStructure::new);
@@ -41,12 +42,24 @@ public class FeatureSmallShrineStructure extends Structure {
     @Override
     protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
         return onTopOfChunkCenter(context, Heightmap.Types.WORLD_SURFACE_WG, builder -> {
-            BlockPos pos = context.chunkPos().getMiddleBlockPosition(0);
+            ChunkPos chunkPos = context.chunkPos();
 
-            // Aquí añadimos la pieza del Small Shrine
+            // 1. Obtenemos las coordenadas X y Z centrales del chunk
+            int chunkX = chunkPos.getMiddleBlockX();
+            int chunkZ = chunkPos.getMiddleBlockZ();
+
+            int surfaceY = context.chunkGenerator().getBaseHeight(
+                    chunkX,
+                    chunkZ,
+                    Heightmap.Types.WORLD_SURFACE_WG,
+                    context.heightAccessor(),
+                    context.randomState()
+            );
+
+            BlockPos surfacePos = new BlockPos(chunkX, surfaceY, chunkZ);
             builder.addPiece(new SmallShrineStructure(
                     context.structureTemplateManager(),
-                    pos,
+                    surfacePos,
                     Rotation.NONE
             ));
         });

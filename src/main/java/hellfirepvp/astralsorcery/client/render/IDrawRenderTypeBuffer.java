@@ -8,8 +8,10 @@
 
 package hellfirepvp.astralsorcery.client.render;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 
@@ -34,18 +36,21 @@ public interface IDrawRenderTypeBuffer extends MultiBufferSource {
         return new IDrawRenderTypeBuffer() {
             @Override
             public void draw() {
-                // 'finish' ahora es 'endBatch'
+                // No fuerces un shader global.
+                // Deja que el bufferSource maneje los batches de cada RenderType.
                 drawBuffer.endBatch();
             }
 
             @Override
             public void draw(RenderType type) {
-                // 'finish(type)' ahora es 'endBatch(type)'
+                RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
                 drawBuffer.endBatch(type);
             }
 
             @Override
             public VertexConsumer getBuffer(RenderType renderType) {
+                // Cuando pides un buffer, es el momento en que se define el RenderType.
+                // Si el RenderType tiene un shader asociado, Minecraft lo manejará al hacer endBatch.
                 return drawBuffer.getBuffer(renderType);
             }
         };

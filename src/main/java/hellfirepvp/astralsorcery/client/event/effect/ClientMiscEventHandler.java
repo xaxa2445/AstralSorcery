@@ -131,6 +131,8 @@ public class ClientMiscEventHandler {
         vboL.drawWithShader(renderStack.last().pose(), RenderSystem.getProjectionMatrix(), RenderSystem.getShader());
         renderStack.popPose();
 
+        renderStack.popPose();
+
 // 5. Limpieza (Sustituye a clearBufferState y unbindBuffer)
         VertexBuffer.unbind(); // Método estático ahora
         BlockAtlasTexture.getInstance().bindTexture();

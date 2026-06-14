@@ -245,7 +245,9 @@ public class ScreenObservatory extends TileConstellationDiscoveryScreen<TileObse
     private void drawFrame(GuiGraphics guiGraphics) {
         guiGraphics.pose().pushPose();
         guiGraphics.pose().translate(0,0,10);
-        TexturesAS.TEX_GUI_OBSERVATORY.bindTexture();
+        RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.setShaderTexture(0, TexturesAS.TEX_GUI_OBSERVATORY.getTextureLocation());
         Matrix4f mat = guiGraphics.pose().last().pose();
 
         RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX, buf -> {

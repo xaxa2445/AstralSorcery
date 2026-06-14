@@ -32,11 +32,10 @@ public class ItemHandTelescope extends Item {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack held = player.getItemInHand(hand);
-
         if (level.isClientSide && !held.isEmpty()) {
             AstralSorcery.getProxy().openGui(player, GuiType.HAND_TELESCOPE);
         }
 
-        return InteractionResultHolder.sidedSuccess(held, level.isClientSide);
+        return InteractionResultHolder.success(held);
     }
 }

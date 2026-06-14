@@ -28,6 +28,7 @@ import hellfirepvp.astralsorcery.common.perk.type.vanilla.VanillaPerkAttributeTy
 import hellfirepvp.astralsorcery.common.registry.RegistryPerkAttributeTypes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
@@ -100,7 +101,9 @@ public class ScreenJournalOverlayPerkStatistics extends ScreenJournalOverlay {
 
         renderStack.pose().pushPose();
         renderStack.pose().translate(0, 0, 150);
-        TexturesAS.TEX_GUI_PARCHMENT_BLANK.bindTexture();
+        RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.setShaderTexture(0, TexturesAS.TEX_GUI_PARCHMENT_BLANK.getTextureLocation());
         RenderSystem.enableBlend();
         Blending.DEFAULT.apply();
         // Usamos Z=0 para el fondo

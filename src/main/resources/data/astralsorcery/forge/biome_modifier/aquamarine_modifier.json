@@ -1,9 +1,6 @@
 {
   "type": "forge:add_features",
-  "biomes": {
-    "type": "minecraft:tag",
-    "tag": "minecraft:is_beach"
-  },
+  "biomes": "#minecraft:is_beach",
   "features": [
     "astralsorcery:aquamarine_sand_ore"
   ],

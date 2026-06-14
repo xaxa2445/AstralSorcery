@@ -12,6 +12,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import hellfirepvp.astralsorcery.client.lib.TexturesAS;
 import hellfirepvp.astralsorcery.client.resource.AbstractRenderableTexture;
 import hellfirepvp.astralsorcery.client.util.RenderingGuiUtils;
 import hellfirepvp.astralsorcery.client.util.RenderingUtils;
@@ -63,11 +64,9 @@ public abstract class ScreenCustomContainer<T extends AbstractContainerMenu> ext
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
 
-        // 1. Vincular textura del fondo
-        this.getBackgroundTexture().bindTexture();
-
-        // 2. CORRECCIÓN CRÍTICA: Indicar a Minecraft qué Shader usar para este buffer manual
         RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.setShaderTexture(0, this.getBackgroundTexture().getTextureLocation());
 
         float u = this.getBackgroundTexture().getUOffset();
         float v = this.getBackgroundTexture().getVOffset();

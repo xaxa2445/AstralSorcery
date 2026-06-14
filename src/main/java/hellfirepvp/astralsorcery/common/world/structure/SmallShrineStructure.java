@@ -31,7 +31,9 @@ public class SmallShrineStructure extends TemplateStructure {
         super(RegistryWorldGeneration.SMALL_SHRINE_PIECE.get(),
                 mgr,
                 pos,
-                WorldGenerationAS.Structures.KEY_SMALL_SHRINE);
+                WorldGenerationAS.Structures.KEY_SMALL_SHRINE,
+                0
+        );
     }
 
     public SmallShrineStructure(StructurePieceSerializationContext ctx, CompoundTag tag) {

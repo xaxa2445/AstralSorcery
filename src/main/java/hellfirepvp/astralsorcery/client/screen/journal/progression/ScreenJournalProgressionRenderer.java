@@ -331,7 +331,9 @@ public class ScreenJournalProgressionRenderer {
         Rectangle r = new Rectangle(Mth.floor(pCluster.x), Mth.floor(pCluster.y), Mth.floor(width), Mth.floor(height));
         clusterRectMap.put(r, p);
 
-        cluster.cloudTexture.bindTexture();
+        RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.setShaderTexture(0, cluster.cloudTexture.getTextureLocation());
 
         float scale = sizeHandler.getScalingFactor();
         float br;
@@ -368,9 +370,9 @@ public class ScreenJournalProgressionRenderer {
             br = 0F;
         }
 
-        tex.bindTexture();
-        RenderSystem.enableBlend();
-        Blending.ADDITIVEDARK.apply();
+        RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.setShaderTexture(0, tex.getTextureLocation());
 
         RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX, buf -> {
             Matrix4f offset = renderStack.pose().last().pose();

@@ -27,12 +27,13 @@ public class NameUtil {
     public static final Function<String, ResourceLocation> AS_RESOURCE = AstralSorcery::key;
 
     public static ResourceLocation prefixPath(ResourceLocation key, String prefix) {
-        // En 1.20.1, el constructor sigue aceptando (namespace, path)
-        return new ResourceLocation(key.getNamespace(), prefix + key.getPath());
+        String path = (prefix + key.getPath()).toLowerCase(java.util.Locale.ROOT);
+        return new ResourceLocation(key.getNamespace(), path);
     }
 
     public static ResourceLocation suffixPath(ResourceLocation key, String suffix) {
-        return new ResourceLocation(key.getNamespace(), key.getPath() + suffix);
+        String path = (key.getPath() + suffix).toLowerCase(java.util.Locale.ROOT);
+        return new ResourceLocation(key.getNamespace(), path);
     }
 
     public static ResourceLocation fromClass(Object object) {

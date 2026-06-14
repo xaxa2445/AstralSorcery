@@ -38,7 +38,9 @@ public class DesertShrineStructure extends TemplateStructure { // <--- Herencia 
         super(RegistryWorldGeneration.DESERT_SHRINE_PIECE.get(),
                 mgr,
                 pos,
-                WorldGenerationAS.Structures.KEY_DESERT_SHRINE);
+                WorldGenerationAS.Structures.KEY_DESERT_SHRINE,
+                -11
+        );
     }
 
     public DesertShrineStructure(StructurePieceSerializationContext ctx, CompoundTag tag) {

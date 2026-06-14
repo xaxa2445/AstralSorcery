@@ -265,7 +265,9 @@ public class ScreenJournalPerkTree extends ScreenJournal {
         PoseStack renderStack = guiGraphics.pose();
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
-        TexturesAS.TEX_GUI_MENU_SLOT.bindTexture();
+        RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.setShaderTexture(0, TexturesAS.TEX_GUI_MENU_SLOT.getTextureLocation());
         RenderingGuiUtils.drawTexturedRect(guiGraphics, guiLeft + rectSealBox.x - 1, guiTop + rectSealBox.y - 1, this.getGuiZLevel(), rectSealBox.width + 2, rectSealBox.height + 2, TexturesAS.TEX_GUI_MENU_SLOT);
         RenderSystem.disableBlend();
 
@@ -408,7 +410,9 @@ public class ScreenJournalPerkTree extends ScreenJournal {
             float inventoryOffsetY = offsetY - 12 * scale;
             RenderSystem.enableBlend();
             RenderSystem.defaultBlendFunc();
-            TexturesAS.TEX_GUI_MENU_SLOT_GEM_CONTEXT.bindTexture();
+            RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
+            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+            RenderSystem.setShaderTexture(0, TexturesAS.TEX_GUI_MENU_SLOT_GEM_CONTEXT.getTextureLocation());
             Matrix4f matrix = guiGraphics.pose().last().pose();
             RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX, buf -> {
                 for (int index = 0; index < found.size(); index++) {
@@ -465,7 +469,9 @@ public class ScreenJournalPerkTree extends ScreenJournal {
 
     private void drawSearchBox(GuiGraphics graphics) {
         PoseStack renderStack = graphics.pose();
-        TexturesAS.TEX_GUI_TEXT_FIELD.bindTexture();
+        RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.setShaderTexture(0, TexturesAS.TEX_GUI_TEXT_FIELD.getTextureLocation());
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX, buf -> {
@@ -502,8 +508,9 @@ public class ScreenJournalPerkTree extends ScreenJournal {
 
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
-
-        TexturesAS.TEX_GUI_LINE_CONNECTION.bindTexture();
+        RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.setShaderTexture(0, TexturesAS.TEX_GUI_LINE_CONNECTION.getTextureLocation());
         RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX, buf -> {
             for (Tuple<AbstractPerk, AbstractPerk> perkConnection : PerkTree.PERK_TREE.getConnections()) {
                 if (!perkConnection.getA().isVisible(progress, player) ||
@@ -582,8 +589,9 @@ public class ScreenJournalPerkTree extends ScreenJournal {
 
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
-
-        SpritesAS.SPR_PERK_SEAL.bindTexture();
+        RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.setShaderTexture(0, SpritesAS.SPR_PERK_SEAL.getTextureLocation());
         RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX, buf -> {
             Point.Float pOffset = perk.getPoint().getOffset();
             drawSeal(buf, renderStack, sealWidth, offset.x, offset.y, ClientScheduler.getClientTick() + (int) pOffset.x + (int) pOffset.y, sealFade * 0.75F);
@@ -593,8 +601,9 @@ public class ScreenJournalPerkTree extends ScreenJournal {
         float vLength = sealBreakSprite.getVWidth();
         float uOffset = sealBreakSprite.getUOffset(count);
         float vOffset = sealBreakSprite.getVOffset(count);
-
-        sealBreakSprite.bindTexture();
+        RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.setShaderTexture(0, sealBreakSprite.getTextureLocation());
         RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX, buf -> {
             Matrix4f matrix = graphics.pose().last().pose();
             RenderingGuiUtils.rect(buf, matrix, offset.x - sealWidth, offset.y - sealWidth, this.getGuiZLevel(), sealWidth * 2, sealWidth * 2)
@@ -629,8 +638,9 @@ public class ScreenJournalPerkTree extends ScreenJournal {
 
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
-
-        spritePerkUnlock.bindTexture();
+        RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.setShaderTexture(0, spritePerkUnlock.getTextureLocation());
         RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX, buf -> {
             Matrix4f matrix = graphics.pose().last().pose();
             RenderingGuiUtils.rect(buf, matrix, offset.x - unlockWidth, offset.y - unlockWidth, this.getGuiZLevel(), unlockWidth * 2, unlockWidth * 2)
@@ -719,8 +729,9 @@ public class ScreenJournalPerkTree extends ScreenJournal {
     private void drawSearchHalo(BatchPerkContext ctx, PoseStack renderStack, float size, float x, float y) {
         BufferContext batch = ctx.getContext(searchContext);
         SpriteSheetResource searchMark = SpritesAS.SPR_PERK_SEARCH;
-
-        searchMark.bindTexture();
+        RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.setShaderTexture(0, searchMark.getTextureLocation());
         Vector3 starVec = new Vector3(x - size, y - size, 0);
         float uWidth = searchMark.getUWidth();
         float vWidth = searchMark.getVWidth();
