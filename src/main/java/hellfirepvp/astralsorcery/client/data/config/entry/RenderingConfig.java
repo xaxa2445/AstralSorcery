@@ -74,8 +74,19 @@ public class RenderingConfig extends ConfigEntry {
     }
 
     public double getMaxEffectRenderDistanceSq() {
-        double val = this.maxEffectRenderDistance.get();
-        return val * val;
+        // Si Forge aún no ha procesado el archivo TOML en disco, capturamos la excepción
+        // y devolvemos un valor por defecto seguro (por ejemplo, 64 bloques de distancia)
+        try {
+            if (this.maxEffectRenderDistance != null) {
+                double val = this.maxEffectRenderDistance.get();
+                return val * val;
+            }
+        } catch (IllegalStateException e) {
+            // Respaldo seguro para los primeros ticks del cliente en entorno de desarrollo.
+            // 64.0D * 64.0D = 4096.0D
+            return 4096.0D;
+        }
+        return 4096.0D;
     }
 
     public static enum ParticleAmount {

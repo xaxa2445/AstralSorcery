@@ -21,8 +21,8 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.util.stream.Collectors;
 
-import static hellfirepvp.astralsorcery.common.lib.CrystalPropertiesAS.Usages.*;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -33,22 +33,17 @@ import static hellfirepvp.astralsorcery.common.lib.CrystalPropertiesAS.Usages.*;
  */
 public class RegistryCrystalPropertyUsages {
 
+    // Clave de registro personalizada para las utilidades de propiedades de los cristales
     public static final ResourceKey<Registry<PropertyUsage>> KEY_CRYSTAL_PROPERTY_USAGES =
             ResourceKey.createRegistryKey(AstralSorcery.key("crystal_property_usages"));
+
+    // El DeferredRegister centralizado apuntando a nuestra clave personalizada
     public static final DeferredRegister<PropertyUsage> USAGES_REGISTER =
             DeferredRegister.create(KEY_CRYSTAL_PROPERTY_USAGES, AstralSorcery.MODID);
 
-    private RegistryCrystalPropertyUsages() {}
-
-    private static final List<PropertyUsage> EFFECTS = new ArrayList<>();
-
-    public static void addUsage(PropertyUsage effect) {
-        EFFECTS.add(effect);
-    }
-
-    public static Collection<PropertyUsage> getUsage() {
-        return Collections.unmodifiableCollection(EFFECTS);
-    }
+    // =========================================================================
+    // REGISTRO DE VARIABLES MODERNAS (Hilos de lectura y escritura unificados)
+    // =========================================================================
 
     public static final RegistryObject<PropertyUsage> USE_RITUAL_EFFECT =
             USAGES_REGISTER.register("ritual.effect", () -> new PropertyUsage(AstralSorcery.key("ritual.effect")));
@@ -71,11 +66,26 @@ public class RegistryCrystalPropertyUsages {
     public static final RegistryObject<PropertyUsage> USE_TOOL_EFFECTIVENESS =
             USAGES_REGISTER.register("tool.effectiveness", () -> new PropertyUsage(AstralSorcery.key("tool.effectiveness")));
 
+    private RegistryCrystalPropertyUsages() {}
+
     /**
-     * Enlaza el DeferredRegister al bus de eventos del mod.
+     * Reemplaza la vieja lista manual estática obteniendo dinámicamente
+     * todos los valores procesados y escritos de forma segura por Forge.
+     */
+    public static Collection<PropertyUsage> getUsages() {
+        if (!USAGES_REGISTER.getEntries().isEmpty()) {
+            return USAGES_REGISTER.getEntries().stream()
+                    .map(RegistryObject::get)
+                    .collect(Collectors.toList());
+        }
+        return Collections.emptyList();
+    }
+
+    /**
+     * Enlaza el DeferredRegister al bus de eventos principal del mod.
+     * Llama a esto en el constructor de tu clase principal (AstralSorcery.java)
      */
     public static void register(IEventBus modEventBus) {
         USAGES_REGISTER.register(modEventBus);
     }
-
 }

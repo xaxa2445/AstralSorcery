@@ -28,6 +28,7 @@ import hellfirepvp.astralsorcery.common.perk.modifier.PerkAttributeModifier;
 import hellfirepvp.astralsorcery.common.perk.reader.PerkAttributeReader;
 import hellfirepvp.astralsorcery.common.perk.type.PerkAttributeType;
 import hellfirepvp.astralsorcery.common.registry.*;
+import hellfirepvp.astralsorcery.common.registry.internal.RegistryMatchableStructure;
 import hellfirepvp.astralsorcery.common.starlight.transmission.registry.SourceClassRegistry;
 import hellfirepvp.astralsorcery.common.starlight.transmission.registry.TransmissionClassRegistry;
 import hellfirepvp.astralsorcery.common.structure.types.StructureType;
@@ -108,11 +109,13 @@ public class AstralSorcery {
         RegistryStructureTypes.register(modBus);
         RegistryCrystalProperties.register(modBus);
         RegistryLoot.register(modBus);
+        RegistryCrystalPropertyUsages.register(modBus);
         modBus.addListener(RegistryCrystalProperties::onCommonSetup);
         RegistryRecipeTypes.init();
         RegistryRecipeSerializers.register(modBus);
         modBus.addListener(RegistryRecipeTypes::onRegisterRecipeTypes);
         RegistryRecipeTypes.register(modBus);
+        RegistryMatchableStructure.register(modBus);
         RegistrySounds.SOUNDS.register(modBus);
         EnchantmentsAS.ENCHANTMENTS.register(modBus);
         ContainerTypesAS.CONTAINERS.register(modBus);
@@ -238,7 +241,7 @@ public class AstralSorcery {
                 .setName(RegistryPerkCustomModifiers.KEY_PERK_ATTRIBUTE_MODIFIERS.location())
                 .setDefaultKey(AstralSorcery.key("none")));
 
-        // 9 y 10. Estructuras (Sin callback según tu petición)
+        // 9 y 10. Estructuras
         event.create(new RegistryBuilder<PatternBlockArray>()
                 .setName(RegistryStructures.KEY_STRUCTURE.location())
                 .setDefaultKey(AstralSorcery.key("none")));

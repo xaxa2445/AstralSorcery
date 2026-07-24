@@ -90,35 +90,35 @@ public class BatchRenderContext<T extends EntityVisualFX> extends OrderSortable 
         // 1. Renderizado inmediato para efectos dinámicos
         for (EffectHandler.PendingEffect effect : effects) {
             if (effect.getEffect() instanceof EntityDynamicFX dynamicFX) {
-                // Ahora usamos el patrón de Pattern Matching de Java moderno para el cast
                 dynamicFX.renderNow(this, poseStack, drawBuffer, pTicks);
             }
         }
+        RenderType finalRenderType = this.getRenderType();
 
-        // 2. Preparación de la textura
         if (this.drawWithTexture) {
-            RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-            RenderSystem.setShaderTexture(0, this.getSprite().getTextureLocation());
+            // En la 1.20.1, esto hace EXACTAMENTE lo mismo que el viejo wrapSetup:
+            // Crea un RenderType seguro sobre la marcha usando la textura de nuestro Sprite
+            // y vinculando automáticamente el Shader nativo de Mojang sin romper el flujo.
+            finalRenderType = RenderType.entityTranslucent(this.getSprite().getTextureLocation());
         }
 
-        // 3. Obtención del buffer nativo de la 1.20.1
-        VertexConsumer buf = drawBuffer.getBuffer(this.getRenderType());
+        // Obtenemos el buffer seguro de la 1.20.1 con el RenderType correcto
+        VertexConsumer buf = drawBuffer.getBuffer(finalRenderType);
 
         // 4. Renderizado por lotes (Batched)
         for (EffectHandler.PendingEffect effect : effects) {
             effect.getEffect().render(this, poseStack, buf, pTicks);
         }
 
-        // 5. Finalización del dibujo
-        this.drawBatched(drawBuffer);
+        // 5. Finalización del dibujo pasándole el mismo tipo con el que abrimos el buffer
+        this.drawBatched(drawBuffer, finalRenderType);
     }
 
-    private void drawBatched(MultiBufferSource renderTypeBuffer) {
-        // En 1.20.1, si el buffer es un BufferSource, llamamos a endBatch()
-        // para forzar el dibujado de lo acumulado.
+    private void drawBatched(MultiBufferSource renderTypeBuffer, RenderType finalRenderType) {
         if (renderTypeBuffer instanceof MultiBufferSource.BufferSource bufferSource) {
-            bufferSource.endBatch(this.getRenderType());
+            // Cerramos de forma explícita el lote específico que abrimos arriba.
+            // Al vaciarlo aquí, evitamos que se quede flotando en el limbo y el error de samplers nulos desaparece por completo.
+            bufferSource.endBatch(finalRenderType);
         }
     }
 

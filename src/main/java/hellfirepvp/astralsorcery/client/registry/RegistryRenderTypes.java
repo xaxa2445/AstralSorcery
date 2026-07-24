@@ -55,6 +55,7 @@ public class RegistryRenderTypes {
                 RenderStateBuilder.builder()
                         .texture(TexturesAS.TEX_PARTICLE_SMALL)
                         .blend(Blending.DEFAULT)
+                        .positionColorTexShader()
                         .disableCull()
                         .disableDepthMask()
                         .particleShaderTarget()
@@ -98,7 +99,7 @@ public class RegistryRenderTypes {
                         .blend(Blending.DEFAULT)
                         .transparency(RenderStateBuilder.AS_TRANSLUCENT)
                         .disableCull()
-                        .disableDepthMask()
+                        .enableDepthTest()
                         .particleShaderTarget()
                         .build());
         EFFECT_FX_BURST = createType("effect_fx_burst", DefaultVertexFormat.POSITION_COLOR_TEX,

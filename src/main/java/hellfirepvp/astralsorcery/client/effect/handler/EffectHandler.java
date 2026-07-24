@@ -179,11 +179,21 @@
             if (properties.ignoresSpawnLimit()) {
                 return true;
             }
-            RenderingConfig.ParticleAmount cfg = RenderingConfig.CONFIG.particleAmount.get();
 
-            // Minecraft#isFancyGraphicsEnabled() fue reemplazado por la configuración de calidad gráfica
+            RenderingConfig.ParticleAmount cfg;
+            try {
+                // Intentamos leer de forma normal la configuración
+                cfg = RenderingConfig.CONFIG.particleAmount.get();
+            } catch (IllegalStateException e) {
+                // Failsafe: Si Forge aún no ha cargado la configuración en desarrollo,
+                // asumimos el perfil máximo temporalmente para evitar el crash.
+                cfg = RenderingConfig.ParticleAmount.ALL;
+            }
+
+            // Si los gráficos están en Fancy (1) o Fabulous (2) (es decir, mayor que Fast (0))
+            // Aplicamos la reducción de partículas original de Astral Sorcery
             if (Minecraft.getInstance().options.graphicsMode().get().getId() > 0) {
-                // Lógica de reducción si no es "Fancy" o superior
+                cfg = cfg.less();
             }
 
             return cfg.shouldSpawn(STATIC_EFFECT_RAND);

@@ -50,7 +50,6 @@ public class ObjModelRender {
         //}
 
         crystalModel.render(renderStack, buf); // Asume que WavefrontObject#render ahora acepta PoseStack
-        drawFn.run();
 
         //vboCrystal.bindBuffer();
         //DefaultVertexFormats.POSITION_COLOR_TEX.setupBufferState(0L);

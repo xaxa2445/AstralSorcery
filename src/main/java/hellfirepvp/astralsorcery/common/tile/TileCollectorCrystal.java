@@ -94,7 +94,7 @@ public class TileCollectorCrystal extends TileSourceBase<SimpleTransmissionSourc
     private void playEffects() {
         Vector3 thisPos = new Vector3(this).add(0.5F, 0.5F, 0.5F);
         Vector3 particlePos = thisPos.clone();
-        MiscUtils.applyRandomOffset(particlePos, (RandomSource) rand, 0.75F);
+        MiscUtils.applyRandomOffset(particlePos, rand, 0.75F);
 
         if (this.isEnhanced() &&
                 this.doesSeeSky() &&

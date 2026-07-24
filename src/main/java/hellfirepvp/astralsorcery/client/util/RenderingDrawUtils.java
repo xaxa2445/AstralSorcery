@@ -447,14 +447,19 @@ public class RenderingDrawUtils {
         // 5. Escalar
         renderStack.scale(scale, scale, scale);
 
-        Matrix4f matrix = renderStack.last().pose();
+        org.joml.Matrix4f matrix = renderStack.last().pose();
+        // Obtenemos la matriz de normales para transformar la orientación de los vértices correctamente
+        org.joml.Matrix3f normalMatrix = renderStack.last().normal();
 
         // 6. Dibujar vértices (Ahora usamos .vertex() y .uv())
         // Nota: El orden de los vértices y UVs debe ser consistente para no ver el sprite invertido
-        vb.vertex(matrix, -0.5F, -0.5F, 0.0F).color(r, g, b, alpha).uv(u + uLength, v + vLength).endVertex();
-        vb.vertex(matrix, -0.5F,  0.5F, 0.0F).color(r, g, b, alpha).uv(u + uLength, v).endVertex();
-        vb.vertex(matrix,  0.5F,  0.5F, 0.0F).color(r, g, b, alpha).uv(u, v).endVertex();
-        vb.vertex(matrix,  0.5F, -0.5F, 0.0F).color(r, g, b, alpha).uv(u, v + vLength).endVertex();
+        int overlay = net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY;
+        int lightmap = 15728880; // Full Light / Brillo estelar
+
+        vb.vertex(matrix, -0.5F, -0.5F, 0.0F).color(r, g, b, alpha).uv(u + uLength, v + vLength).overlayCoords(overlay).uv2(lightmap).normal(normalMatrix, 0.0F, 0.0F, 1.0F).endVertex();
+        vb.vertex(matrix, -0.5F,  0.5F, 0.0F).color(r, g, b, alpha).uv(u + uLength, v).overlayCoords(overlay).uv2(lightmap).normal(normalMatrix, 0.0F, 0.0F, 1.0F).endVertex();
+        vb.vertex(matrix,  0.5F,  0.5F, 0.0F).color(r, g, b, alpha).uv(u, v).overlayCoords(overlay).uv2(lightmap).normal(normalMatrix, 0.0F, 0.0F, 1.0F).endVertex();
+        vb.vertex(matrix,  0.5F, -0.5F, 0.0F).color(r, g, b, alpha).uv(u, v + vLength).overlayCoords(overlay).uv2(lightmap).normal(normalMatrix, 0.0F, 0.0F, 1.0F).endVertex();
 
         renderStack.popPose();
     }

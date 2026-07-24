@@ -25,6 +25,7 @@ import hellfirepvp.astralsorcery.client.util.RenderingVectorUtils;
 import hellfirepvp.astralsorcery.common.util.data.Vector3;
 import hellfirepvp.observerlib.client.util.BufferDecoratorBuilder;
 import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.MultiBufferSource;
 
 import java.awt.*;
 
@@ -66,7 +67,7 @@ public class FXCrystal extends EntityVisualFX implements EntityDynamicFX {
     }
 
     @Override
-    public <T extends EntityVisualFX & EntityDynamicFX> void renderNow(BatchRenderContext<?> ctx, PoseStack renderStack, net.minecraft.client.renderer.MultiBufferSource drawBuffer, float pTicks) {
+    public <T extends EntityVisualFX & EntityDynamicFX> void renderNow(BatchRenderContext<?> ctx, PoseStack renderStack, MultiBufferSource drawBuffer, float pTicks) {
         // 1. Casting para usar las utilidades de Astral
         hellfirepvp.astralsorcery.client.render.IDrawRenderTypeBuffer draw = (hellfirepvp.astralsorcery.client.render.IDrawRenderTypeBuffer) drawBuffer;
 
@@ -79,7 +80,7 @@ public class FXCrystal extends EntityVisualFX implements EntityDynamicFX {
         int alpha = this.getAlpha(pTicks);
         Color c = this.getColor(pTicks);
 
-        Vector3 vec = this.getRenderPosition(pTicks).subtract(hellfirepvp.astralsorcery.client.util.RenderingVectorUtils.getStandardTranslationRemovalVector(pTicks));
+        Vector3 vec = this.getRenderPosition(pTicks).subtract(RenderingVectorUtils.getStandardTranslationRemovalVector(pTicks));
         float scale = this.getScale(pTicks);
 
         // Renderizado de rayos de luz
@@ -87,7 +88,7 @@ public class FXCrystal extends EntityVisualFX implements EntityDynamicFX {
             long seed = 0x515F1EB654AB915EL;
             renderStack.pushPose();
             renderStack.translate(vec.getX(), vec.getY(), vec.getZ());
-            hellfirepvp.astralsorcery.client.util.RenderingDrawUtils.renderLightRayFan(renderStack, draw, this.lightRayColor, seed, 5, 1F, 50);
+            RenderingDrawUtils.renderLightRayFan(renderStack, draw, this.lightRayColor, seed, 5, 1F, 50);
             renderStack.popPose();
             draw.draw();
         }
@@ -99,7 +100,6 @@ public class FXCrystal extends EntityVisualFX implements EntityDynamicFX {
         renderStack.mulPose(com.mojang.math.Axis.YP.rotationDegrees((float) rotation.getY()));
         renderStack.mulPose(com.mojang.math.Axis.ZP.rotationDegrees((float) rotation.getZ()));
 
-        // 2. Decorador manual (ya que no quieres tocar la clase BufferDecoratorBuilder)
         hellfirepvp.observerlib.client.util.BufferDecoratorBuilder decorator = new hellfirepvp.observerlib.client.util.BufferDecoratorBuilder()
                 .setColorDecorator((r, g, b, a) -> new int[] { c.getRed(), c.getGreen(), c.getBlue(), alpha });
 
@@ -108,7 +108,7 @@ public class FXCrystal extends EntityVisualFX implements EntityDynamicFX {
         // 3. Renderizado del modelo OBJ
         decorator.decorate(originalBuffer, (VertexConsumer decorated) -> {
             // Le pasamos el renderStack, el buffer decorado y la función de dibujado
-            ObjModelRender.renderCrystal(renderStack, decorated, draw::draw);
+            ObjModelRender.renderCrystal(renderStack, decorated, () -> {});
         });
 
         renderStack.popPose();

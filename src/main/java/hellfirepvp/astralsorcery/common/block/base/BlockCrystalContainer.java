@@ -79,4 +79,11 @@ public abstract class BlockCrystalContainer extends BaseEntityBlock {
         }
     }
 
+    @Override
+    public RenderShape getRenderShape(BlockState state) {
+        // Crucial en la 1.20.1 para que Minecraft renderice el modelo del bloque (JSON/BlockBench)
+        // De lo contrario, BaseEntityBlock forzará que el bloque sea 100% invisible.
+        return RenderShape.MODEL;
+    }
+
 }

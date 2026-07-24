@@ -232,7 +232,17 @@ public class RenderingUtils {
         if (view == null) {
             return false;
         }
-        return fx.getPosition().distanceSquared(view) <= RenderingConfig.CONFIG.getMaxEffectRenderDistanceSq();
+
+        double maxDistanceSq;
+        try {
+            // Intentamos obtener el valor real de la configuración
+            maxDistanceSq = RenderingConfig.CONFIG.getMaxEffectRenderDistanceSq();
+        } catch (IllegalStateException e) {
+            // Si Forge no ha cargado la config en desarrollo, usamos un valor por defecto seguro (64 bloques al cuadrado)
+            maxDistanceSq = 4096.0D;
+        }
+
+        return fx.getPosition().distanceSquared(view) <= maxDistanceSq;
     }
 
     public static void translate(PoseStack renderStack, float x, float y, float z, Consumer<PoseStack> fn) {

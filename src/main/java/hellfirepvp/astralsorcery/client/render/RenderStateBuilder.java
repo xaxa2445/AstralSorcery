@@ -1,38 +1,27 @@
-/*******************************************************************************
- * HellFirePvP / Astral Sorcery 2022
- *
- * All rights reserved.
- * The source code is available on github: https://github.com/HellFirePvP/AstralSorcery
- * For further details, see the License file there.
- ******************************************************************************/
-
 package hellfirepvp.astralsorcery.client.render;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import hellfirepvp.astralsorcery.client.resource.AbstractRenderableTexture;
 import hellfirepvp.astralsorcery.client.resource.BlockAtlasTexture;
 import hellfirepvp.astralsorcery.client.util.Blending;
-import hellfirepvp.astralsorcery.client.util.RenderStateUtil;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderStateShard;
 import net.minecraft.client.renderer.RenderType;
-import org.lwjgl.opengl.GL11;
 
 /**
  * This class is part of the Astral Sorcery Mod
- * The complete source code for this mod can be found on github.
  * Class: RenderStateBuilder
- * Created by HellFirePvP
- * Date: 05.06.2020 / 16:27
+ * Corrected for Minecraft 1.20.1 (Forge) - Fixed Access Modifiers using inheritance.
  */
+// Heredamos de RenderStateShard para poder acceder de forma nativa a los campos 'protected'
 public class RenderStateBuilder extends RenderStateShard {
 
     private final RenderType.CompositeState.CompositeStateBuilder builder;
+
+    // Ahora que heredamos, podemos exponer estos campos protegidos de manera pública para el resto del mod
     public static final TransparencyStateShard AS_TRANSLUCENT = TRANSLUCENT_TRANSPARENCY;
     public static final ShaderStateShard ENTITY_TRANSLUCENT = RENDERTYPE_ENTITY_TRANSLUCENT_SHADER;
     public static final ShaderStateShard POS_COLOR_SHADER = POSITION_COLOR_SHADER;
 
-    // Constructor privado corregido para 1.20.1
+    // Constructor privado dummy para cumplir con el super() obligatorio
     private RenderStateBuilder(RenderType.CompositeState.CompositeStateBuilder builder) {
         super("as_render_state_builder", () -> {}, () -> {});
         this.builder = builder;
@@ -50,8 +39,8 @@ public class RenderStateBuilder extends RenderStateShard {
     }
 
     public RenderStateBuilder altasTexture() {
-        // Ahora accesible gracias a la herencia
-        this.builder.setTextureState(BLOCK_SHEET);
+        // Usamos el atlas personalizado de Astral, no el BLOCK_SHEET genérico
+        this.builder.setTextureState(BlockAtlasTexture.getInstance().asState());
         return this;
     }
 
@@ -68,16 +57,26 @@ public class RenderStateBuilder extends RenderStateShard {
     }
 
     public RenderStateBuilder disableDepth() {
-        this.builder.setDepthTestState(new RenderStateShard.DepthTestStateShard("always", GL11.GL_ALWAYS));
+        this.builder.setDepthTestState(NO_DEPTH_TEST);
         return this;
     }
 
     public RenderStateBuilder disableDepthMask() {
-        this.builder.setWriteMaskState(new RenderStateUtil.WriteMaskState(true, false));
+        this.builder.setWriteMaskState(COLOR_WRITE);
+        return this;
+    }
+
+    public RenderStateBuilder enableDepthTest() {
+        this.builder.setDepthTestState(LEQUAL_DEPTH_TEST);
         return this;
     }
 
     public RenderStateBuilder enableLighting() {
+        this.builder.setLightmapState(LIGHTMAP);
+        return this;
+    }
+
+    public RenderStateBuilder enableItemRendering() {
         this.builder.setLightmapState(LIGHTMAP);
         return this;
     }
@@ -92,12 +91,12 @@ public class RenderStateBuilder extends RenderStateShard {
         return this;
     }
 
-    public RenderStateBuilder shader(RenderStateShard.ShaderStateShard shader) {
+    public RenderStateBuilder shader(ShaderStateShard shader) {
         this.builder.setShaderState(shader);
         return this;
     }
 
-    public RenderStateBuilder transparency(RenderStateShard.TransparencyStateShard transparencyState) {
+    public RenderStateBuilder transparency(TransparencyStateShard transparencyState) {
         this.builder.setTransparencyState(transparencyState);
         return this;
     }
@@ -132,7 +131,4 @@ public class RenderStateBuilder extends RenderStateShard {
     public RenderType.CompositeState build() {
         return this.builder.createCompositeState(false);
     }
-
-    // El ShadeModel y AlphaState se omiten en 1.20.1 ya que se manejan por Shaders.
-    // Si necesitas soporte para items, usa RenderStateShard.RENDERTYPE_ENTITY_TRANSLUCENT_SHADER.
 }

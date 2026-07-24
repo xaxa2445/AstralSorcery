@@ -8,13 +8,18 @@
 
 package hellfirepvp.astralsorcery.common.block.base;
 
+import hellfirepvp.astralsorcery.common.tile.base.TileEntityTick;
 import hellfirepvp.astralsorcery.common.tile.base.TileNetwork;
 import hellfirepvp.astralsorcery.common.util.MiscUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
+
+import javax.annotation.Nullable;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -27,6 +32,17 @@ public abstract class BlockStarlightNetwork extends BlockInventory {
 
     protected BlockStarlightNetwork(BlockBehaviour.Properties builder) {
         super(builder);
+    }
+
+    @Nullable
+    @Override
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+        // Ejecuta de forma masiva el método estático para cualquier BlockEntity hija de TileEntityTick
+        return (lvl, pos, st, blockEntity) -> {
+            if (blockEntity instanceof TileEntityTick astralTile) {
+                TileEntityTick.tick(lvl, pos, st, astralTile);
+            }
+        };
     }
 
     @Override
