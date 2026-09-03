@@ -53,7 +53,6 @@ import java.util.List;
 import java.util.Locale;
 
 import static hellfirepvp.astralsorcery.common.lib.ItemsAS.*;
-import static hellfirepvp.astralsorcery.common.registry.RegistryFluids.ITEMS;
 
 /**
  * This class is part of the Astral Sorcery Mod

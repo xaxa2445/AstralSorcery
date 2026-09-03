@@ -38,22 +38,28 @@ public class MixinParticleManager {
             method = "render(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource$BufferSource;Lnet/minecraft/client/renderer/LightTexture;Lnet/minecraft/client/Camera;FLnet/minecraft/client/renderer/culling/Frustum;)V",
             at = @At("RETURN")
     )
-    public void renderParticles(PoseStack poseStack, MultiBufferSource.BufferSource buffer, LightTexture lightTexture, Camera camera, float partialTick, Frustum frustum, CallbackInfo ci) {
-        // 1. Ejecutar el renderizado de los efectos especiales del mod
-        EffectHandler.getInstance().render(poseStack, buffer, partialTick);
+    public void renderParticles(PoseStack poseStack, MultiBufferSource.BufferSource buffer,
+                                LightTexture lightTexture, Camera camera, float partialTick,
+                                Frustum frustum, CallbackInfo ci) {
+        // Cerrar cualquier batch pendiente del BufferSource de Minecraft
+        // antes de que nosotros toquemos el estado GL
+        buffer.endBatch();
 
-        // 2. Restaurar los estados originales de Minecraft usando tus herramientas
-        RenderSystem.enableBlend();
+        // Crear nuestro propio BufferSource inmediato para tener control total
+        // sobre cuándo se aplican los RenderTypes y sus estados de depth
+        MultiBufferSource.BufferSource asBuffer = MultiBufferSource.immediate(
+                com.mojang.blaze3d.vertex.Tesselator.getInstance().getBuilder()
+        );
 
-        // ¡Usando tu enum portado! Hace exactamente lo mismo que tenías escrito a mano
-        Blending.DEFAULT.apply();
+        EffectHandler.getInstance().render(poseStack, asBuffer, partialTick);
 
-        RenderSystem.enableDepthTest();
+        // Cerrar y enviar a GPU todos nuestros batches
+        asBuffer.endBatch();
 
-        // Asegurar que el color global no quede teñido por algún efecto previo
+        // Restaurar estado limpio para que Minecraft continúe correctamente
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-
-        // Recordarle al pipeline gráfico el shader de partículas nativo
-        RenderSystem.setShader(GameRenderer::getParticleShader);
+        RenderSystem.enableDepthTest();
+        RenderSystem.depthMask(true);
+        RenderSystem.disableBlend();
     }
 }

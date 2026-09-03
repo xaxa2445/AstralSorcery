@@ -36,29 +36,38 @@ public enum Blending {
 
     private final GlStateManager.SourceFactor colorSrcFactor, alphaSrcFactor;
     private final GlStateManager.DestFactor colorDstFactor, alphaDstFactor;
+    private final RenderStateShard.TransparencyStateShard cachedState;
 
     Blending(GlStateManager.SourceFactor src, GlStateManager.DestFactor dst) {
         this(src, dst, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
     }
 
-    Blending(GlStateManager.SourceFactor src, GlStateManager.DestFactor dst, GlStateManager.SourceFactor srcAlpha, GlStateManager.DestFactor dstAlpha) {
+    Blending(GlStateManager.SourceFactor src, GlStateManager.DestFactor dst,
+             GlStateManager.SourceFactor srcAlpha, GlStateManager.DestFactor dstAlpha) {
         this.colorSrcFactor = src;
         this.colorDstFactor = dst;
         this.alphaSrcFactor = srcAlpha;
         this.alphaDstFactor = dstAlpha;
+        // Construir una sola vez en el constructor del enum
+        this.cachedState = new RenderStateShard.TransparencyStateShard(
+                AstralSorcery.key("blending_" + this.name().toLowerCase(Locale.ROOT)).toString(),
+                () -> {
+                    RenderSystem.enableBlend();
+                    this.apply();
+                },
+                () -> {
+                    RenderSystem.defaultBlendFunc();
+                    RenderSystem.disableBlend();
+                }
+        );
     }
 
     public RenderStateShard.TransparencyStateShard asState() {
-        return new RenderStateShard.TransparencyStateShard(AstralSorcery.key("blending_" + this.name().toLowerCase(Locale.ROOT)).toString(), () -> {
-            RenderSystem.enableBlend();
-            this.apply();
-        }, () -> {
-            RenderSystem.defaultBlendFunc();
-            RenderSystem.disableBlend();
-        });
+        return this.cachedState; // ← siempre la misma instancia
     }
 
     public void apply() {
-        RenderSystem.blendFuncSeparate(this.colorSrcFactor, this.colorDstFactor, this.alphaSrcFactor, this.alphaDstFactor);
+        RenderSystem.blendFuncSeparate(this.colorSrcFactor, this.colorDstFactor,
+                this.alphaSrcFactor, this.alphaDstFactor);
     }
 }

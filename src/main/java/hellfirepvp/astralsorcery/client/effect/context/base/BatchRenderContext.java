@@ -93,16 +93,12 @@ public class BatchRenderContext<T extends EntityVisualFX> extends OrderSortable 
                 dynamicFX.renderNow(this, poseStack, drawBuffer, pTicks);
             }
         }
+
+        // Recuperamos el RenderType original del contexto
         RenderType finalRenderType = this.getRenderType();
 
-        if (this.drawWithTexture) {
-            // En la 1.20.1, esto hace EXACTAMENTE lo mismo que el viejo wrapSetup:
-            // Crea un RenderType seguro sobre la marcha usando la textura de nuestro Sprite
-            // y vinculando automáticamente el Shader nativo de Mojang sin romper el flujo.
-            finalRenderType = RenderType.entityTranslucent(this.getSprite().getTextureLocation());
-        }
-
-        // Obtenemos el buffer seguro de la 1.20.1 con el RenderType correcto
+        // Nota: Si usas texturas personalizadas con SpriteSheet, asegúrate de que el RenderType
+        // esté configurado para soportarlas o usa el tipo translúcido base del mod que creamos.
         VertexConsumer buf = drawBuffer.getBuffer(finalRenderType);
 
         // 4. Renderizado por lotes (Batched)
@@ -110,17 +106,38 @@ public class BatchRenderContext<T extends EntityVisualFX> extends OrderSortable 
             effect.getEffect().render(this, poseStack, buf, pTicks);
         }
 
-        // 5. Finalización del dibujo pasándole el mismo tipo con el que abrimos el buffer
-        this.drawBatched(drawBuffer, finalRenderType);
+        // 5. Finalización y ordenación idéntica a la original de HellFire
+        this.drawBatched(drawBuffer, finalRenderType, buf, poseStack);
     }
 
-    private void drawBatched(MultiBufferSource renderTypeBuffer, RenderType finalRenderType) {
+    private void drawBatched(MultiBufferSource renderTypeBuffer, RenderType finalRenderType, VertexConsumer buf, PoseStack poseStack) {
         if (renderTypeBuffer instanceof MultiBufferSource.BufferSource bufferSource) {
-            // Cerramos de forma explícita el lote específico que abrimos arriba.
-            // Al vaciarlo aquí, evitamos que se quede flotando en el limbo y el error de samplers nulos desaparece por completo.
-            bufferSource.endBatch(finalRenderType);
+            try {
+                if (finalRenderType != null) {
+                    bufferSource.endBatch(finalRenderType);
+                }
+            } catch (Exception e) {
+                System.err.println("=== ERROR DE RENDERIZADO EN BATCH ===");
+                System.err.println("RenderType fallido: " + (finalRenderType != null ? finalRenderType.toString() : "null"));
+
+                // Recorremos el stack trace para buscar clases de nuestro mod (astralsorcery)
+                // y mostrar exactamente dónde se originó la llamada conflictiva.
+                for (StackTraceElement element : e.getStackTrace()) {
+                    if (element.getClassName().contains("astralsorcery")) {
+                        System.err.println("  -> En clase: " + element.getClassName()
+                                + " | Método: " + element.getMethodName()
+                                + " | Línea: " + element.getLineNumber());
+                    }
+                }
+
+                // Si quieres ver el error completo por consola por si acaso:
+                // e.printStackTrace();
+
+                bufferSource.endBatch();
+            }
         }
     }
+
 
     public RenderType getRenderType() {
         return renderType;

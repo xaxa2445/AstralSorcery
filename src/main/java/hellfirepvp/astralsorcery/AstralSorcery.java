@@ -83,9 +83,9 @@ public class AstralSorcery {
         // 3. Inicializar y "Enchufar" los buses
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
         log.info("AstralSorcery() - registering DeferredRegisters and init hooks on mod event bus");
-        ASFluidTypes.register(modBus);
-        RegistrySounds.init();
         RegistryFluids.register(modBus);
+        RegistryFluids.registerFluids();
+        RegistrySounds.init();
         RegistryBlocks.init(modBus);
         RegistryItems.init(modBus);
         RegistryWorldGeneration.init(modBus);

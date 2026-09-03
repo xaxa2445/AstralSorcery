@@ -8,6 +8,7 @@
 
 package hellfirepvp.astralsorcery.client.effect.vfx;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import hellfirepvp.astralsorcery.client.effect.EntityVisualFX;
@@ -15,6 +16,7 @@ import hellfirepvp.astralsorcery.client.effect.context.base.BatchRenderContext;
 import hellfirepvp.astralsorcery.client.resource.SpriteSheetResource;
 import hellfirepvp.astralsorcery.client.util.RenderingDrawUtils;
 import hellfirepvp.astralsorcery.common.util.data.Vector3;
+import org.lwjgl.opengl.GL11;
 
 import java.awt.*;
 
@@ -39,12 +41,10 @@ public class FXFacingParticle extends EntityVisualFX {
         float fScale = this.getScale(pTicks);
         Color col = this.getColor(pTicks);
 
-        // --- CORRECCIÓN DE UVs ---
-        // Usamos los métodos individuales de SpriteSheetResource en lugar de la Tupla
         float u = ssr.getUOffset(this.getAge());
         float v = ssr.getVOffset(this.getAge());
-        float uLength = ssr.getUWidth(); // Antes getULength()
-        float vLength = ssr.getVWidth(); // Antes getVLength()
+        float uLength = ssr.getUWidth();
+        float vLength = ssr.getVWidth();
 
         RenderingDrawUtils.renderFacingQuadVB(vb, renderStack,
                 vec.getX(), vec.getY(), vec.getZ(),

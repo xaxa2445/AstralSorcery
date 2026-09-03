@@ -1,6 +1,6 @@
 {
   "type": "astralsorcery:small_shrine",
-  "biomes": "#forge:is_overworld",
+  "biomes": "#minecraft:is_overworld",
   "step": "surface_structures",
   "terrain_adaptation": "beard_thin",
   "start_pool": "astralsorcery:small_shrine_pool",

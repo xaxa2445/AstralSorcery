@@ -44,7 +44,7 @@ public class PatternEnhancedCollectorCrystal extends PatternBlockArray {
     public Map<BlockPos, MatchableState> getContents() {
         if (!initialized) {
             // Verificamos que los bloques de Astral ya existan en Forge
-            if (BlocksAS.MARBLE_CHISELED.isPresent() && RegistryFluids.LIQUID_STARLIGHT_BLOCK.isPresent()) {
+            if (BlocksAS.MARBLE_CHISELED.isPresent() && BlocksAS.FLUID_LIQUID_STARLIGHT.isPresent()) {
                 makeStructure();
                 initialized = true;
             }
@@ -54,7 +54,7 @@ public class PatternEnhancedCollectorCrystal extends PatternBlockArray {
 
     private void makeStructure() {
 
-        if (!BlocksAS.MARBLE_CHISELED.isPresent() || !RegistryFluids.LIQUID_STARLIGHT_BLOCK.isPresent()) {
+        if (!BlocksAS.MARBLE_CHISELED.isPresent() || !BlocksAS.FLUID_LIQUID_STARLIGHT.isPresent()) {
             return;
         }
 
@@ -72,7 +72,7 @@ public class PatternEnhancedCollectorCrystal extends PatternBlockArray {
             }
         }
         for (BlockPos offset : TileCollectorCrystal.OFFSETS_LIQUID_STARLIGHT) {
-            addBlock(RegistryFluids.LIQUID_STARLIGHT_BLOCK.get().defaultBlockState(), offset.getX(), offset.getY(), offset.getZ());
+            addBlock(BlocksAS.FLUID_LIQUID_STARLIGHT.get().defaultBlockState(), offset.getX(), offset.getY(), offset.getZ());
         }
 
         addBlock(BlocksAS.CELESTIAL_COLLECTOR_CRYSTAL.get().defaultBlockState(), 0, 0, 0);

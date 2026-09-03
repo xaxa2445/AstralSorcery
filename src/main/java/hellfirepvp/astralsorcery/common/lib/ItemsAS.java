@@ -10,6 +10,7 @@ package hellfirepvp.astralsorcery.common.lib;
 
 import hellfirepvp.astralsorcery.AstralSorcery;
 import hellfirepvp.astralsorcery.common.CommonProxy;
+import hellfirepvp.astralsorcery.common.fluid.ItemLiquidStarlightBucket;
 import hellfirepvp.astralsorcery.common.item.*;
 import hellfirepvp.astralsorcery.common.item.armor.ItemMantle;
 import hellfirepvp.astralsorcery.common.item.crystal.ItemAttunedCelestialCrystal;
@@ -26,8 +27,10 @@ import hellfirepvp.astralsorcery.common.item.tool.*;
 import hellfirepvp.astralsorcery.common.item.useables.*;
 import hellfirepvp.astralsorcery.common.item.wand.*;
 import hellfirepvp.astralsorcery.common.registry.RegistryBlocks;
+import hellfirepvp.astralsorcery.common.registry.RegistryFluids;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Rarity;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
@@ -49,6 +52,14 @@ public class ItemsAS {
             DeferredRegister.create(ForgeRegistries.ITEMS, AstralSorcery.MODID);
 
     // --- RECURSOS BÁSICOS ---
+    public static final RegistryObject<ItemLiquidStarlightBucket> BUCKET_LIQUID_STARLIGHT = ITEMS.register("liquid_starlight_bucket",
+            () -> new ItemLiquidStarlightBucket(
+                    RegistryFluids.LIQUID_STARLIGHT_SOURCE,
+                    new Item.Properties()
+                            .craftRemainder(Items.BUCKET)
+                            .stacksTo(1)
+            )
+    );
     public static final RegistryObject<ItemAquamarine> AQUAMARINE = reg("aquamarine", () -> new ItemAquamarine(prop()));
     public static final RegistryObject<ItemResonatingGem> RESONATING_GEM = reg("resonating_gem", () -> new ItemResonatingGem(prop().rarity(Rarity.UNCOMMON)));
     public static final RegistryObject<ItemStarmetalIngot> STARMETAL_INGOT = reg("starmetal_ingot", () -> new ItemStarmetalIngot(prop()));

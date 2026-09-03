@@ -54,10 +54,10 @@ public class PatternSingularity extends PatternBlockArray {
         addBlock(sooty, -3, -5,  3);
         addBlock(sooty,  3, -5, -3);
         addBlock(sooty,  3, -5,  3);
-        addBlock(RegistryFluids.LIQUID_STARLIGHT_BLOCK.get().defaultBlockState(), -3, -4, -3);
-        addBlock(RegistryFluids.LIQUID_STARLIGHT_BLOCK.get().defaultBlockState(), -3, -4,  3);
-        addBlock(RegistryFluids.LIQUID_STARLIGHT_BLOCK.get().defaultBlockState(),  3, -4, -3);
-        addBlock(RegistryFluids.LIQUID_STARLIGHT_BLOCK.get().defaultBlockState(),  3, -4,  3);
+        addBlock(BlocksAS.FLUID_LIQUID_STARLIGHT.get().defaultBlockState(), -3, -4, -3);
+        addBlock(BlocksAS.FLUID_LIQUID_STARLIGHT.get().defaultBlockState(), -3, -4,  3);
+        addBlock(BlocksAS.FLUID_LIQUID_STARLIGHT.get().defaultBlockState(),  3, -4, -3);
+        addBlock(BlocksAS.FLUID_LIQUID_STARLIGHT.get().defaultBlockState(),  3, -4,  3);
 
         addBlock(engraved, -4, -4, -4);
         addBlock(engraved, -4, -4,  4);

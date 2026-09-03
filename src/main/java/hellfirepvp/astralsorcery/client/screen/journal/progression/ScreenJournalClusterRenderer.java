@@ -296,45 +296,40 @@ public class ScreenJournalClusterRenderer {
     }
 
     private void drawConnection(GuiGraphics guiGraphics, float originX, float originY, float targetX, float targetY, float zLevel) {
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        RenderSystem.disableDepthTest();
-        VertexConsumer consumer = guiGraphics.bufferSource().getBuffer(RenderType.debugLineStrip(4.0D));
+
+        RenderType lineRenderType = RenderType.debugLineStrip(3.0D);
+        VertexConsumer consumer = guiGraphics.bufferSource().getBuffer(lineRenderType);
 
         long clientTicks = ClientScheduler.getClientTick();
-        Vector3 vecOrigin = new Vector3(originX, originY, 0);
-        Vector3 line = vecOrigin.vectorFromHereTo(targetX, targetY, 0);
-        int segments = Math.max(1, (int) Math.ceil(line.length()));
+        Vector3 origin = new Vector3(originX, originY, 0);
+        Vector3 line = origin.vectorFromHereTo(targetX, targetY, 0);
+        int segments = Math.max(1, (int) Math.ceil(line.length() / 1.0));
         int activeSegment = (int) (clientTicks % segments);
         Vector3 segmentIter = line.divide(segments);
 
-        for (int i = 0; i < segments; i++) {
-            float brightness = 0.6F + (0.4F * evaluateBrightness(i, activeSegment));
+        for (int i = segments; i >= 0; i--) {
+            double lx = origin.getX();
+            double ly = origin.getY();
+            origin.add(segmentIter);
 
-            float x1 = originX + (float)segmentIter.getX() * i;
-            float y1 = originY + (float)segmentIter.getY() * i;
-            float x2 = originX + (float)segmentIter.getX() * (i + 1);
-            float y2 = originY + (float)segmentIter.getY() * (i + 1);
+            float brightness = 0.6F;
+            brightness += (0.4F * evaluateBrightness(i, activeSegment));
 
-            // Ahora sí, llamamos a tu método modular
-            drawLinePart(consumer, guiGraphics.pose(), x1, y1, x2, y2, zLevel, brightness);
+            drawLinePart(consumer, guiGraphics.pose(), lx, ly, origin.getX(), origin.getY(), zLevel, brightness);
         }
 
-        RenderSystem.enableDepthTest();
-        RenderSystem.disableBlend();
+        guiGraphics.bufferSource().endBatch(lineRenderType);
     }
 
     private void drawLinePart(VertexConsumer buf, PoseStack renderStack, double lx, double ly, double hx, double hy, float zLevel, float brightness) {
         Matrix4f matrix = renderStack.last().pose();
-        float a = 0.4F * alpha; // Asegúrate de que alpha esté definido en tu clase
+        float a = 0.5F * alpha;
 
-        // Vértice 1
         buf.vertex(matrix, (float) lx, (float) ly, zLevel)
                 .color(brightness * alpha, brightness * alpha, brightness * alpha, a)
-                .normal(0, 0, 1) // Esencial en 1.20.1 para que el buffer no crashee
+                .normal(0, 0, 1)
                 .endVertex();
 
-        // Vértice 2
         buf.vertex(matrix, (float) hx, (float) hy, zLevel)
                 .color(brightness * alpha, brightness * alpha, brightness * alpha, a)
                 .normal(0, 0, 1)

@@ -27,8 +27,6 @@ import hellfirepvp.astralsorcery.common.block.tile.crystal.BlockCelestialCollect
 import hellfirepvp.astralsorcery.common.block.tile.crystal.BlockRockCollectorCrystal;
 import hellfirepvp.astralsorcery.common.block.tile.fountain.BlockFountainPrime;
 import hellfirepvp.astralsorcery.common.fluid.BlockLiquidStarlight;
-import hellfirepvp.astralsorcery.common.registry.RegistryFluids;
-import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraftforge.registries.RegistryObject;
 
 /**
@@ -41,6 +39,8 @@ import net.minecraftforge.registries.RegistryObject;
 public class BlocksAS {
 
     private BlocksAS() {}
+
+    public static RegistryObject<BlockLiquidStarlight> FLUID_LIQUID_STARLIGHT;
 
     // Mármol Blanco
     public static RegistryObject<BlockMarbleArch>          MARBLE_ARCH;

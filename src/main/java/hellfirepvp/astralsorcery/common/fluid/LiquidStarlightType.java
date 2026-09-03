@@ -1,9 +1,9 @@
 package hellfirepvp.astralsorcery.common.fluid;
 
+import hellfirepvp.astralsorcery.AstralSorcery;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.minecraftforge.fluids.FluidType;
-import org.jetbrains.annotations.NotNull;
 import java.util.function.Consumer;
 
 public class LiquidStarlightType extends FluidType {
@@ -16,11 +16,11 @@ public class LiquidStarlightType extends FluidType {
         consumer.accept(new IClientFluidTypeExtensions() {
             @Override
             public ResourceLocation getStillTexture() {
-                return new ResourceLocation("astralsorcery", "fluid/liquid_starlight_still");
+                return new ResourceLocation("astralsorcery", "block/liquid_starlight_still");
             }
             @Override
             public ResourceLocation getFlowingTexture() {
-                return new ResourceLocation("astralsorcery", "fluid/liquid_starlight_flowing");
+                return new ResourceLocation("astralsorcery", "block/liquid_starlight_flowing");
             }
         });
     }

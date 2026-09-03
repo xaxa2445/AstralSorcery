@@ -65,9 +65,6 @@
             return c.getValue();
         }
 
-        /**
-         * Renderiza todos los efectos registrados usando el sistema de PoseStack y MultiBufferSource de 1.20.1
-         */
         public void render(PoseStack poseStack, MultiBufferSource bufferSource, float partialTick) {
             if (this.orderedEffects == null || AssetLibrary.isReloading()) {
                 return;

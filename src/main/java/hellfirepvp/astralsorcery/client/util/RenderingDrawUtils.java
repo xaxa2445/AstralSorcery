@@ -40,6 +40,7 @@ import org.joml.Matrix4f; // Nueva librería matemática
 import org.joml.Matrix3f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
+import org.lwjgl.opengl.GL11;
 
 import javax.annotation.Nullable;
 import java.awt.*;
@@ -371,14 +372,25 @@ public class RenderingDrawUtils {
         RenderSystem.disableBlend();
     }
 
-    public static void renderLightRayFan(PoseStack renderStack, MultiBufferSource buffer, Color color, long seed, int minScale, float scale, int count) {
+    public static void renderLightRayFan(PoseStack renderStack, MultiBufferSource buffer,
+                                         Color color, long seed, int minScale, float scale, int count) {
         rand.setSeed(seed);
 
         float f1 = ClientScheduler.getClientTick() / 400.0F;
         float f2 = 0.0F;
         int alpha = (int) (255.0F * (1.0F - f2));
 
-        VertexConsumer vb = buffer.getBuffer(RenderTypesAS.EFFECT_LIGHTRAY_FAN);
+        if (buffer instanceof MultiBufferSource.BufferSource bufferSource) {
+            bufferSource.endBatch(RenderTypesAS.EFFECT_LIGHTRAY_FAN);
+        }
+
+        RenderTypesAS.EFFECT_LIGHTRAY_FAN.setupRenderState();
+
+        Tesselator tesselator = Tesselator.getInstance();
+        BufferBuilder buf = tesselator.getBuilder();
+
+        buf.begin(RenderTypesAS.EFFECT_LIGHTRAY_FAN.mode(),
+                RenderTypesAS.EFFECT_LIGHTRAY_FAN.format());
 
         renderStack.pushPose();
         for (int i = 0; i < count; i++) {
@@ -396,24 +408,55 @@ public class RenderingDrawUtils {
             fa /= 30.0F / (Math.min(minScale, 10 * scale) / 10.0F);
             f4 /= 30.0F / (Math.min(minScale, 10 * scale) / 10.0F);
 
-            vb.vertex(matr, 0F,      0F, 0F)        .color(color.getRed(), color.getGreen(), color.getBlue(), alpha).endVertex();
-            vb.vertex(matr, 0F,      0F, 0F)        .color(color.getRed(), color.getGreen(), color.getBlue(), alpha).endVertex();
-            vb.vertex(matr, -0.7F * f4, fa, -0.5F * f4).color(color.getRed(), color.getGreen(), color.getBlue(), 0).endVertex();
-            vb.vertex(matr,  0.7F * f4, fa, -0.5F * f4).color(color.getRed(), color.getGreen(), color.getBlue(), 0).endVertex();
-            vb.vertex(matr, 0F,     0F, 0F)        .color(color.getRed(), color.getGreen(), color.getBlue(), alpha).endVertex();
-            vb.vertex(matr, 0F,     0F, 0F)        .color(color.getRed(), color.getGreen(), color.getBlue(), alpha).endVertex();
-            vb.vertex(matr, 0.7F * f4, fa, -0.5F * f4).color(color.getRed(), color.getGreen(), color.getBlue(), 0).endVertex();
-            vb.vertex(matr, 0F,        fa,    1F * f4).color(color.getRed(), color.getGreen(), color.getBlue(), 0).endVertex();
-            vb.vertex(matr, 0F,      0F, 0F)        .color(color.getRed(), color.getGreen(), color.getBlue(), alpha).endVertex();
-            vb.vertex(matr, 0F,      0F, 0F)        .color(color.getRed(), color.getGreen(), color.getBlue(), alpha).endVertex();
-            vb.vertex(matr, 0F,         fa,    1F * f4).color(color.getRed(), color.getGreen(), color.getBlue(), 0).endVertex();
-            vb.vertex(matr, -0.7F * f4, fa, -0.5F * f4).color(color.getRed(), color.getGreen(), color.getBlue(), 0).endVertex();
+            // === TRIÁNGULO 1: Centro -> Punto A -> Punto B ===
+            // Centro (opaco)
+            buf.vertex(matr, 0F, 0F, 0F)
+                    .color(color.getRed(), color.getGreen(), color.getBlue(), alpha)
+                    .endVertex();
+            // Punto A (transparente)
+            buf.vertex(matr, -0.7F * f4, fa, -0.5F * f4)
+                    .color(color.getRed(), color.getGreen(), color.getBlue(), 0)
+                    .endVertex();
+            // Punto B (transparente)
+            buf.vertex(matr, 0.7F * f4, fa, -0.5F * f4)
+                    .color(color.getRed(), color.getGreen(), color.getBlue(), 0)
+                    .endVertex();
+
+            // === TRIÁNGULO 2: Centro -> Punto B -> Punto C ===
+            // Centro (opaco)
+            buf.vertex(matr, 0F, 0F, 0F)
+                    .color(color.getRed(), color.getGreen(), color.getBlue(), alpha)
+                    .endVertex();
+            // Punto B (transparente)
+            buf.vertex(matr, 0.7F * f4, fa, -0.5F * f4)
+                    .color(color.getRed(), color.getGreen(), color.getBlue(), 0)
+                    .endVertex();
+            // Punto C (transparente)
+            buf.vertex(matr, 0F, fa, 1F * f4)
+                    .color(color.getRed(), color.getGreen(), color.getBlue(), 0)
+                    .endVertex();
+
+            // === TRIÁNGULO 3: Centro -> Punto C -> Punto A ===
+            // Centro (opaco)
+            buf.vertex(matr, 0F, 0F, 0F)
+                    .color(color.getRed(), color.getGreen(), color.getBlue(), alpha)
+                    .endVertex();
+            // Punto C (transparente)
+            buf.vertex(matr, 0F, fa, 1F * f4)
+                    .color(color.getRed(), color.getGreen(), color.getBlue(), 0)
+                    .endVertex();
+            // Punto A (transparente)
+            buf.vertex(matr, -0.7F * f4, fa, -0.5F * f4)
+                    .color(color.getRed(), color.getGreen(), color.getBlue(), 0)
+                    .endVertex();
 
             renderStack.popPose();
         }
         renderStack.popPose();
 
-        RenderingUtils.refreshDrawing(vb, RenderTypesAS.EFFECT_LIGHTRAY_FAN);
+        BufferUploader.drawWithShader(buf.end());
+
+        RenderTypesAS.EFFECT_LIGHTRAY_FAN.clearRenderState();
     }
 
     public static void renderFacingFullQuadVB(VertexConsumer vb, PoseStack renderStack, double px, double py, double pz, float scale, float angle, int r, int g, int b, int alpha) {
@@ -426,35 +469,33 @@ public class RenderingDrawUtils {
         renderFacingQuadVB(vb, renderStack, px, py, pz, scale, angle, uOffset, vOffset, sprite.getUWidth(), sprite.getVWidth(), r, g, b, alpha);
     }
 
-    public static void renderFacingQuadVB(VertexConsumer vb, PoseStack renderStack, double px, double py, double pz, float scale, float angle, float u, float v, float uLength, float vLength, int r, int g, int b, int alpha) {
+    public static void renderFacingQuadVB(VertexConsumer vb, PoseStack renderStack,
+                                          double px, double py, double pz,
+                                          float scale, float angle,
+                                          float u, float v, float uLength, float vLength,
+                                          int r, int g, int b, int alpha) {
+        // ELIMINAR estas tres líneas — el RenderType ya configura esto:
+        // RenderSystem.enableDepthTest();   ← lo gestiona enableDepthTest() del RenderType
+        // RenderSystem.depthFunc(GL11.GL_LEQUAL); ← lo gestiona LEQUAL_DEPTH_TEST
+        // RenderSystem.depthMask(false);    ← ESTE ERA EL CULPABLE PRINCIPAL
 
-        // 1. Obtener la orientación de la cámara (sustituye a todo el cálculo de arX, arZ, etc.)
         Quaternionf cameraRotation = Minecraft.getInstance().getEntityRenderDispatcher().cameraOrientation();
 
         renderStack.pushPose();
-
-        // 2. Posicionar en el mundo
         renderStack.translate(px, py, pz);
-
-        // 3. Aplicar la rotación del Billboard (mirar a cámara)
         renderStack.mulPose(cameraRotation);
 
-        // 4. Aplicar rotación propia (el ángulo de giro del sprite)
         if (Math.abs(angle) > 1.0E-4F) {
             renderStack.mulPose(Axis.ZP.rotationDegrees(angle));
         }
 
-        // 5. Escalar
         renderStack.scale(scale, scale, scale);
 
         org.joml.Matrix4f matrix = renderStack.last().pose();
-        // Obtenemos la matriz de normales para transformar la orientación de los vértices correctamente
         org.joml.Matrix3f normalMatrix = renderStack.last().normal();
 
-        // 6. Dibujar vértices (Ahora usamos .vertex() y .uv())
-        // Nota: El orden de los vértices y UVs debe ser consistente para no ver el sprite invertido
-        int overlay = net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY;
-        int lightmap = 15728880; // Full Light / Brillo estelar
+        int overlay = OverlayTexture.NO_OVERLAY;
+        int lightmap = 15728880;
 
         vb.vertex(matrix, -0.5F, -0.5F, 0.0F).color(r, g, b, alpha).uv(u + uLength, v + vLength).overlayCoords(overlay).uv2(lightmap).normal(normalMatrix, 0.0F, 0.0F, 1.0F).endVertex();
         vb.vertex(matrix, -0.5F,  0.5F, 0.0F).color(r, g, b, alpha).uv(u + uLength, v).overlayCoords(overlay).uv2(lightmap).normal(normalMatrix, 0.0F, 0.0F, 1.0F).endVertex();
@@ -462,6 +503,10 @@ public class RenderingDrawUtils {
         vb.vertex(matrix,  0.5F, -0.5F, 0.0F).color(r, g, b, alpha).uv(u, v + vLength).overlayCoords(overlay).uv2(lightmap).normal(normalMatrix, 0.0F, 0.0F, 1.0F).endVertex();
 
         renderStack.popPose();
+
+        // ELIMINAR estas dos líneas también:
+        // RenderSystem.depthMask(true);
+        // RenderSystem.disableDepthTest();
     }
 
     public static void renderTexturedCubeCentralColorLighted(VertexConsumer vb, PoseStack renderStack,

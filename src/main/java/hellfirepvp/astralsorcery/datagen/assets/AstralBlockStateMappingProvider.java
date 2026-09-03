@@ -50,7 +50,7 @@ public class AstralBlockStateMappingProvider extends BlockStateProvider {
 
     @Override
     protected void registerStatesAndModels() {
-        this.simpleBlockState(RegistryFluids.LIQUID_STARLIGHT_BLOCK.get());
+        this.simpleBlockState(BlocksAS.FLUID_LIQUID_STARLIGHT.get());
 
         this.simpleBlockState(BlocksAS.MARBLE_ARCH.get());
         this.simpleBlockState(BlocksAS.MARBLE_BRICKS.get());

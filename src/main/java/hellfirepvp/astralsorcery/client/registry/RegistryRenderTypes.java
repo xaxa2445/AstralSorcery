@@ -57,16 +57,18 @@ public class RegistryRenderTypes {
                         .blend(Blending.DEFAULT)
                         .positionColorTexShader()
                         .disableCull()
-                        .disableDepthMask()
+                        .enableDepthTest()
+                        .enableDepthMask()
                         .particleShaderTarget()
                         .build());
         EFFECT_FX_GENERIC_PARTICLE_DEPTH = createType("effect_fx_generic_particle_depth", DefaultVertexFormat.POSITION_COLOR_TEX,
                 RenderStateBuilder.builder()
                         .texture(TexturesAS.TEX_PARTICLE_SMALL)
                         .blend(Blending.DEFAULT)
+                        .positionColorTexShader()
                         .disableCull()
-                        .disableDepthMask()
-                        .disableDepth()
+                        .enableDepthTest()
+                        .enableDepthMask()
                         .particleShaderTarget()
                         .build());
         EFFECT_FX_GENERIC_PARTICLE_ATLAS = createType("effect_fx_generic_particle_atlas", DefaultVertexFormat.POSITION_COLOR_TEX,
@@ -74,7 +76,6 @@ public class RegistryRenderTypes {
                         .altasTexture()
                         .blend(Blending.DEFAULT)
                         .disableCull()
-                        .disableDepthMask()
                         .particleShaderTarget()
                         .build());
         EFFECT_FX_LIGHTNING = createType("effect_fx_lightning", DefaultVertexFormat.POSITION_COLOR_TEX,
@@ -82,7 +83,8 @@ public class RegistryRenderTypes {
                         .texture(TexturesAS.TEX_LIGHTNING_PART)
                         .blend(Blending.DEFAULT)
                         .disableCull()
-                        .disableDepthMask()
+                        .enableDepthMask()
+                        .enableDepthTest()
                         .particleShaderTarget()
                         .build());
         EFFECT_FX_LIGHTBEAM = createType("effect_fx_lightbeam", DefaultVertexFormat.POSITION_COLOR_TEX,
@@ -90,7 +92,8 @@ public class RegistryRenderTypes {
                         .texture(TexturesAS.TEX_LIGHTBEAM)
                         .blend(Blending.ADDITIVE_ALPHA)
                         .disableCull()
-                        .disableDepthMask()
+                        .enableDepthTest()
+                        .positionColorTexShader()
                         .particleShaderTarget()
                         .build());
         EFFECT_FX_CRYSTAL = createType("effect_fx_crystal", POSITION_COLOR_TEX_NORMAL, VertexFormat.Mode.TRIANGLES, 32768,
@@ -100,14 +103,13 @@ public class RegistryRenderTypes {
                         .transparency(RenderStateBuilder.AS_TRANSLUCENT)
                         .disableCull()
                         .enableDepthTest()
-                        .particleShaderTarget()
                         .build());
         EFFECT_FX_BURST = createType("effect_fx_burst", DefaultVertexFormat.POSITION_COLOR_TEX,
                 RenderStateBuilder.builder()
                         .altasTexture()
                         .blend(Blending.DEFAULT)
                         .disableCull()
-                        .disableDepthMask()
+                        .enableDepthTest()
                         .particleShaderTarget()
                         .build());
         EFFECT_FX_DYNAMIC_TEXTURE_SPRITE = createType("effect_fx_dynamic_texture_sprite", DefaultVertexFormat.POSITION_COLOR_TEX,
@@ -116,7 +118,7 @@ public class RegistryRenderTypes {
                         .blend(Blending.DEFAULT)
                         .transparency(RenderStateBuilder.AS_TRANSLUCENT)
                         .disableCull()
-                        .disableDepthMask()
+                        .enableDepthTest()
                         .particleShaderTarget()
                         .build());
         EFFECT_FX_TEXTURE_SPRITE = createType("effect_fx_texture_sprite", DefaultVertexFormat.POSITION_COLOR_TEX,
@@ -125,7 +127,7 @@ public class RegistryRenderTypes {
                         .blend(Blending.DEFAULT)
                         .transparency(RenderStateBuilder.AS_TRANSLUCENT)
                         .disableCull()
-                        .disableDepthMask()
+                        .enableDepthTest()
                         .particleShaderTarget()
                         .build());
         EFFECT_FX_CUBE_OPAQUE_ATLAS = createType("effect_fx_cube_opaque_atlas", DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP,
@@ -143,6 +145,7 @@ public class RegistryRenderTypes {
                         .blend(Blending.ADDITIVEDARK)
                         .transparency(RenderStateBuilder.AS_TRANSLUCENT)
                         .disableCull()
+                        .enableDepthTest()
                         .particleShaderTarget()
                         .build());
         EFFECT_FX_BLOCK_TRANSLUCENT_DEPTH = createType("effect_fx_block_translucent_depth", DefaultVertexFormat.BLOCK,
@@ -160,8 +163,7 @@ public class RegistryRenderTypes {
                         .blend(Blending.ADDITIVEDARK)
                         .transparency(RenderStateBuilder.AS_TRANSLUCENT)
                         .disableCull()
-                        .disableDepthMask()
-                        .particleShaderTarget()
+                        .enableDepthTest()
                         .build());
         EFFECT_FX_CUBE_TRANSLUCENT_ATLAS_DEPTH = createType("effect_fx_cube_translucent_atlas_depth", DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP,
                 RenderStateBuilder.builder()
@@ -169,9 +171,8 @@ public class RegistryRenderTypes {
                         .blend(Blending.ADDITIVEDARK)
                         .transparency(RenderStateBuilder.AS_TRANSLUCENT)
                         .disableCull()
-                        .disableDepthMask()
-                        .particleShaderTarget()
                         .disableDepth()
+                        .particleShaderTarget()
                         .build());
         EFFECT_FX_CUBE_AREA_OF_EFFECT = createType("effect_fx_cube_area_of_effect", DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP,
                 RenderStateBuilder.builder()
@@ -179,7 +180,7 @@ public class RegistryRenderTypes {
                         .blend(Blending.DEFAULT)
                         .transparency(RenderStateBuilder.AS_TRANSLUCENT)
                         .disableCull()
-                        .disableDepthMask()
+                        .enableDepthTest()
                         .particleShaderTarget()
                         .build());
         EFFECT_FX_COLOR_SPHERE = createType("effect_fx_color_sphere", DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.TRIANGLE_FAN, 32768,
@@ -187,6 +188,7 @@ public class RegistryRenderTypes {
                         .blend(Blending.DEFAULT)
                         .disableTexture()
                         .transparency(RenderStateBuilder.AS_TRANSLUCENT)
+                        .enableDepthTest()
                         .particleShaderTarget()
                         .build());
     }
@@ -195,10 +197,12 @@ public class RegistryRenderTypes {
         EFFECT_LIGHTRAY_FAN = createType("effect_lightray_fan", DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.TRIANGLE_FAN, 32768,
                 RenderStateBuilder.builder()
                         .blend(Blending.ADDITIVE_ALPHA)
+                        .enableDepthTest()
                         .disableDepthMask()
-                        .shader(RenderStateBuilder.POS_COLOR_SHADER) // Shader básico para efectos de color
+                        .shader(RenderStateBuilder.POS_COLOR_SHADER)
                         .vanillaBuilder()
                         .createCompositeState(false));
+
 
         CONSTELLATION_WORLD_STAR = createType("effect_render_cst_star", DefaultVertexFormat.POSITION_COLOR_TEX,
                 RenderStateBuilder.builder()

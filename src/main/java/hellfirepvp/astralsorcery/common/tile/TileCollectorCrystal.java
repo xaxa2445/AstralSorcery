@@ -1,6 +1,5 @@
 /*******************************************************************************
  * HellFirePvP / Astral Sorcery 2022
- *
  * All rights reserved.
  * The source code is available on github: https://github.com/HellFirePvP/AstralSorcery
  * For further details, see the License file there.
@@ -21,8 +20,6 @@ import hellfirepvp.astralsorcery.common.constellation.IMinorConstellation;
 import hellfirepvp.astralsorcery.common.constellation.IWeakConstellation;
 import hellfirepvp.astralsorcery.common.crystal.CrystalAttributeTile;
 import hellfirepvp.astralsorcery.common.crystal.CrystalAttributes;
-import hellfirepvp.astralsorcery.common.lib.StructureTypesAS;
-
 import hellfirepvp.astralsorcery.common.registry.RegistryStructureTypes;
 import hellfirepvp.astralsorcery.common.registry.RegistryTileEntities;
 import hellfirepvp.astralsorcery.common.starlight.IIndependentStarlightSource;
@@ -35,7 +32,6 @@ import hellfirepvp.astralsorcery.common.util.data.Vector3;
 import hellfirepvp.astralsorcery.common.util.nbt.NBTHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.api.distmarker.Dist;
@@ -262,7 +258,7 @@ public class TileCollectorCrystal extends TileSourceBase<SimpleTransmissionSourc
             return null;
         });
         setAttributes(CrystalAttributes.getCrystalAttributes(compound));
-        this.crystalAttributes = CrystalAttributes.getCrystalAttributes(compound);;
+        this.crystalAttributes = CrystalAttributes.getCrystalAttributes(compound);
         this.collectorType = NBTHelper.readEnum(compound, "collectorType", CollectorCrystalType.class);
         this.playerUUID = NBTHelper.readOptional(compound, "playerUUID", (nbt) -> nbt.getUUID("playerUUID"));
     }

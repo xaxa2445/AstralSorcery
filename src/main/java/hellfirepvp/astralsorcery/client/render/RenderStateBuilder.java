@@ -3,6 +3,7 @@ package hellfirepvp.astralsorcery.client.render;
 import hellfirepvp.astralsorcery.client.resource.AbstractRenderableTexture;
 import hellfirepvp.astralsorcery.client.resource.BlockAtlasTexture;
 import hellfirepvp.astralsorcery.client.util.Blending;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderStateShard;
 import net.minecraft.client.renderer.RenderType;
 
@@ -71,6 +72,12 @@ public class RenderStateBuilder extends RenderStateShard {
         return this;
     }
 
+    public RenderStateBuilder enableDepthMask() {
+        // Restaura escritura completa: color + depth (estado normal de geometría)
+        this.builder.setWriteMaskState(COLOR_DEPTH_WRITE);
+        return this;
+    }
+
     public RenderStateBuilder enableLighting() {
         this.builder.setLightmapState(LIGHTMAP);
         return this;
@@ -131,4 +138,5 @@ public class RenderStateBuilder extends RenderStateShard {
     public RenderType.CompositeState build() {
         return this.builder.createCompositeState(false);
     }
+
 }

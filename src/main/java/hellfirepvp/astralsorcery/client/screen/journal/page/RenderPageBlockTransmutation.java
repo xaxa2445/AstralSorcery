@@ -80,13 +80,12 @@ public class RenderPageBlockTransmutation extends RenderPageRecipeTemplate {
         RenderSystem.setShaderTexture(0, SpritesAS.SPR_LIGHTBEAM.getTextureLocation());
 
         RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX, buf -> {
-            // En lugar del constructor fluido, usamos el método directo que ya corregimos
-            RenderingGuiUtils.drawTexturedRect(graphics.pose().last().pose(),
-                    renderX - 15, renderY + 10, z, 50, 120,
-                    0, 0, 1, 1); // Ajusta las coordenadas UV según tu sprite
+            RenderingGuiUtils.rect(buf, graphics.pose().last().pose(),renderX - 15, renderY + 10, z, 50, 120)
+                    .tex(SpritesAS.SPR_LIGHTBEAM)
+                    .draw();
         });
 
-        RenderSystem.defaultBlendFunc();
+        Blending.DEFAULT.apply();
         RenderSystem.disableBlend();
         RenderSystem.depthMask(true);
         RenderSystem.disableDepthTest();

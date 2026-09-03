@@ -26,6 +26,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -159,5 +160,10 @@ public class BlockLiquidStarlight extends LiquidBlock {
                     .alpha(VFXAlphaFunction.FADE_OUT)
                     .color(VFXColorFunction.constant(ColorsAS.ROCK_CRYSTAL));
         }
+    }
+
+    @Override
+    public boolean canBeReplaced(BlockState state, BlockPlaceContext context){
+        return true;
     }
 }

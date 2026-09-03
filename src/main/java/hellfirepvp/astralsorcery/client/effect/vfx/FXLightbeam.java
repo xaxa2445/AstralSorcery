@@ -15,6 +15,7 @@ import hellfirepvp.astralsorcery.client.effect.context.base.BatchRenderContext;
 import hellfirepvp.astralsorcery.client.resource.SpriteSheetResource;
 import hellfirepvp.astralsorcery.client.util.RenderingVectorUtils;
 import hellfirepvp.astralsorcery.common.util.data.Vector3;
+import net.minecraft.util.Mth;
 import org.joml.Matrix4f; // Importante: Usar JOML en 1.20.1
 
 import java.awt.*;
@@ -69,8 +70,8 @@ public class FXLightbeam extends EntityVisualFX {
         SpriteSheetResource ssr = ctx.getSprite();
 
         // CORRECCIÓN UV: Usamos métodos individuales sin Tuplas
-        float u = ssr.getUOffset(this.getAge());
-        float v = ssr.getVOffset(this.getAge());
+        float u = ssr.getUOffset(age);
+        float v = ssr.getVOffset(age);
         float uWidth = ssr.getUWidth();
         float vHeight = ssr.getVWidth();
 

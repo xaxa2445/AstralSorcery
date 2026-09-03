@@ -24,5 +24,6 @@ public class RenderContextCrystal extends BatchRenderContext<FXCrystal> {
 
     public RenderContextCrystal(AbstractRenderableTexture resource) {
         super(resource, RenderTypesAS.EFFECT_FX_CRYSTAL, (ctx, pos) -> new FXCrystal(pos));
+        this.setDrawWithTexture(false);
     }
 }

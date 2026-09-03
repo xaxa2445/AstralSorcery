@@ -81,7 +81,16 @@ public class ActiveSimpleAltarRecipe {
         this.recipeToCraft = recipeToCraft;
         this.playerCraftingUUID = playerCraftingUUID;
         this.state = CraftingState.ACTIVE;
-        this.totalCraftingTime = recipeToCraft.getDuration() / durationDivisor;
+
+        // Obtenemos la duración de la receta
+        int duration = recipeToCraft.getDuration();
+
+        // Si la receta no define duración (devuelve 0), usamos 100 ticks por defecto (5 segundos)
+        if (duration <= 0) {
+            duration = 100;
+        }
+
+        this.totalCraftingTime = duration / durationDivisor;
     }
 
     private void recoverContainedEffects(@Nullable ActiveSimpleAltarRecipe previous) {

@@ -262,21 +262,18 @@ public class RenderingUtils {
     }
 
     public static <R> R draw(VertexFormat.Mode drawMode, VertexFormat format, Function<BufferBuilder, R> fn) {
-        // 2. Usamos tu Tesselator privado en lugar de Tesselator.getInstance()
-        BufferBuilder buf = PRIVATE_TESSELATOR.getBuilder();
+        // 1. Usar la instancia global oficial de Minecraft
+        Tesselator tesselator = Tesselator.getInstance();
+        BufferBuilder buf = tesselator.getBuilder();
 
-        // Por seguridad, si por algún error previo quedó abierto, lo cerramos silenciosamente
-        if (buf.building()) {
-            buf.end();
-        }
-
-        // 3. Ejecutamos exactamente la misma lógica que tenías original
+        // 2. Iniciar el buffer de vértices con el formato y modo de dibujo correspondientes
         buf.begin(drawMode, format);
+
+        // 3. Ejecutar la función que llena los datos de los vértices
         R result = fn.apply(buf);
 
-        // 4. Al llamar a tu finishDrawing, usará el BufferUploader interno
-        // y enviará los vértices directamente a la tarjeta gráfica.
-        finishDrawing(buf);
+        // 4. Extraer el resultado de la construcción y enviarlo directamente a la GPU usando el uploader oficial
+        com.mojang.blaze3d.vertex.BufferUploader.drawWithShader(buf.end());
 
         return result;
     }
@@ -302,8 +299,12 @@ public class RenderingUtils {
     public static void refreshDrawing(VertexConsumer vb, RenderType type) {
         if (vb instanceof BufferBuilder buf) {
             if (buf.building()) {
+                // Aplicar el RenderType correctamente antes del draw call
+                type.setupRenderState();
                 BufferBuilder.RenderedBuffer renderedBuffer = buf.end();
                 BufferUploader.drawWithShader(renderedBuffer);
+                // Limpiar los estados GL que el RenderType activó
+                type.clearRenderState();
             }
             buf.begin(type.mode(), type.format());
         }
